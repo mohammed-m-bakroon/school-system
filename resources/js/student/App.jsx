@@ -11,6 +11,7 @@ import {
     HomePage,
     LoginPage,
     MyCoursesPage,
+    NotFoundPage,
     ProfilePage,
     RegisterPage,
     ResetPasswordPage,
@@ -37,6 +38,7 @@ export default function App() {
                         <Route path="reset-password" element={<ResetPasswordPage />} />
                         <Route path="my-courses" element={<RequireAuth><MyCoursesPage /></RequireAuth>} />
                         <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
+                        <Route path="*" element={<NotFoundPage />} />
                     </Route>
                 </Routes>
             </BrowserRouter>

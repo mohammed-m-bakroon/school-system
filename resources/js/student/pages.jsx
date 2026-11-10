@@ -1,8 +1,22 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { errorText, ensureCsrf, http } from './api';
 import { useAuth } from './auth';
-import { Status } from './Shell';
+import {
+    Alert,
+    Avatar,
+    Crest,
+    CourseCover,
+    CourseGrid,
+    EmptyState,
+    Icon,
+    Loader,
+    PageHeader,
+    SCHOOL,
+    Status,
+    formatDateTime,
+    formatPrice,
+} from './ui';
 
 function useResource(url) {
     const [state, setState] = useState({ loading: true, data: null, error: '' });
@@ -30,46 +44,242 @@ function useResource(url) {
     return state;
 }
 
+/* ================================================================== */
+/* Home                                                                */
+/* ================================================================== */
+
+const features = [
+    ['cap', 'Qualified teachers', 'Every course is led by a dedicated teacher who plans each lecture and follows student progress.'],
+    ['calendar', 'Clear schedule', 'Lecture dates and topics are published in advance, so you always know what comes next.'],
+    ['shield', 'Private student portal', 'Your courses, lectures and profile live in your own secure account.'],
+];
+
 export function HomePage() {
-    const { data, loading } = useResource('/api/courses');
-    const courses = data ?? [];
+    const courses = useResource('/api/courses');
+    const teachers = useResource('/api/teachers');
+    const courseList = courses.data ?? [];
+    const teacherList = teachers.data ?? [];
+
+    const stats = useMemo(() => ([
+        [courseList.length, 'Courses'],
+        [courseList.filter((course) => course.status === 'active').length, 'Enrolling now'],
+        [teacherList.length, 'Teachers'],
+        [courseList.reduce((sum, course) => sum + (course.lectures_count ?? 0), 0), 'Lectures'],
+    ]), [courseList, teacherList]);
+
+    const featured = [...courseList]
+        .sort((a, b) => (a.status === 'active' ? -1 : 0) - (b.status === 'active' ? -1 : 0))
+        .slice(0, 3);
 
     return (
         <>
             <section className="hero">
-                <p className="eyebrow">Current term</p>
-                <h1>A quiet place to study, with a clear record of every course.</h1>
-                <p>Browse the catalog, enroll in active courses, and open lectures from your own account.</p>
-                <Link className="button" to="/courses">View courses</Link>
+                <div className="container hero-inner">
+                    <div className="hero-copy">
+                        <p className="eyebrow eyebrow-light">Admissions open for the current term</p>
+                        <h1>Build a strong future with <span className="text-gold">{SCHOOL.shortName}</span>.</h1>
+                        <p className="hero-lead">
+                            Explore our courses, meet our teachers, and follow every lecture from your own student portal.
+                        </p>
+                        <div className="hero-actions">
+                            <Link className="btn btn-gold btn-lg" to="/courses">Browse courses <Icon name="arrow" size={18} /></Link>
+                            <Link className="btn btn-outline-light btn-lg" to="/register">Apply now</Link>
+                        </div>
+                    </div>
+
+                    <aside className="hero-card" aria-label="School at a glance">
+                        <div className="hero-card-head">
+                            <Crest size={40} />
+                            <div>
+                                <strong>{SCHOOL.name}</strong>
+                                <span>At a glance</span>
+                            </div>
+                        </div>
+                        <dl className="stat-grid">
+                            {stats.map(([value, label]) => (
+                                <div key={label}>
+                                    <dt>{label}</dt>
+                                    <dd>{courses.loading ? '–' : value}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </aside>
+                </div>
             </section>
-            <section>
-                <h2>Courses</h2>
-                {loading ? <p className="muted">Loading courses…</p> : <CourseGrid courses={courses.slice(0, 3)} />}
+
+            <section className="section">
+                <div className="container">
+                    <div className="feature-grid">
+                        {features.map(([icon, title, text]) => (
+                            <article className="feature" key={title}>
+                                <span className="feature-icon"><Icon name={icon} size={24} /></span>
+                                <h3>{title}</h3>
+                                <p>{text}</p>
+                            </article>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            <section className="section section-tint">
+                <div className="container">
+                    <div className="section-head">
+                        <div>
+                            <p className="eyebrow">Our programs</p>
+                            <h2>Featured courses</h2>
+                        </div>
+                        <Link className="link-arrow" to="/courses">View all courses <Icon name="arrow" size={16} /></Link>
+                    </div>
+                    {courses.loading ? <Loader label="Loading courses…" /> : <CourseGrid courses={featured} />}
+                </div>
+            </section>
+
+            {teacherList.length > 0 && (
+                <section className="section">
+                    <div className="container">
+                        <div className="section-head">
+                            <div>
+                                <p className="eyebrow">Faculty</p>
+                                <h2>Meet our teachers</h2>
+                            </div>
+                            <Link className="link-arrow" to="/teachers">All teachers <Icon name="arrow" size={16} /></Link>
+                        </div>
+                        <div className="teacher-grid">
+                            {teacherList.slice(0, 4).map((teacher) => <TeacherCard key={teacher.id} teacher={teacher} />)}
+                        </div>
+                    </div>
+                </section>
+            )}
+
+            <section className="cta-band">
+                <div className="container cta-inner">
+                    <div>
+                        <h2>Ready to start learning?</h2>
+                        <p>Create your free student account and enroll in an open course today.</p>
+                    </div>
+                    <div className="hero-actions">
+                        <Link className="btn btn-gold btn-lg" to="/register">Create account</Link>
+                        <Link className="btn btn-outline-light btn-lg" to="/contact">Talk to us</Link>
+                    </div>
+                </div>
             </section>
         </>
     );
 }
 
+/* ================================================================== */
+/* About                                                               */
+/* ================================================================== */
+
 export function AboutPage() {
     return (
-        <article className="panel prose">
-            <p className="eyebrow">About</p>
-            <h1>How the school is organized</h1>
-            <p>Administrators manage courses, teachers, and students. Each teacher works inside one course. Students enroll themselves only when a course is active, then they can read that course’s lectures.</p>
-            <p>Staff sign in through separate dashboards. Student pages stay on this site, and the server checks every private request again.</p>
-        </article>
+        <>
+            <PageHeader
+                eyebrow="About us"
+                title="A school built around clarity"
+                intro="We keep learning simple: clear courses, dedicated teachers, and one place for every student to follow their studies."
+                crumbs={[[null, 'About']]}
+            />
+            <section className="section">
+                <div className="container about-grid">
+                    <article className="prose">
+                        <h2>How our school works</h2>
+                        <p>
+                            Our administration team manages courses, teachers and students. Each teacher leads one course,
+                            plans its lectures and follows the students enrolled in it.
+                        </p>
+                        <p>
+                            Students create their own account, enroll in courses while enrollment is open, and then see the
+                            full lecture schedule for every course they joined.
+                        </p>
+                        <h2>Our commitment</h2>
+                        <ul className="check-list">
+                            <li><Icon name="check" size={18} /> Published lecture schedules for every course</li>
+                            <li><Icon name="check" size={18} /> Teachers who know every student in their course</li>
+                            <li><Icon name="check" size={18} /> Secure, private accounts for students and staff</li>
+                            <li><Icon name="check" size={18} /> Quick answers to every message we receive</li>
+                        </ul>
+                    </article>
+                    <aside className="info-panel">
+                        <h3>Visit or contact us</h3>
+                        <ul className="contact-list">
+                            <li><Icon name="pin" /> <span>{SCHOOL.address}</span></li>
+                            <li><Icon name="phone" /> <span>{SCHOOL.phone}</span></li>
+                            <li><Icon name="mail" /> <span>{SCHOOL.email}</span></li>
+                            <li><Icon name="clock" /> <span>{SCHOOL.hours}</span></li>
+                        </ul>
+                        <Link className="btn btn-primary btn-block" to="/contact">Send us a message</Link>
+                    </aside>
+                </div>
+            </section>
+        </>
     );
 }
 
+/* ================================================================== */
+/* Courses                                                             */
+/* ================================================================== */
+
+const statusFilters = [
+    ['all', 'All courses'],
+    ['active', 'Enrolling now'],
+    ['soon', 'Starting soon'],
+    ['expired', 'Closed'],
+];
+
 export function CoursesPage() {
     const { data, loading, error } = useResource('/api/courses');
+    const [filter, setFilter] = useState('all');
+    const [query, setQuery] = useState('');
+
+    const courses = (data ?? []).filter((course) => {
+        const matchesStatus = filter === 'all' || course.status === filter;
+        const text = `${course.title} ${course.summary ?? ''}`.toLowerCase();
+        return matchesStatus && text.includes(query.trim().toLowerCase());
+    });
 
     return (
-        <section>
-            <h1>Courses</h1>
-            {error && <p className="error">{error}</p>}
-            {loading ? <p className="muted">Loading courses…</p> : <CourseGrid courses={data ?? []} />}
-        </section>
+        <>
+            <PageHeader
+                eyebrow="Academics"
+                title="Our courses"
+                intro="Find the right course for you. Enrollment is open for courses marked “Enrolling now”."
+                crumbs={[[null, 'Courses']]}
+            />
+            <section className="section">
+                <div className="container">
+                    <div className="toolbar">
+                        <div className="tabs" role="tablist" aria-label="Filter by status">
+                            {statusFilters.map(([value, label]) => (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={filter === value}
+                                    className={`tab ${filter === value ? 'is-active' : ''}`}
+                                    onClick={() => setFilter(value)}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                        <label className="search">
+                            <Icon name="search" size={18} />
+                            <span className="sr-only">Search courses</span>
+                            <input type="search" placeholder="Search courses…" value={query} onChange={(event) => setQuery(event.target.value)} />
+                        </label>
+                    </div>
+
+                    <Alert type="error">{error}</Alert>
+                    {loading ? <Loader label="Loading courses…" /> : (
+                        <CourseGrid
+                            courses={courses}
+                            empty={<EmptyState icon="search" title="No matching courses">Try another filter or search term.</EmptyState>}
+                        />
+                    )}
+                </div>
+            </section>
+        </>
     );
 }
 
@@ -78,8 +288,9 @@ export function CoursePage() {
     const { data, loading, error } = useResource(`/api/courses/${id}`);
     const { student } = useAuth();
     const [lectures, setLectures] = useState(null);
-    const [message, setMessage] = useState('');
+    const [message, setMessage] = useState({ type: 'info', text: '' });
     const [enrolled, setEnrolled] = useState(false);
+    const [enrolling, setEnrolling] = useState(false);
 
     useEffect(() => {
         if (!student) {
@@ -100,57 +311,163 @@ export function CoursePage() {
     }, [id, student]);
 
     async function enroll() {
-        setMessage('');
+        setMessage({ type: 'info', text: '' });
+        setEnrolling(true);
         try {
             await ensureCsrf();
             await http.post(`/api/student/courses/${id}/enroll`);
             const response = await http.get(`/api/student/courses/${id}/lectures`);
             setLectures(response.data.data);
             setEnrolled(true);
-            setMessage('You are enrolled.');
-        } catch (error) {
-            setMessage(errorText(error, 'Enrollment failed.'));
+            setMessage({ type: 'success', text: 'You are enrolled. The lecture schedule is now available below.' });
+        } catch (requestError) {
+            setMessage({ type: 'error', text: errorText(requestError, 'Enrollment failed.') });
+        } finally {
+            setEnrolling(false);
         }
     }
 
     if (loading) {
-        return <p className="muted">Loading course…</p>;
+        return <div className="container section"><Loader label="Loading course…" /></div>;
     }
 
     if (error || !data) {
-        return <p className="error">{error || 'Course not found.'}</p>;
+        return (
+            <div className="container section">
+                <EmptyState title="Course not found">
+                    {error || 'This course does not exist.'} <Link to="/courses">Back to courses</Link>
+                </EmptyState>
+            </div>
+        );
     }
 
     return (
-        <article className="panel">
-            <p className="eyebrow">Course</p>
-            <h1>{data.title}</h1>
-            <p>{data.summary}</p>
-            <p className="meta">
-                <Status value={data.status} />
-                <span>{data.price} </span>
-                <span>{data.lectures_count} lectures</span>
-            </p>
-            {student && data.status === 'active' && !enrolled && (
-                <button className="button" type="button" onClick={enroll}>Enroll</button>
-            )}
-            {!student && <Link to="/login">Sign in to enroll</Link>}
-            {message && <p className="notice">{message}</p>}
-            {enrolled && (
-                <section>
-                    <h2>Lectures</h2>
-                    <ul className="list">
-                        {(lectures ?? []).map((lecture) => (
-                            <li key={lecture.id}>
-                                <strong>{lecture.title}</strong>
-                                <span>{lecture.summary}</span>
-                                {lecture.starts_at && <time>{new Date(lecture.starts_at).toLocaleString()}</time>}
-                            </li>
-                        ))}
-                    </ul>
-                </section>
-            )}
-        </article>
+        <>
+            <PageHeader eyebrow="Course" title={data.title} crumbs={[['/courses', 'Courses'], [null, data.title]]} />
+            <section className="section">
+                <div className="container detail-grid">
+                    <div className="detail-main">
+                        <CourseCover course={data} className="cover-wide" />
+
+                        <article className="panel">
+                            <h2>About this course</h2>
+                            <p className="lead">{data.summary || 'Course details will be published soon.'}</p>
+                        </article>
+
+                        {(data.teachers ?? []).length > 0 && (
+                            <article className="panel">
+                                <h2>Your {data.teachers.length > 1 ? 'teachers' : 'teacher'}</h2>
+                                <div className="teacher-rows">
+                                    {data.teachers.map((teacher) => (
+                                        <Link key={teacher.id} className="teacher-row" to={`/teachers/${teacher.id}`}>
+                                            <Avatar name={teacher.name} src={teacher.photo_url} size="lg" />
+                                            <div>
+                                                <strong>{teacher.name}</strong>
+                                                <p className="muted clamp-2">{teacher.bio || 'Teacher profile coming soon.'}</p>
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </article>
+                        )}
+
+                        <article className="panel">
+                            <h2>Lecture schedule</h2>
+                            {enrolled ? (
+                                (lectures ?? []).length === 0
+                                    ? <EmptyState icon="calendar" title="No lectures yet">Your teacher will publish lectures soon.</EmptyState>
+                                    : <LectureTimeline lectures={lectures} />
+                            ) : (
+                                <div className="locked">
+                                    <Icon name="lock" size={22} />
+                                    <div>
+                                        <strong>{data.lectures_count ?? 0} lectures in this course</strong>
+                                        <p className="muted">Enroll in the course to see the full lecture schedule.</p>
+                                    </div>
+                                </div>
+                            )}
+                        </article>
+                    </div>
+
+                    <aside className="detail-side">
+                        <div className="enroll-card">
+                            <Status value={data.status} />
+                            <div className="enroll-price">
+                                <span>Course fee</span>
+                                <strong>{formatPrice(data.price)}</strong>
+                            </div>
+                            <ul className="enroll-facts">
+                                <li><Icon name="book" size={18} /> {data.lectures_count ?? 0} lectures</li>
+                                <li><Icon name="users" size={18} /> {(data.teachers ?? []).length || 'No'} {(data.teachers ?? []).length === 1 ? 'teacher' : 'teachers'}</li>
+                                <li><Icon name="shield" size={18} /> Access from your student portal</li>
+                            </ul>
+
+                            {enrolled && <p className="enrolled-pill"><Icon name="check" size={18} /> You are enrolled</p>}
+
+                            {!enrolled && student && data.status === 'active' && (
+                                <button className="btn btn-primary btn-block btn-lg" type="button" onClick={enroll} disabled={enrolling}>
+                                    {enrolling ? 'Enrolling…' : 'Enroll now'}
+                                </button>
+                            )}
+
+                            {!enrolled && !student && data.status === 'active' && (
+                                <>
+                                    <Link className="btn btn-primary btn-block btn-lg" to="/login" state={{ from: `/courses/${id}` }}>Sign in to enroll</Link>
+                                    <p className="small muted center">New student? <Link to="/register">Create an account</Link></p>
+                                </>
+                            )}
+
+                            {!enrolled && data.status !== 'active' && (
+                                <p className="small muted">
+                                    {data.status === 'soon'
+                                        ? 'Enrollment opens when this course starts. Check back soon.'
+                                        : 'This course is closed for enrollment.'}
+                                </p>
+                            )}
+
+                            <Alert type={message.type}>{message.text}</Alert>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+        </>
+    );
+}
+
+function LectureTimeline({ lectures }) {
+    return (
+        <ol className="timeline">
+            {lectures.map((lecture, index) => {
+                const when = formatDateTime(lecture.starts_at);
+                return (
+                    <li key={lecture.id} className="timeline-item">
+                        <div className="date-tile">
+                            {when ? (<><strong>{when.day}</strong><span>{when.month}</span></>) : <strong>{index + 1}</strong>}
+                        </div>
+                        <div className="timeline-body">
+                            <h3>{lecture.title}</h3>
+                            {lecture.summary && <p>{lecture.summary}</p>}
+                            {when && <p className="muted small"><Icon name="clock" size={14} /> {when.weekday}, {when.time}</p>}
+                        </div>
+                    </li>
+                );
+            })}
+        </ol>
+    );
+}
+
+/* ================================================================== */
+/* Teachers                                                            */
+/* ================================================================== */
+
+function TeacherCard({ teacher }) {
+    return (
+        <Link className="teacher-card" to={`/teachers/${teacher.id}`}>
+            <Avatar name={teacher.name} src={teacher.photo_url} size="xl" />
+            <h3>{teacher.name}</h3>
+            <p className="teacher-subject">{teacher.course?.title || 'Course not assigned'}</p>
+            {teacher.bio && <p className="muted small clamp-3">{teacher.bio}</p>}
+        </Link>
     );
 }
 
@@ -158,20 +475,24 @@ export function TeachersPage() {
     const { data, loading, error } = useResource('/api/teachers');
 
     return (
-        <section>
-            <h1>Teachers</h1>
-            {error && <p className="error">{error}</p>}
-            {loading ? <p className="muted">Loading teachers…</p> : (
-                <div className="grid">
-                    {(data ?? []).map((teacher) => (
-                        <Link className="card" key={teacher.id} to={`/teachers/${teacher.id}`}>
-                            <h2>{teacher.name}</h2>
-                            <p>{teacher.course?.title || 'Course not assigned'}</p>
-                        </Link>
-                    ))}
+        <>
+            <PageHeader
+                eyebrow="Faculty"
+                title="Our teachers"
+                intro="Meet the people who plan every lecture and guide every student in their course."
+                crumbs={[[null, 'Teachers']]}
+            />
+            <section className="section">
+                <div className="container">
+                    <Alert type="error">{error}</Alert>
+                    {loading ? <Loader label="Loading teachers…" /> : (
+                        (data ?? []).length === 0
+                            ? <EmptyState icon="users" title="No teachers listed yet" />
+                            : <div className="teacher-grid">{data.map((teacher) => <TeacherCard key={teacher.id} teacher={teacher} />)}</div>
+                    )}
                 </div>
-            )}
-        </section>
+            </section>
+        </>
     );
 }
 
@@ -180,26 +501,62 @@ export function TeacherPage() {
     const { data, loading, error } = useResource(`/api/teachers/${id}`);
 
     if (loading) {
-        return <p className="muted">Loading teacher…</p>;
+        return <div className="container section"><Loader label="Loading teacher…" /></div>;
     }
 
     if (error || !data) {
-        return <p className="error">{error || 'Teacher not found.'}</p>;
+        return (
+            <div className="container section">
+                <EmptyState icon="users" title="Teacher not found">
+                    {error || 'This teacher does not exist.'} <Link to="/teachers">Back to teachers</Link>
+                </EmptyState>
+            </div>
+        );
     }
 
     return (
-        <article className="panel">
-            <p className="eyebrow">Teacher</p>
-            <h1>{data.name}</h1>
-            <p>{data.bio}</p>
-            {data.course && <p>Course: <Link to={`/courses/${data.course.id}`}>{data.course.title}</Link></p>}
-        </article>
+        <>
+            <PageHeader eyebrow="Faculty" title={data.name} crumbs={[['/teachers', 'Teachers'], [null, data.name]]} />
+            <section className="section">
+                <div className="container detail-grid">
+                    <div className="detail-main">
+                        <article className="panel profile-head">
+                            <Avatar name={data.name} src={data.photo_url} size="xxl" />
+                            <div>
+                                <h2>{data.name}</h2>
+                                <p className="teacher-subject">{data.course?.title ? `${data.course.title} teacher` : 'Teacher'}</p>
+                            </div>
+                        </article>
+                        <article className="panel">
+                            <h2>Biography</h2>
+                            <p className="lead">{data.bio || 'Biography coming soon.'}</p>
+                        </article>
+                    </div>
+                    {data.course && (
+                        <aside className="detail-side">
+                            <div className="enroll-card">
+                                <p className="eyebrow">Teaches</p>
+                                <h3>{data.course.title}</h3>
+                                <Status value={data.course.status} />
+                                {data.course.summary && <p className="muted">{data.course.summary}</p>}
+                                <Link className="btn btn-primary btn-block" to={`/courses/${data.course.id}`}>View course</Link>
+                            </div>
+                        </aside>
+                    )}
+                </div>
+            </section>
+        </>
     );
 }
 
+/* ================================================================== */
+/* Contact                                                             */
+/* ================================================================== */
+
 export function ContactPage() {
     const { data } = useResource('/api/courses');
-    const [message, setMessage] = useState('');
+    const [message, setMessage] = useState({ type: 'info', text: '' });
+    const [sending, setSending] = useState(false);
     const [form, setForm] = useState({ name: '', email: '', course_id: '', message: '' });
 
     function update(event) {
@@ -208,36 +565,113 @@ export function ContactPage() {
 
     async function submit(event) {
         event.preventDefault();
-        setMessage('');
+        setMessage({ type: 'info', text: '' });
+        setSending(true);
         try {
             await ensureCsrf();
             await http.post('/api/contact', {
                 ...form,
                 course_id: form.course_id || null,
             });
-            setMessage('Message received. An administrator can read it from the admin dashboard.');
+            setMessage({ type: 'success', text: 'Thank you! Your message has been received. Our team will get back to you soon.' });
             setForm({ name: '', email: '', course_id: '', message: '' });
         } catch (error) {
-            setMessage(errorText(error));
+            setMessage({ type: 'error', text: errorText(error) });
+        } finally {
+            setSending(false);
         }
     }
 
     return (
-        <section className="panel">
-            <h1>Contact</h1>
-            <form className="form" onSubmit={submit}>
-                <label>Name<input name="name" value={form.name} onChange={update} required /></label>
-                <label>Email<input name="email" type="email" value={form.email} onChange={update} required /></label>
-                <label>Course
-                    <select name="course_id" value={form.course_id} onChange={update}>
-                        <option value="">General question</option>
-                        {(data ?? []).map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
-                    </select>
-                </label>
-                <label>Message<textarea name="message" minLength={10} value={form.message} onChange={update} required /></label>
-                <button className="button" type="submit">Send</button>
-            </form>
-            {message && <p className="notice">{message}</p>}
+        <>
+            <PageHeader
+                eyebrow="Get in touch"
+                title="Contact us"
+                intro="Questions about a course, enrollment or fees? Send us a message and our team will reply."
+                crumbs={[[null, 'Contact']]}
+            />
+            <section className="section">
+                <div className="container contact-grid">
+                    <aside className="contact-cards">
+                        {[
+                            ['pin', 'Visit us', SCHOOL.address],
+                            ['phone', 'Call us', SCHOOL.phone],
+                            ['mail', 'Email us', SCHOOL.email],
+                            ['clock', 'Office hours', SCHOOL.hours],
+                        ].map(([icon, title, text]) => (
+                            <div className="contact-card" key={title}>
+                                <span className="feature-icon"><Icon name={icon} /></span>
+                                <div>
+                                    <strong>{title}</strong>
+                                    <span>{text}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </aside>
+
+                    <div className="panel">
+                        <h2>Send a message</h2>
+                        <form className="form" onSubmit={submit}>
+                            <div className="form-row">
+                                <Field label="Full name"><input name="name" value={form.name} onChange={update} autoComplete="name" required /></Field>
+                                <Field label="Email address"><input name="email" type="email" value={form.email} onChange={update} autoComplete="email" required /></Field>
+                            </div>
+                            <Field label="Subject">
+                                <select name="course_id" value={form.course_id} onChange={update}>
+                                    <option value="">General question</option>
+                                    {(data ?? []).map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
+                                </select>
+                            </Field>
+                            <Field label="Message" hint="At least 10 characters.">
+                                <textarea name="message" minLength={10} value={form.message} onChange={update} required />
+                            </Field>
+                            <button className="btn btn-primary btn-lg" type="submit" disabled={sending}>
+                                {sending ? 'Sending…' : 'Send message'}
+                            </button>
+                        </form>
+                        <Alert type={message.type}>{message.text}</Alert>
+                    </div>
+                </div>
+            </section>
+        </>
+    );
+}
+
+/* ================================================================== */
+/* Authentication                                                      */
+/* ================================================================== */
+
+function Field({ label, hint, children }) {
+    return (
+        <label className="field">
+            <span className="field-label">{label}</span>
+            {children}
+            {hint && <span className="field-hint">{hint}</span>}
+        </label>
+    );
+}
+
+function AuthLayout({ title, subtitle, children, footer }) {
+    return (
+        <section className="auth">
+            <div className="auth-card">
+                <aside className="auth-aside">
+                    <Crest size={56} />
+                    <h2>{SCHOOL.name}</h2>
+                    <p>Your student portal: enroll in courses, follow your lecture schedule and manage your profile.</p>
+                    <ul className="check-list check-list-light">
+                        <li><Icon name="check" size={18} /> Enroll in open courses</li>
+                        <li><Icon name="check" size={18} /> See every lecture date</li>
+                        <li><Icon name="check" size={18} /> Secure private account</li>
+                    </ul>
+                </aside>
+                <div className="auth-body">
+                    <h1>{title}</h1>
+                    {subtitle && <p className="muted">{subtitle}</p>}
+                    {children}
+                    {footer && <div className="auth-footer">{footer}</div>}
+                </div>
+            </div>
         </section>
     );
 }
@@ -245,32 +679,87 @@ export function ContactPage() {
 export function LoginPage() {
     const { login } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
     const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
 
     async function submit(event) {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
         setError('');
+        setBusy(true);
         try {
             await login(form.get('email'), form.get('password'));
-            navigate('/my-courses');
+            navigate(location.state?.from || '/my-courses');
         } catch (requestError) {
             setError(errorText(requestError, 'Sign in failed.'));
+        } finally {
+            setBusy(false);
         }
     }
 
     return (
-        <section className="panel narrow">
-            <h1>Student sign in</h1>
+        <AuthLayout
+            title="Welcome back"
+            subtitle="Sign in to your student account."
+            footer={<>New student? <Link to="/register">Create an account</Link></>}
+        >
             <form className="form" onSubmit={submit}>
-                <label>Email<input name="email" type="email" required /></label>
-                <label>Password<input name="password" type="password" required /></label>
-                <button className="button" type="submit">Sign in</button>
+                <Field label="Email address"><input name="email" type="email" autoComplete="email" required /></Field>
+                <Field label="Password"><input name="password" type="password" autoComplete="current-password" required /></Field>
+                <div className="form-inline-end"><Link to="/forgot-password">Forgot your password?</Link></div>
+                <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
             </form>
-            {error && <p className="error">{error}</p>}
-            <p><Link to="/forgot-password">Forgot your password?</Link></p>
-            <p>New here? <Link to="/register">Create an account</Link></p>
-        </section>
+            <Alert type="error">{error}</Alert>
+        </AuthLayout>
+    );
+}
+
+export function RegisterPage() {
+    const { register } = useAuth();
+    const navigate = useNavigate();
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+
+    async function submit(event) {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        setError('');
+        setBusy(true);
+        try {
+            await register({
+                name: form.get('name'),
+                email: form.get('email'),
+                password: form.get('password'),
+                password_confirmation: form.get('password_confirmation'),
+            });
+            navigate('/my-courses');
+        } catch (requestError) {
+            setError(errorText(requestError, 'Registration failed.'));
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return (
+        <AuthLayout
+            title="Create your student account"
+            subtitle="It only takes a minute."
+            footer={<>Already have an account? <Link to="/login">Sign in</Link></>}
+        >
+            <form className="form" onSubmit={submit}>
+                <Field label="Full name"><input name="name" autoComplete="name" required /></Field>
+                <Field label="Email address"><input name="email" type="email" autoComplete="email" required /></Field>
+                <div className="form-row">
+                    <Field label="Password" hint="8+ characters with upper & lower case letters and a number.">
+                        <input name="password" type="password" autoComplete="new-password" required />
+                    </Field>
+                    <Field label="Confirm password"><input name="password_confirmation" type="password" autoComplete="new-password" required /></Field>
+                </div>
+                <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
+            </form>
+            <Alert type="error">{error}</Alert>
+        </AuthLayout>
     );
 }
 
@@ -297,17 +786,18 @@ export function ForgotPasswordPage() {
     }
 
     return (
-        <section className="panel narrow">
-            <h1>Reset your password</h1>
-            <p className="muted">Enter your account email and we will send you a reset link.</p>
+        <AuthLayout
+            title="Reset your password"
+            subtitle="Enter your account email and we will send you a reset link."
+            footer={<Link to="/login">Back to sign in</Link>}
+        >
             <form className="form" onSubmit={submit}>
-                <label>Email<input name="email" type="email" required /></label>
-                <button className="button" type="submit" disabled={sending}>Send reset link</button>
+                <Field label="Email address"><input name="email" type="email" autoComplete="email" required /></Field>
+                <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send reset link'}</button>
             </form>
-            {message && <p className="notice">{message}</p>}
-            {error && <p className="error">{error}</p>}
-            <p><Link to="/login">Back to sign in</Link></p>
-        </section>
+            <Alert type="success">{message}</Alert>
+            <Alert type="error">{error}</Alert>
+        </AuthLayout>
     );
 }
 
@@ -339,106 +829,119 @@ export function ResetPasswordPage() {
 
     if (!token) {
         return (
-            <section className="panel narrow">
-                <h1>Reset your password</h1>
-                <p className="error">This reset link is incomplete. Please request a new one.</p>
-                <p><Link to="/forgot-password">Request a new link</Link></p>
-            </section>
+            <AuthLayout title="Reset your password" footer={<Link to="/forgot-password">Request a new link</Link>}>
+                <Alert type="error">This reset link is incomplete. Please request a new one.</Alert>
+            </AuthLayout>
         );
     }
 
     return (
-        <section className="panel narrow">
-            <h1>Choose a new password</h1>
+        <AuthLayout title="Choose a new password" footer={<Link to="/login">Back to sign in</Link>}>
             {message ? (
                 <>
-                    <p className="notice">{message}</p>
-                    <p><Link to="/login">Sign in</Link></p>
+                    <Alert type="success">{message}</Alert>
+                    <Link className="btn btn-primary btn-block btn-lg" to="/login">Sign in</Link>
                 </>
             ) : (
                 <form className="form" onSubmit={submit}>
-                    <label>Email<input name="email" type="email" defaultValue={email} required /></label>
-                    <label>New password<input name="password" type="password" autoComplete="new-password" required /></label>
-                    <label>Confirm new password<input name="password_confirmation" type="password" autoComplete="new-password" required /></label>
-                    <button className="button" type="submit">Reset password</button>
+                    <Field label="Email address"><input name="email" type="email" defaultValue={email} required /></Field>
+                    <Field label="New password" hint="8+ characters with upper & lower case letters and a number.">
+                        <input name="password" type="password" autoComplete="new-password" required />
+                    </Field>
+                    <Field label="Confirm new password"><input name="password_confirmation" type="password" autoComplete="new-password" required /></Field>
+                    <button className="btn btn-primary btn-block btn-lg" type="submit">Reset password</button>
                 </form>
             )}
-            {error && <p className="error">{error}</p>}
-        </section>
+            <Alert type="error">{error}</Alert>
+        </AuthLayout>
     );
 }
 
-export function RegisterPage() {
-    const { register } = useAuth();
-    const navigate = useNavigate();
-    const [error, setError] = useState('');
-
-    async function submit(event) {
-        event.preventDefault();
-        const form = new FormData(event.currentTarget);
-        setError('');
-        try {
-            await register({
-                name: form.get('name'),
-                email: form.get('email'),
-                password: form.get('password'),
-                password_confirmation: form.get('password_confirmation'),
-            });
-            navigate('/my-courses');
-        } catch (requestError) {
-            setError(errorText(requestError, 'Registration failed.'));
-        }
-    }
-
-    return (
-        <section className="panel narrow">
-            <h1>Create a student account</h1>
-            <form className="form" onSubmit={submit}>
-                <label>Name<input name="name" required /></label>
-                <label>Email<input name="email" type="email" required /></label>
-                <label>Password<input name="password" type="password" required /></label>
-                <label>Confirm password<input name="password_confirmation" type="password" required /></label>
-                <button className="button" type="submit">Register</button>
-            </form>
-            {error && <p className="error">{error}</p>}
-        </section>
-    );
-}
+/* ================================================================== */
+/* Student area                                                        */
+/* ================================================================== */
 
 export function MyCoursesPage() {
+    const { student } = useAuth();
     const { data, loading, error } = useResource('/api/student/courses');
+    const courses = data ?? [];
+    const lectureTotal = courses.reduce((sum, course) => sum + (course.lectures_count ?? 0), 0);
+    const firstName = student?.name?.split(' ')[0] ?? 'Student';
 
     return (
-        <section>
-            <h1>My courses</h1>
-            {error && <p className="error">{error}</p>}
-            {loading ? <p className="muted">Loading your courses…</p> : <CourseGrid courses={data ?? []} />}
-            {!loading && (data ?? []).length === 0 && <p className="muted">You are not enrolled in a course yet.</p>}
-        </section>
+        <>
+            <section className="dash-header">
+                <div className="container dash-header-inner">
+                    <div className="dash-welcome">
+                        <Avatar name={student?.name} src={student?.photo_url} size="xl" />
+                        <div>
+                            <p className="eyebrow eyebrow-light">Student portal</p>
+                            <h1>Welcome back, {firstName}</h1>
+                            <p className="page-intro">Here is everything you are enrolled in this term.</p>
+                        </div>
+                    </div>
+                    <dl className="dash-stats">
+                        <div><dt>Enrolled courses</dt><dd>{loading ? '–' : courses.length}</dd></div>
+                        <div><dt>Total lectures</dt><dd>{loading ? '–' : lectureTotal}</dd></div>
+                    </dl>
+                </div>
+            </section>
+
+            <section className="section">
+                <div className="container">
+                    <div className="section-head">
+                        <h2>My courses</h2>
+                        <Link className="link-arrow" to="/courses">Find more courses <Icon name="arrow" size={16} /></Link>
+                    </div>
+                    <Alert type="error">{error}</Alert>
+                    {loading ? <Loader label="Loading your courses…" /> : (
+                        <CourseGrid
+                            courses={courses}
+                            empty={(
+                                <EmptyState title="You are not enrolled in a course yet">
+                                    <p>Browse the catalog and enroll in a course that is open for enrollment.</p>
+                                    <Link className="btn btn-primary" to="/courses">Browse courses</Link>
+                                </EmptyState>
+                            )}
+                        />
+                    )}
+                </div>
+            </section>
+        </>
     );
 }
 
 export function ProfilePage() {
     const { student, setStudent } = useAuth();
-    const [message, setMessage] = useState('');
+    const formRef = useRef(null);
+    const [message, setMessage] = useState({ type: 'info', text: '' });
+    const [saving, setSaving] = useState(false);
 
     async function submit(event) {
         event.preventDefault();
-        const form = new FormData(event.currentTarget);
+        const formElement = formRef.current;
+        const form = new FormData(formElement);
         if (!form.get('password')) {
             form.delete('password');
             form.delete('password_confirmation');
         }
-        setMessage('');
+        if (!form.get('photo')?.size) {
+            form.delete('photo');
+        }
+        setMessage({ type: 'info', text: '' });
+        setSaving(true);
         try {
             await ensureCsrf();
             const response = await http.post('/api/student/me', form);
             setStudent(response.data.data);
-            setMessage('Profile saved.');
-            event.currentTarget.password.value = '';
-            event.currentTarget.password_confirmation.value = '';
+            setMessage({ type: 'success', text: 'Your profile has been saved.' });
+            formElement.password.value = '';
+            formElement.password_confirmation.value = '';
+            formElement.photo.value = '';
         } catch (error) {
-            setMessage(errorText(error));
+            setMessage({ type: 'error', text: errorText(error) });
+        } finally {
+            setSaving(false);
         }
     }
 
@@ -447,39 +950,77 @@ export function ProfilePage() {
     }
 
     return (
-        <section className="panel narrow">
-            <h1>Profile</h1>
-            <form className="form" onSubmit={submit}>
-                <label>Name<input name="name" defaultValue={student.name} required /></label>
-                <label>Email<input name="email" type="email" defaultValue={student.email} required /></label>
-                <label>Phone<input name="phone" defaultValue={student.phone || ''} /></label>
-                <label>Address<input name="address" defaultValue={student.address || ''} /></label>
-                <label>Age<input name="age" type="number" min="5" max="100" defaultValue={student.age || ''} /></label>
-                <label>Photo<input name="photo" type="file" accept="image/png,image/jpeg,image/webp" /></label>
-                <label>New password<input name="password" type="password" /></label>
-                <label>Confirm password<input name="password_confirmation" type="password" /></label>
-                <button className="button" type="submit">Save</button>
-            </form>
-            {message && <p className="notice">{message}</p>}
-        </section>
+        <>
+            <PageHeader eyebrow="Student portal" title="My profile" crumbs={[['/my-courses', 'My courses'], [null, 'Profile']]} />
+            <section className="section">
+                <div className="container profile-grid">
+                    <aside className="panel profile-card">
+                        <Avatar name={student.name} src={student.photo_url} size="xxl" />
+                        <h2>{student.name}</h2>
+                        <p className="muted">{student.email}</p>
+                        <Link className="btn btn-ghost-dark btn-block" to="/my-courses">My courses</Link>
+                    </aside>
+
+                    <form ref={formRef} className="panel form" onSubmit={submit}>
+                        <h2>Personal information</h2>
+                        <div className="form-row">
+                            <Field label="Full name"><input name="name" defaultValue={student.name} autoComplete="name" required /></Field>
+                            <Field label="Email address"><input name="email" type="email" defaultValue={student.email} autoComplete="email" required /></Field>
+                        </div>
+                        <div className="form-row">
+                            <Field label="Phone"><input name="phone" defaultValue={student.phone || ''} autoComplete="tel" /></Field>
+                            <Field label="Age"><input name="age" type="number" min="5" max="100" defaultValue={student.age || ''} /></Field>
+                        </div>
+                        <div className="form-row">
+                            <Field label="Address"><input name="address" defaultValue={student.address || ''} autoComplete="street-address" /></Field>
+                            <Field label="Gender">
+                                <select name="gender" defaultValue={student.gender || ''}>
+                                    <option value="">Prefer not to say</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                </select>
+                            </Field>
+                        </div>
+                        <Field label="Profile photo" hint="JPG, PNG or WebP, up to 2 MB.">
+                            <input name="photo" type="file" accept="image/png,image/jpeg,image/webp" />
+                        </Field>
+
+                        <h2 className="form-section-title">Change password</h2>
+                        <p className="muted small">Leave these empty to keep your current password.</p>
+                        <div className="form-row">
+                            <Field label="New password"><input name="password" type="password" autoComplete="new-password" /></Field>
+                            <Field label="Confirm new password"><input name="password_confirmation" type="password" autoComplete="new-password" /></Field>
+                        </div>
+
+                        <div className="form-actions">
+                            <button className="btn btn-primary btn-lg" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</button>
+                        </div>
+                        <Alert type={message.type}>{message.text}</Alert>
+                    </form>
+                </div>
+            </section>
+        </>
     );
 }
 
-function CourseGrid({ courses }) {
-    if (courses.length === 0) {
-        return <p className="muted">No courses yet.</p>;
-    }
+/* ================================================================== */
+/* 404                                                                  */
+/* ================================================================== */
 
+export function NotFoundPage() {
     return (
-        <div className="grid">
-            {courses.map((course) => (
-                <Link className="card" key={course.id} to={`/courses/${course.id}`}>
-                    <Status value={course.status} />
-                    <h2>{course.title}</h2>
-                    <p>{course.summary}</p>
-                    <span className="meta">{course.lectures_count ?? 0} lectures</span>
-                </Link>
-            ))}
-        </div>
+        <section className="section">
+            <div className="container">
+                <div className="not-found">
+                    <p className="not-found-code">404</p>
+                    <h1>Page not found</h1>
+                    <p className="muted">The page you are looking for does not exist or has moved.</p>
+                    <div className="hero-actions center">
+                        <Link className="btn btn-primary btn-lg" to="/">Go to home page</Link>
+                        <Link className="btn btn-ghost-dark btn-lg" to="/courses">Browse courses</Link>
+                    </div>
+                </div>
+            </div>
+        </section>
     );
 }

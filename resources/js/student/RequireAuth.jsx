@@ -1,12 +1,13 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './auth';
+import { Loader } from './ui';
 
 export function RequireAuth({ children }) {
     const { student, ready } = useAuth();
     const location = useLocation();
 
     if (!ready) {
-        return <p className="muted">Checking your session…</p>;
+        return <div className="container section"><Loader label="Checking your session…" /></div>;
     }
 
     if (!student) {

@@ -146,19 +146,13 @@ class RolesAndTwoFactorTest extends TestCase
 
             $this->actingAs($admin, 'admin')->get('/admin')->assertOk();
         } finally {
-            $this->setAdminMfaEnv(null);
+            // Restore the value phpunit.xml sets, so later tests are not affected.
+            $this->setAdminMfaEnv('true');
         }
     }
 
-    private function setAdminMfaEnv(?string $value): void
+    private function setAdminMfaEnv(string $value): void
     {
-        if ($value === null) {
-            putenv('ADMIN_MFA_REQUIRED');
-            unset($_ENV['ADMIN_MFA_REQUIRED'], $_SERVER['ADMIN_MFA_REQUIRED']);
-
-            return;
-        }
-
         putenv("ADMIN_MFA_REQUIRED={$value}");
         $_ENV['ADMIN_MFA_REQUIRED'] = $_SERVER['ADMIN_MFA_REQUIRED'] = $value;
     }

@@ -1,5 +1,9 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './auth';
+import { Avatar, Crest, Icon, SCHOOL } from './ui';
+
+export { Status } from './ui';
 
 const links = [
     ['/', 'Home'],
@@ -11,43 +15,144 @@ const links = [
 
 export function Shell() {
     const { student, logout } = useAuth();
+    const location = useLocation();
+    const navigate = useNavigate();
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    // Close the mobile menu and go back to the top whenever the page changes.
+    useEffect(() => {
+        setMenuOpen(false);
+        window.scrollTo({ top: 0 });
+    }, [location.pathname]);
+
+    async function signOut() {
+        await logout();
+        navigate('/');
+    }
 
     return (
-        <div className="page">
-            <header className="topbar">
-                <Link className="brand" to="/">
-                    <span>Northline</span>
-                    <small>School</small>
-                </Link>
-                <nav>
-                    {links.map(([to, label]) => (
-                        <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>
-                    ))}
-                    {student ? (
-                        <>
-                            <NavLink to="/my-courses">My courses</NavLink>
-                            <NavLink to="/profile">Profile</NavLink>
-                            <button type="button" onClick={logout}>Sign out</button>
-                        </>
-                    ) : (
-                        <NavLink to="/login">Sign in</NavLink>
-                    )}
-                </nav>
+        <div className="site">
+            <a className="skip-link" href="#content">Skip to content</a>
+
+            <div className="utility-bar">
+                <div className="container utility-inner">
+                    <div className="utility-contact">
+                        <span><Icon name="phone" size={14} /> {SCHOOL.phone}</span>
+                        <span className="hide-sm"><Icon name="mail" size={14} /> {SCHOOL.email}</span>
+                        <span className="hide-sm"><Icon name="clock" size={14} /> {SCHOOL.hours}</span>
+                    </div>
+                    <div className="utility-links">
+                        <span className="hide-sm">Staff:</span>
+                        <a href="/teacher">Teacher portal</a>
+                        <a href="/admin">Administration</a>
+                    </div>
+                </div>
+            </div>
+
+            <header className="site-header">
+                <div className="container header-inner">
+                    <Link className="brand" to="/" aria-label={`${SCHOOL.name} home`}>
+                        <Crest />
+                        <span className="brand-text">
+                            <strong>{SCHOOL.shortName}</strong>
+                            <small>School</small>
+                        </span>
+                    </Link>
+
+                    <button
+                        className="menu-toggle"
+                        type="button"
+                        aria-expanded={menuOpen}
+                        aria-controls="main-nav"
+                        onClick={() => setMenuOpen((open) => !open)}
+                    >
+                        <Icon name={menuOpen ? 'close' : 'menu'} size={24} />
+                        <span className="sr-only">Menu</span>
+                    </button>
+
+                    <nav id="main-nav" className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main">
+                        <ul className="nav-links">
+                            {links.map(([to, label]) => (
+                                <li key={to}><NavLink to={to} end={to === '/'}>{label}</NavLink></li>
+                            ))}
+                        </ul>
+
+                        <div className="nav-actions">
+                            {student ? (
+                                <>
+                                    <NavLink className="nav-student" to="/my-courses">
+                                        <Avatar name={student.name} src={student.photo_url} size="sm" />
+                                        <span>My courses</span>
+                                    </NavLink>
+                                    <NavLink className="btn btn-ghost btn-sm" to="/profile">
+                                        <Icon name="user" size={16} /> Profile
+                                    </NavLink>
+                                    <button className="btn btn-ghost btn-sm" type="button" onClick={signOut}>
+                                        <Icon name="logout" size={16} /> Sign out
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <NavLink className="btn btn-ghost btn-sm" to="/login">Sign in</NavLink>
+                                    <NavLink className="btn btn-gold btn-sm" to="/register">Apply now</NavLink>
+                                </>
+                            )}
+                        </div>
+                    </nav>
+                </div>
             </header>
-            <main>
+
+            <main id="content" className="site-main">
                 <Outlet />
             </main>
-            <footer>
-                <p>Northline School</p>
-                <p>
-                    <a href="/admin">Admin</a>
-                    <a href="/teacher">Teacher</a>
-                </p>
+
+            <footer className="site-footer">
+                <div className="container footer-grid">
+                    <div className="footer-brand">
+                        <Link className="brand brand-light" to="/">
+                            <Crest size={40} />
+                            <span className="brand-text">
+                                <strong>{SCHOOL.shortName}</strong>
+                                <small>School</small>
+                            </span>
+                        </Link>
+                        <p>{SCHOOL.tagline}. Clear courses, dedicated teachers, and a student portal that keeps every lecture in one place.</p>
+                    </div>
+
+                    <div>
+                        <h4>Explore</h4>
+                        <ul>
+                            {links.map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h4>Portals</h4>
+                        <ul>
+                            <li><Link to={student ? '/my-courses' : '/login'}>Student portal</Link></li>
+                            <li><a href="/teacher">Teacher portal</a></li>
+                            <li><a href="/admin">Administration</a></li>
+                            {!student && <li><Link to="/register">Create an account</Link></li>}
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h4>Contact</h4>
+                        <ul className="footer-contact">
+                            <li><Icon name="pin" size={16} /> {SCHOOL.address}</li>
+                            <li><Icon name="phone" size={16} /> {SCHOOL.phone}</li>
+                            <li><Icon name="mail" size={16} /> {SCHOOL.email}</li>
+                            <li><Icon name="clock" size={16} /> {SCHOOL.hours}</li>
+                        </ul>
+                    </div>
+                </div>
+                <div className="footer-bottom">
+                    <div className="container footer-bottom-inner">
+                        <span>© {new Date().getFullYear()} {SCHOOL.name}. All rights reserved.</span>
+                        <span>Student data is protected and only visible to you and your school.</span>
+                    </div>
+                </div>
             </footer>
         </div>
     );
-}
-
-export function Status({ value }) {
-    return <span className={`status status-${value}`}>{value}</span>;
 }
