@@ -19,9 +19,6 @@ class StudentForm
                     ->label('Email address')
                     ->email()
                     ->required(),
-                TextInput::make('password')
-                    ->password()
-                    ->required(),
                 TextInput::make('phone')
                     ->tel()
                     ->default(null),

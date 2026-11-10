@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { errorText, ensureCsrf, http } from './api';
 import { useAuth } from './auth';
 import { Status } from './Shell';
@@ -268,7 +268,102 @@ export function LoginPage() {
                 <button className="button" type="submit">Sign in</button>
             </form>
             {error && <p className="error">{error}</p>}
+            <p><Link to="/forgot-password">Forgot your password?</Link></p>
             <p>New here? <Link to="/register">Create an account</Link></p>
+        </section>
+    );
+}
+
+export function ForgotPasswordPage() {
+    const [message, setMessage] = useState('');
+    const [error, setError] = useState('');
+    const [sending, setSending] = useState(false);
+
+    async function submit(event) {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        setMessage('');
+        setError('');
+        setSending(true);
+        try {
+            await ensureCsrf();
+            const response = await http.post('/api/student/forgot-password', { email: form.get('email') });
+            setMessage(response.data.message);
+        } catch (requestError) {
+            setError(errorText(requestError, 'Could not send the reset link.'));
+        } finally {
+            setSending(false);
+        }
+    }
+
+    return (
+        <section className="panel narrow">
+            <h1>Reset your password</h1>
+            <p className="muted">Enter your account email and we will send you a reset link.</p>
+            <form className="form" onSubmit={submit}>
+                <label>Email<input name="email" type="email" required /></label>
+                <button className="button" type="submit" disabled={sending}>Send reset link</button>
+            </form>
+            {message && <p className="notice">{message}</p>}
+            {error && <p className="error">{error}</p>}
+            <p><Link to="/login">Back to sign in</Link></p>
+        </section>
+    );
+}
+
+export function ResetPasswordPage() {
+    const [params] = useSearchParams();
+    const [message, setMessage] = useState('');
+    const [error, setError] = useState('');
+    const token = params.get('token') || '';
+    const email = params.get('email') || '';
+
+    async function submit(event) {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        setMessage('');
+        setError('');
+        try {
+            await ensureCsrf();
+            const response = await http.post('/api/student/reset-password', {
+                token,
+                email: form.get('email'),
+                password: form.get('password'),
+                password_confirmation: form.get('password_confirmation'),
+            });
+            setMessage(response.data.message);
+        } catch (requestError) {
+            setError(errorText(requestError, 'Could not reset the password.'));
+        }
+    }
+
+    if (!token) {
+        return (
+            <section className="panel narrow">
+                <h1>Reset your password</h1>
+                <p className="error">This reset link is incomplete. Please request a new one.</p>
+                <p><Link to="/forgot-password">Request a new link</Link></p>
+            </section>
+        );
+    }
+
+    return (
+        <section className="panel narrow">
+            <h1>Choose a new password</h1>
+            {message ? (
+                <>
+                    <p className="notice">{message}</p>
+                    <p><Link to="/login">Sign in</Link></p>
+                </>
+            ) : (
+                <form className="form" onSubmit={submit}>
+                    <label>Email<input name="email" type="email" defaultValue={email} required /></label>
+                    <label>New password<input name="password" type="password" autoComplete="new-password" required /></label>
+                    <label>Confirm new password<input name="password_confirmation" type="password" autoComplete="new-password" required /></label>
+                    <button className="button" type="submit">Reset password</button>
+                </form>
+            )}
+            {error && <p className="error">{error}</p>}
         </section>
     );
 }

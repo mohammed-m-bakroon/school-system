@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\StudentAuthController;
+use App\Http\Controllers\Api\StudentPasswordController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/courses', [CatalogController::class, 'courses']);
@@ -13,6 +14,8 @@ Route::post('/contact', [CatalogController::class, 'contact'])->middleware('thro
 Route::prefix('student')->group(function () {
     Route::post('/register', [StudentAuthController::class, 'register'])->middleware('throttle:student-register');
     Route::post('/login', [StudentAuthController::class, 'login'])->middleware('throttle:student-login');
+    Route::post('/forgot-password', [StudentPasswordController::class, 'forgot'])->middleware('throttle:student-password');
+    Route::post('/reset-password', [StudentPasswordController::class, 'reset'])->middleware('throttle:student-password');
 
     Route::middleware('auth:student')->group(function () {
         Route::post('/logout', [StudentAuthController::class, 'logout']);

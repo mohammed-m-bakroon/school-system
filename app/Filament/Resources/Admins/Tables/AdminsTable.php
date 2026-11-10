@@ -51,7 +51,8 @@ class AdminsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    // Check AdminPolicy::delete per record, so an admin cannot bulk-delete themselves.
+                    DeleteBulkAction::make()->authorizeIndividualRecords('delete'),
                 ]),
             ]);
     }

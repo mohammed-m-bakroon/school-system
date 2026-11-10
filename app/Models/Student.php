@@ -5,15 +5,18 @@ namespace App\Models;
 use App\Enums\Gender;
 use App\Models\Concerns\HasPublicPhoto;
 use App\Models\Concerns\LowercasesEmail;
+use App\Notifications\StudentResetPassword;
+use Illuminate\Auth\Passwords\CanResetPassword;
+use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class Student extends Authenticatable
+class Student extends Authenticatable implements CanResetPasswordContract
 {
-    use HasFactory, HasPublicPhoto, LowercasesEmail, Notifiable;
+    use CanResetPassword, HasFactory, HasPublicPhoto, LowercasesEmail, Notifiable;
 
     protected $fillable = [
         'name',
@@ -38,6 +41,11 @@ class Student extends Authenticatable
             'age' => 'integer',
             'gender' => Gender::class,
         ];
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new StudentResetPassword($token));
     }
 
     public function courses(): BelongsToMany

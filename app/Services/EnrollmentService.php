@@ -9,6 +9,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Student;
 use App\Services\Contracts\EnrollmentServiceInterface;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 class EnrollmentService implements EnrollmentServiceInterface
 {
@@ -18,18 +19,15 @@ class EnrollmentService implements EnrollmentServiceInterface
             throw new CourseNotEnrollableException('Only active courses can be enrolled.');
         }
 
-        $alreadyEnrolled = Enrollment::query()
-            ->where('student_id', $student->id)
-            ->where('course_id', $course->id)
-            ->exists();
-
-        if ($alreadyEnrolled) {
+        // The unique (student_id, course_id) index is the single source of truth,
+        // so two simultaneous requests (e.g. a double click) cannot both succeed.
+        try {
+            return Enrollment::query()->create([
+                'student_id' => $student->id,
+                'course_id' => $course->id,
+            ]);
+        } catch (UniqueConstraintViolationException) {
             throw new AlreadyEnrolledException('You are already enrolled in this course.');
         }
-
-        return Enrollment::query()->create([
-            'student_id' => $student->id,
-            'course_id' => $course->id,
-        ]);
     }
 }

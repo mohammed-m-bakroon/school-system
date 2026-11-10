@@ -54,6 +54,7 @@ class StudentAuthController extends Controller
     public function logout(Request $request): JsonResponse
     {
         Auth::guard('student')->logout();
+        $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return response()->json(['message' => 'Signed out.']);

@@ -7,11 +7,13 @@ import {
     ContactPage,
     CoursePage,
     CoursesPage,
+    ForgotPasswordPage,
     HomePage,
     LoginPage,
     MyCoursesPage,
     ProfilePage,
     RegisterPage,
+    ResetPasswordPage,
     TeacherPage,
     TeachersPage,
 } from './pages';
@@ -31,6 +33,8 @@ export default function App() {
                         <Route path="contact" element={<ContactPage />} />
                         <Route path="login" element={<LoginPage />} />
                         <Route path="register" element={<RegisterPage />} />
+                        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+                        <Route path="reset-password" element={<ResetPasswordPage />} />
                         <Route path="my-courses" element={<RequireAuth><MyCoursesPage /></RequireAuth>} />
                         <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
                     </Route>
