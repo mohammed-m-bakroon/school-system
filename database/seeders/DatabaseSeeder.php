@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AdminRole;
 use App\Enums\CourseStatus;
 use App\Models\Admin;
 use App\Models\Contact;
@@ -21,6 +22,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'School Admin',
             'email' => 'admin@school.test',
             'password' => $password,
+            'role' => AdminRole::SuperAdmin,
             'phone' => '5550101',
             'address' => 'Main campus',
             'gender' => 'female',

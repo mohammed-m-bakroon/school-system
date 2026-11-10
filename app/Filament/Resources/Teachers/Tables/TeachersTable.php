@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Teachers\Tables;
 
+use App\Filament\Actions\ResetTwoFactorAction;
+use App\Models\Teacher;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -36,6 +38,10 @@ class TeachersTable
                     ->searchable(),
                 IconColumn::make('is_active')
                     ->boolean(),
+                IconColumn::make('two_factor')
+                    ->label('Two-factor')
+                    ->state(fn (Teacher $record): bool => $record->hasTwoFactorEnabled())
+                    ->boolean(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -50,6 +56,7 @@ class TeachersTable
             ])
             ->recordActions([
                 EditAction::make(),
+                ResetTwoFactorAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

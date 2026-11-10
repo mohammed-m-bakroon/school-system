@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Teacher\Widgets\TeacherOverview;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -10,7 +12,6 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use App\Filament\Teacher\Widgets\TeacherOverview;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -31,6 +32,10 @@ class TeacherPanelProvider extends PanelProvider
             ->profile()
             ->authGuard('teacher')
             ->authPasswordBroker('teachers')
+            // Optional for teachers: they can turn it on from their profile page.
+            ->multiFactorAuthentication([
+                AppAuthentication::make()->brandName('School Teacher')->recoverable(),
+            ])
             ->brandName('Teacher')
             ->colors([
                 'primary' => Color::hex('#8d6232'),

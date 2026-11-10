@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Admin;
 use App\Models\Teacher;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -25,6 +26,8 @@ class PanelAccessTest extends TestCase
             'password' => 'ChangeMe!2026',
             'is_active' => true,
         ]);
+        // Admins must have two-factor login set up before they can use the panel.
+        $admin->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());
 
         $this->actingAs($admin, 'admin')->get('/admin')->assertOk();
         $this->actingAs($admin, 'admin')->get('/teacher')->assertRedirect('/teacher/login');

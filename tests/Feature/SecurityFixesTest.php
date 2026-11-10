@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AdminRole;
 use App\Enums\CourseStatus;
 use App\Filament\Resources\Admins\Pages\EditAdmin;
 use App\Models\Admin;
@@ -35,6 +36,7 @@ class SecurityFixesTest extends TestCase
             'name' => 'Ada Admin',
             'email' => fake()->unique()->safeEmail(),
             'password' => 'ChangeMe!2026',
+            'role' => AdminRole::SuperAdmin,
             'is_active' => true,
         ], $attributes));
     }

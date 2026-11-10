@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Widgets\SchoolOverview;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -10,7 +12,6 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use App\Filament\Widgets\SchoolOverview;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -32,6 +33,12 @@ class AdminPanelProvider extends PanelProvider
             ->profile()
             ->authGuard('admin')
             ->authPasswordBroker('admins')
+            // Two-factor login with an authenticator app (+ recovery codes).
+            // Required for every admin unless ADMIN_MFA_REQUIRED=false (local dev only).
+            ->multiFactorAuthentication(
+                [AppAuthentication::make()->brandName('School Admin')->recoverable()],
+                isRequired: fn (): bool => (bool) config('school.admin_mfa_required'),
+            )
             ->brandName('School Admin')
             ->colors([
                 'primary' => Color::hex('#1e4a3a'),

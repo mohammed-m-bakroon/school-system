@@ -32,4 +32,10 @@ class TeacherPolicy
     {
         return $user instanceof Admin;
     }
+
+    /** Clearing someone's two-factor login is sensitive, so only super admins may do it. */
+    public function resetTwoFactor(Authenticatable $user, Teacher $teacher): bool
+    {
+        return $user instanceof Admin && $user->isActiveSuperAdmin();
+    }
 }
