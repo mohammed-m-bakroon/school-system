@@ -19,6 +19,11 @@ class LectureResource extends JsonResource
             'photo_url' => $this->photoUrl(),
             'has_video' => $this->hasVideo(),
             'video_type' => $this->hasVideo() ? $this->video_type?->value : null,
+            // Present when the lecture list was loaded for a student.
+            $this->mergeWhen($this->relationLoaded('progress'), fn () => [
+                'started' => $this->progress->first()?->started_at !== null,
+                'completed' => $this->progress->first()?->completed_at !== null,
+            ]),
         ];
     }
 }

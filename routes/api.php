@@ -42,5 +42,7 @@ Route::prefix('student')->group(function () {
         Route::post('/courses/{course}/payments', [StudentPaymentController::class, 'store'])->middleware('throttle:payments');
         Route::get('/lectures/{lecture}/playback', [LecturePlaybackController::class, 'show'])
             ->middleware('throttle:lecture-playback');
+        Route::post('/lectures/{lecture}/progress', [LecturePlaybackController::class, 'progress'])
+            ->middleware('throttle:lecture-playback');
     });
 });

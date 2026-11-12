@@ -741,3 +741,18 @@ textarea { min-height: 150px; resize: vertical; }
 }
 .payment-status { margin-top: 12px; }
 .enrolled-pill.pending { background: #fff7e6; color: #8a5a00; }
+
+/* Lecture progress */
+.progress { margin: 0 0 16px; }
+.progress-head { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-bottom: 6px; }
+.progress-track { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.progress-fill { height: 100%; border-radius: inherit; background: var(--success, #15803d); transition: width .3s ease; }
+.progress-sm { margin: 12px 0 0; }
+.progress-sm .progress-head { font-size: 13px; }
+.lecture-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.timeline-item.is-done { border-color: #bfe3cf; background: var(--success-50, #f0faf4); }
+.done-badge {
+    display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 8px;
+    border-radius: 999px; font-size: 12px; font-weight: 600; vertical-align: middle;
+    background: var(--success-50, #e8f6ee); color: var(--success, #15803d);
+}

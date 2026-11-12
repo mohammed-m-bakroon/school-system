@@ -18,6 +18,11 @@ class CourseResource extends JsonResource
             'status_label' => $this->status?->label(),
             'photo_url' => $this->photoUrl(),
             'lectures_count' => $this->whenCounted('lectures'),
+            // Only on the signed-in student's own course list.
+            'completed_lectures_count' => $this->when(
+                isset($this->resource->completed_lectures_count),
+                fn () => (int) $this->resource->completed_lectures_count,
+            ),
             'teachers' => TeacherResource::collection($this->whenLoaded('teachers')),
         ];
     }

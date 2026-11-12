@@ -127,6 +127,10 @@ class StudentAuthController extends Controller
     ): JsonResponse {
         Gate::forUser($request->user('student'))->authorize('viewLectures', $course);
 
-        return LectureResource::collection($catalog->lecturesFor($course))->response();
+        $lectures = $catalog->lecturesFor($course)->load([
+            'progress' => fn ($query) => $query->where('student_id', $request->user('student')->id),
+        ]);
+
+        return LectureResource::collection($lectures)->response();
     }
 }

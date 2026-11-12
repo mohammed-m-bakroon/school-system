@@ -537,21 +537,38 @@ function PaymentBox({ courseId, price }) {
 
 function LectureTimeline({ lectures }) {
     const [playing, setPlaying] = useState(null);
+    const [done, setDone] = useState(() => Object.fromEntries(lectures.map((lecture) => [lecture.id, Boolean(lecture.completed)])));
+    const [saving, setSaving] = useState(null);
+    const completedCount = Object.values(done).filter(Boolean).length;
+
+    async function toggleDone(lectureId) {
+        setSaving(lectureId);
+        try {
+            await ensureCsrf();
+            const response = await http.post(`/api/student/lectures/${lectureId}/progress`, { completed: !done[lectureId] });
+            setDone((current) => ({ ...current, [lectureId]: response.data.data.completed }));
+        } finally {
+            setSaving(null);
+        }
+    }
 
     return (
+        <>
+        <ProgressBar done={completedCount} total={lectures.length} />
         <ol className="timeline">
             {lectures.map((lecture, index) => {
                 const when = formatDateTime(lecture.starts_at);
                 const isPlaying = playing === lecture.id;
                 return (
-                    <li key={lecture.id} className="timeline-item">
+                    <li key={lecture.id} className={`timeline-item${done[lecture.id] ? " is-done" : ""}`}>
                         <div className="date-tile">
                             {when ? (<><strong>{when.day}</strong><span>{when.month}</span></>) : <strong>{index + 1}</strong>}
                         </div>
                         <div className="timeline-body">
-                            <h3>{lecture.title}</h3>
+                            <h3>{lecture.title} {done[lecture.id] && <span className="done-badge"><Icon name="check" size={14} /> Completed</span>}</h3>
                             {lecture.summary && <p>{lecture.summary}</p>}
                             {when && <p className="muted small"><Icon name="clock" size={14} /> {when.weekday}, {when.time}</p>}
+                            <div className="lecture-actions">
                             {lecture.has_video && (
                                 <button
                                     type="button"
@@ -562,12 +579,34 @@ function LectureTimeline({ lectures }) {
                                     {isPlaying ? "Close video" : "Watch lecture"}
                                 </button>
                             )}
+                            <button
+                                type="button"
+                                className="btn btn-sm btn-ghost lecture-watch"
+                                onClick={() => toggleDone(lecture.id)}
+                                disabled={saving === lecture.id}
+                                aria-pressed={done[lecture.id]}
+                            >
+                                {done[lecture.id] ? "Mark as not completed" : "Mark as completed"}
+                            </button>
+                            </div>
                             {isPlaying && <LecturePlayer lectureId={lecture.id} />}
                         </div>
                     </li>
                 );
             })}
         </ol>
+        </>
+    );
+}
+
+export function ProgressBar({ done, total }) {
+    if (!total) return null;
+    const percent = Math.round((done / total) * 100);
+    return (
+        <div className="progress" aria-label={`${done} of ${total} lectures completed`}>
+            <div className="progress-head"><span>Your progress</span><strong>{done} / {total} lectures · {percent}%</strong></div>
+            <div className="progress-track"><div className="progress-fill" style={{ width: `${percent}%` }} /></div>
+        </div>
     );
 }
 
@@ -1047,6 +1086,7 @@ export function MyCoursesPage() {
                     <dl className="dash-stats">
                         <div><dt>Enrolled courses</dt><dd>{loading ? '–' : courses.length}</dd></div>
                         <div><dt>Total lectures</dt><dd>{loading ? '–' : lectureTotal}</dd></div>
+                        <div><dt>Lectures completed</dt><dd>{loading ? '–' : courses.reduce((sum, course) => sum + (course.completed_lectures_count ?? 0), 0)}</dd></div>
                     </dl>
                 </div>
             </section>

@@ -52,10 +52,16 @@ class StudentResource extends Resource
         /** @var Teacher|null $teacher */
         $teacher = Auth::guard('teacher')->user();
 
-        return parent::getEloquentQuery()->whereHas(
-            'enrollments',
-            fn (Builder $query) => $query->where('course_id', $teacher?->course_id ?? 0),
-        );
+        $courseId = $teacher?->course_id ?? 0;
+
+        return parent::getEloquentQuery()
+            ->whereHas('enrollments', fn (Builder $query) => $query->where('course_id', $courseId))
+            // Progress in this teacher's course only.
+            ->withCount(['lectureProgress as completed_lectures_count' => fn (Builder $query) => $query
+                ->whereNotNull('completed_at')
+                ->whereHas('lecture', fn (Builder $lecture) => $lecture->where('course_id', $courseId))])
+            ->withMax(['lectureProgress as last_activity_at' => fn (Builder $query) => $query
+                ->whereHas('lecture', fn (Builder $lecture) => $lecture->where('course_id', $courseId))], 'updated_at');
     }
 
     public static function getPages(): array

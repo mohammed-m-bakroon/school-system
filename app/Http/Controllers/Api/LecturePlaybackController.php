@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Enums\LectureVideoType;
 use App\Http\Controllers\Controller;
 use App\Models\Lecture;
+use App\Models\LectureProgress;
 use App\Models\Student;
 use App\Services\VdoCipher;
 use Illuminate\Http\JsonResponse;
@@ -31,6 +32,34 @@ class LecturePlaybackController extends Controller
             LectureVideoType::Url => ['type' => 'url', 'embed_url' => Lecture::embedUrlFor($lecture->video_url)],
         };
 
+        $progress = LectureProgress::for($student, $lecture);
+
+        if ($progress->started_at === null) {
+            $progress->update(['started_at' => now()]);
+        }
+
         return response()->json(['data' => $data])->header('Cache-Control', 'no-store');
+    }
+
+    /** The student ticks a lecture as done (or un-ticks it). */
+    public function progress(Request $request, Lecture $lecture): JsonResponse
+    {
+        /** @var Student $student */
+        $student = $request->user('student');
+
+        Gate::forUser($student)->authorize('viewLectures', $lecture->course);
+
+        $completed = $request->validate(['completed' => ['required', 'boolean']])['completed'];
+
+        $progress = LectureProgress::for($student, $lecture);
+        $progress->update([
+            'started_at' => $progress->started_at ?? now(),
+            'completed_at' => $completed ? ($progress->completed_at ?? now()) : null,
+        ]);
+
+        return response()->json(['data' => [
+            'lecture_id' => $lecture->id,
+            'completed' => $progress->completed_at !== null,
+        ]]);
     }
 }

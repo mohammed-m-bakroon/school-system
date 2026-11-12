@@ -194,6 +194,17 @@ export function CourseCard({ course }) {
                     <span><Icon name="book" size={16} /> {course.lectures_count ?? 0} lectures</span>
                     <strong className="price">{formatPrice(course.price)}</strong>
                 </div>
+                {course.completed_lectures_count !== undefined && course.lectures_count > 0 && (
+                    <div className="progress progress-sm" aria-label={`${course.completed_lectures_count} of ${course.lectures_count} lectures completed`}>
+                        <div className="progress-head">
+                            <span>Progress</span>
+                            <strong>{Math.round((course.completed_lectures_count / course.lectures_count) * 100)}%</strong>
+                        </div>
+                        <div className="progress-track">
+                            <div className="progress-fill" style={{ width: `${Math.round((course.completed_lectures_count / course.lectures_count) * 100)}%` }} />
+                        </div>
+                    </div>
+                )}
             </div>
             <div className="course-card-foot">
                 {teacher ? (
