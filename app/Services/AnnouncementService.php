@@ -2,11 +2,10 @@
 
 namespace App\Services;
 
+use App\Jobs\SendAnnouncementEmails;
 use App\Models\Announcement;
 use App\Models\Student;
-use App\Notifications\NewAnnouncement;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Notification;
 
 class AnnouncementService
 {
@@ -21,7 +20,10 @@ class AnnouncementService
             ));
     }
 
-    /** Emails the announcement once; returns how many students it went to. */
+    /**
+     * Queues the announcement email once (SendAnnouncementEmails does the
+     * sending); returns how many students it is going to.
+     */
     public function email(Announcement $announcement): int
     {
         if ($announcement->emailed_at !== null) {
@@ -29,12 +31,11 @@ class AnnouncementService
         }
 
         $announcement->update(['emailed_at' => now()]);
-        $count = 0;
+        $count = $this->recipients($announcement)->count();
 
-        $this->recipients($announcement)->chunkById(200, function ($students) use ($announcement, &$count) {
-            Notification::send($students, new NewAnnouncement($announcement));
-            $count += $students->count();
-        });
+        if ($count > 0) {
+            SendAnnouncementEmails::dispatch($announcement);
+        }
 
         return $count;
     }

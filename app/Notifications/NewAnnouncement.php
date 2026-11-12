@@ -3,20 +3,17 @@
 namespace App\Notifications;
 
 use App\Models\Announcement;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
+use App\Notifications\Concerns\QueuedEmail;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
 
-class NewAnnouncement extends Notification implements ShouldQueue
+class NewAnnouncement extends Notification implements ShouldQueueAfterCommit
 {
-    use Queueable;
+    use QueuedEmail;
 
-    public function __construct(public Announcement $announcement)
-    {
-        $this->afterCommit();
-    }
+    public function __construct(public Announcement $announcement) {}
 
     public function via(object $notifiable): array
     {

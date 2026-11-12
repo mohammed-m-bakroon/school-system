@@ -4,19 +4,16 @@ namespace App\Notifications;
 
 use App\Enums\PaymentStatus;
 use App\Models\Payment;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
+use App\Notifications\Concerns\QueuedEmail;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class PaymentReviewed extends Notification implements ShouldQueue
+class PaymentReviewed extends Notification implements ShouldQueueAfterCommit
 {
-    use Queueable;
+    use QueuedEmail;
 
-    public function __construct(public Payment $payment)
-    {
-        $this->afterCommit();
-    }
+    public function __construct(public Payment $payment) {}
 
     public function via(object $notifiable): array
     {

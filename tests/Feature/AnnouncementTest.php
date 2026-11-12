@@ -90,6 +90,35 @@ class AnnouncementTest extends TestCase
         Notification::assertCount(3);
     }
 
+    public function test_announcement_emails_are_sent_by_a_queued_job(): void
+    {
+        \Illuminate\Support\Facades\Queue::fake();
+        Student::factory()->count(2)->create();
+        $announcement = Announcement::query()->create(['title' => 'Welcome', 'body' => 'New term.']);
+
+        $this->assertSame(2, app(AnnouncementService::class)->email($announcement));
+
+        \Illuminate\Support\Facades\Queue::assertPushed(
+            \App\Jobs\SendAnnouncementEmails::class,
+            fn ($job) => $job->announcement->is($announcement),
+        );
+    }
+
+    public function test_every_email_goes_through_the_queue(): void
+    {
+        foreach ([
+            \App\Notifications\StudentVerifyEmail::class,
+            \App\Notifications\StudentResetPassword::class,
+            \App\Notifications\PaymentReviewed::class,
+            NewAnnouncement::class,
+        ] as $class) {
+            $this->assertTrue(
+                is_subclass_of($class, \Illuminate\Contracts\Queue\ShouldQueueAfterCommit::class),
+                "{$class} should be queued after commit",
+            );
+        }
+    }
+
     public function test_teacher_cannot_see_other_courses_or_school_wide_news(): void
     {
         $course = Course::factory()->create();

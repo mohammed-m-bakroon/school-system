@@ -6,6 +6,7 @@ use App\Enums\Gender;
 use App\Models\Concerns\HasPublicPhoto;
 use App\Models\Concerns\LowercasesEmail;
 use App\Notifications\StudentResetPassword;
+use App\Notifications\StudentVerifyEmail;
 use Illuminate\Auth\Passwords\CanResetPassword;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -49,6 +50,11 @@ class Student extends Authenticatable implements CanResetPasswordContract, MustV
     public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
     {
         $this->notify(new StudentResetPassword($token));
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new StudentVerifyEmail);
     }
 
     public function courses(): BelongsToMany

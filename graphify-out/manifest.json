@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "app/Models/Student.php": {
-    "mtime": 1794477777.1136868,
-    "seen": 1794477929.021542,
-    "ast_hash": "5276892a5937c58fe6dded830f422712",
+    "mtime": 1794480612.1591694,
+    "seen": 1794480834.4977517,
+    "ast_hash": "3674202692291139e85ae03be1bfff13",
     "semantic_hash": ""
   },
   "app/Models/Teacher.php": {
@@ -474,9 +474,9 @@
     "semantic_hash": "c573009762e4772f08d1a322447f7ae5"
   },
   "app/Notifications/StudentResetPassword.php": {
-    "mtime": 1794468807.0288398,
-    "seen": 1794469243.1758723,
-    "ast_hash": "7a24f6339013ab65e5210b1f1a6299ea",
+    "mtime": 1794480637.8165119,
+    "seen": 1794480834.4977517,
+    "ast_hash": "b206326a63e8e2264b4206465a74ef17",
     "semantic_hash": ""
   },
   "app/Policies/AdminPolicy.php": {
@@ -918,9 +918,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/AuditFixesTest.php": {
-    "mtime": 1794469175.8785024,
-    "seen": 1794469243.1758723,
-    "ast_hash": "97c13606a63ebd8e3a120b3c3567e35b",
+    "mtime": 1794480726.5059373,
+    "seen": 1794480834.4987514,
+    "ast_hash": "dd2c65fc040f1960ba715e31afaf83b2",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "app/Notifications/PaymentReviewed.php": {
-    "mtime": 1794476603.217648,
-    "seen": 1794476933.604625,
-    "ast_hash": "625003400c20a6108e21e4cf5764e7da",
+    "mtime": 1794480644.7513442,
+    "seen": 1794480834.4977517,
+    "ast_hash": "bac95a00d94cc8cbb5d6bcafa16868eb",
     "semantic_hash": ""
   },
   "app/Policies/PaymentPolicy.php": {
@@ -1278,9 +1278,9 @@
     "semantic_hash": ""
   },
   "app/Notifications/NewAnnouncement.php": {
-    "mtime": 1794477760.2657952,
-    "seen": 1794477929.021542,
-    "ast_hash": "2803f4b6e3b36cbc7606e60e692a2bc1",
+    "mtime": 1794480650.980657,
+    "seen": 1794480834.4977517,
+    "ast_hash": "a0c4b48504bd8d607ea88e00b0219e3e",
     "semantic_hash": ""
   },
   "app/Policies/AnnouncementPolicy.php": {
@@ -1290,9 +1290,9 @@
     "semantic_hash": ""
   },
   "app/Services/AnnouncementService.php": {
-    "mtime": 1794477760.4026084,
-    "seen": 1794477929.021542,
-    "ast_hash": "57f47f42c0b804733206a9692a349125",
+    "mtime": 1794480671.4124572,
+    "seen": 1794480834.4977517,
+    "ast_hash": "6c2af0401b3eee204a56fbe639f922d8",
     "semantic_hash": ""
   },
   "database/migrations/2026_11_13_400000_create_announcements_table.php": {
@@ -1308,9 +1308,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/AnnouncementTest.php": {
-    "mtime": 1794477881.4740686,
-    "seen": 1794477929.021542,
-    "ast_hash": "920931b97b4481ac34b49fc605a29150",
+    "mtime": 1794480726.6394236,
+    "seen": 1794480834.4987514,
+    "ast_hash": "8700b0fe041011e6bc6990819ed97331",
     "semantic_hash": ""
   },
   "app/Http/Middleware/SetLocaleFromHeader.php": {
@@ -1395,6 +1395,30 @@
     "mtime": 1794479605.9231448,
     "seen": 1794479766.6932726,
     "ast_hash": "3ad981db0f5c6771fb62f12830cd522a",
+    "semantic_hash": ""
+  },
+  "app/Console/Commands/SendTestEmail.php": {
+    "mtime": 1794480781.567686,
+    "seen": 1794480834.4977517,
+    "ast_hash": "34163afd907a168a6ec12aa4f72b3ff8",
+    "semantic_hash": ""
+  },
+  "app/Jobs/SendAnnouncementEmails.php": {
+    "mtime": 1794480662.462499,
+    "seen": 1794480834.4977517,
+    "ast_hash": "7487db516427bdac8f10bde43fd93c8e",
+    "semantic_hash": ""
+  },
+  "app/Notifications/Concerns/QueuedEmail.php": {
+    "mtime": 1794480625.8613088,
+    "seen": 1794480834.4977517,
+    "ast_hash": "0ceed0e40544a876834621c461f44cf1",
+    "semantic_hash": ""
+  },
+  "app/Notifications/StudentVerifyEmail.php": {
+    "mtime": 1794480625.95231,
+    "seen": 1794480834.4977517,
+    "ast_hash": "d7eb75350889d6947bc01f7fa790b2ff",
     "semantic_hash": ""
   },
   "package-lock.json": {
