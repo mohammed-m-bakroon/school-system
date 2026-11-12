@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { locale, t } from './i18n';
 
@@ -104,6 +105,10 @@ export function Status({ value }) {
 }
 
 export function Avatar({ name = '', src, size = 'md' }) {
+    // If the photo cannot load (deleted file, broken link), show initials instead.
+    const [failed, setFailed] = useState(false);
+    useEffect(() => setFailed(false), [src]);
+
     const initials = name
         .split(' ')
         .filter(Boolean)
@@ -111,8 +116,8 @@ export function Avatar({ name = '', src, size = 'md' }) {
         .map((part) => part[0]?.toUpperCase())
         .join('');
 
-    return src
-        ? <img className={`avatar avatar-${size}`} src={src} alt={name} />
+    return src && !failed
+        ? <img className={`avatar avatar-${size}`} src={src} alt="" onError={() => setFailed(true)} />
         : <span className={`avatar avatar-${size}`} aria-hidden="true">{initials || '?'}</span>;
 }
 

@@ -833,3 +833,38 @@ bdi[dir="ltr"] { unicode-bidi: isolate; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Profile photo: picker and cropper                                   */
+/* ------------------------------------------------------------------ */
+
+.photo-picker { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.photo-picker-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; min-width: 220px; }
+.photo-picker-actions .field-hint { flex-basis: 100%; }
+.photo-picker .btn-ghost.btn-sm { border-color: var(--line-strong); }
+
+.cropper { display: grid; justify-items: center; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); }
+.cropper-title { margin: 0; font-weight: 600; color: var(--ink); }
+.cropper > .small { margin: -6px 0 4px; text-align: center; }
+.cropper-frame {
+    position: relative; max-width: 100%; overflow: hidden; border-radius: var(--radius-sm);
+    background: #111827; cursor: grab; touch-action: none; user-select: none;
+}
+.cropper-frame:active { cursor: grabbing; }
+.cropper-frame img {
+    position: absolute; top: 50%; left: 50%; max-width: none; pointer-events: none;
+}
+/* Darkens everything outside the circle that becomes the profile photo. */
+.cropper-mask {
+    position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 0 999px rgb(17 24 39 / 0.55); outline: 2px solid rgb(255 255 255 / 0.85); outline-offset: -2px;
+}
+.cropper-zoom { display: flex; align-items: center; gap: 10px; width: min(280px, 100%); }
+.cropper-zoom input[type="range"] { flex: 1; width: auto; padding: 0; border: 0; box-shadow: none; accent-color: var(--primary); background: transparent; }
+.cropper-zoom-btn {
+    display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0;
+    border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface);
+    font: inherit; font-size: 18px; line-height: 1; color: var(--ink); cursor: pointer;
+}
+.cropper-zoom-btn:hover { border-color: var(--ink); }
+.cropper-actions { display: flex; gap: 8px; }
