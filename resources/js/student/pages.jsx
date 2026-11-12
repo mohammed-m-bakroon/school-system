@@ -404,10 +404,14 @@ export function CoursePage() {
 
                             {enrolled && <p className="enrolled-pill"><Icon name="check" size={18} /> You are enrolled</p>}
 
-                            {!enrolled && student && data.status === 'active' && (
+                            {!enrolled && student && data.status === 'active' && Number(data.price) === 0 && (
                                 <button className="btn btn-primary btn-block btn-lg" type="button" onClick={enroll} disabled={enrolling}>
                                     {enrolling ? 'Enrolling…' : 'Enroll now'}
                                 </button>
+                            )}
+
+                            {!enrolled && student && data.status === 'active' && Number(data.price) > 0 && (
+                                <PaymentBox courseId={data.id} price={data.price} />
                             )}
 
                             {!enrolled && !student && data.status === 'active' && (
@@ -431,6 +435,103 @@ export function CoursePage() {
                 </div>
             </section>
         </>
+    );
+}
+
+/**
+ * Paid courses: the student pays outside the site (bank transfer, PalPay,
+ * Jawwal Pay or cash), then sends the reference and a receipt photo here.
+ * An admin approves it and the student is enrolled.
+ */
+function PaymentBox({ courseId, price }) {
+    const [methods, setMethods] = useState(null);
+    const [latest, setLatest] = useState(undefined);
+    const [method, setMethod] = useState('');
+    const [sending, setSending] = useState(false);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        let active = true;
+        Promise.all([http.get('/api/payment-methods'), http.get('/api/student/payments')])
+            .then(([methodsResponse, paymentsResponse]) => {
+                if (!active) return;
+                const list = methodsResponse.data.data;
+                setMethods(list);
+                setMethod(list[0]?.key ?? '');
+                setLatest(paymentsResponse.data.data.find((payment) => payment.course_id === courseId) ?? null);
+            })
+            .catch((requestError) => active && setError(errorText(requestError, 'Could not load payment options.')));
+        return () => {
+            active = false;
+        };
+    }, [courseId]);
+
+    async function submit(event) {
+        event.preventDefault();
+        setError('');
+        setSending(true);
+        try {
+            await ensureCsrf();
+            const response = await http.post(`/api/student/courses/${courseId}/payments`, new FormData(event.currentTarget));
+            setLatest(response.data.data);
+        } catch (requestError) {
+            setError(errorText(requestError, 'Could not send the payment.'));
+        } finally {
+            setSending(false);
+        }
+    }
+
+    if (error && !methods) return <Alert type="error">{error}</Alert>;
+    if (!methods || latest === undefined) return <Loader label="Loading payment options…" />;
+
+    if (latest?.status === 'pending') {
+        return (
+            <div className="payment-status">
+                <p className="enrolled-pill pending"><Icon name="clock" size={18} /> Payment waiting for review</p>
+                <p className="small muted">
+                    We received your {latest.method_label} payment proof{latest.reference ? ` (ref. ${latest.reference})` : ''}.
+                    You will get an email and access to the lectures as soon as it is approved.
+                </p>
+            </div>
+        );
+    }
+
+    const selected = methods.find((item) => item.key === method);
+
+    return (
+        <form className="form payment-form" onSubmit={submit}>
+            {latest?.status === 'rejected' && (
+                <Alert type="error">Your last payment was not approved: {latest.rejection_reason || 'no reason given'}. You can send a new one below.</Alert>
+            )}
+            <p className="small muted">Pay {formatPrice(price)} using one of these methods, then send us the proof.</p>
+
+            <Field label="Payment method">
+                <select name="method" value={method} onChange={(event) => setMethod(event.target.value)} required>
+                    {methods.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+                </select>
+            </Field>
+
+            {selected?.instructions && <p className="payment-instructions">{selected.instructions}</p>}
+
+            {selected?.requires_reference && (
+                <Field label="Transfer reference number">
+                    <input name="reference" maxLength={120} required />
+                </Field>
+            )}
+
+            <Field label={selected?.key === 'cash' ? 'Receipt photo (optional)' : 'Receipt photo or PDF'} hint="JPG, PNG, WEBP or PDF, up to 5 MB.">
+                <input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required={selected?.key !== 'cash'} />
+            </Field>
+
+            <Field label="Note (optional)">
+                <textarea name="note" rows={2} maxLength={1000} />
+            </Field>
+
+            <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={sending}>
+                {sending ? 'Sending…' : 'Send payment proof'}
+            </button>
+            <Alert type="error">{error}</Alert>
+        </form>
     );
 }
 

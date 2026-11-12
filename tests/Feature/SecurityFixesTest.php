@@ -68,7 +68,7 @@ class SecurityFixesTest extends TestCase
     public function test_enrolling_twice_returns_a_friendly_error_not_a_server_error(): void
     {
         $student = Student::factory()->create();
-        $course = Course::factory()->create(['status' => CourseStatus::Active]);
+        $course = Course::factory()->create(['status' => CourseStatus::Active, 'price' => 0]);
 
         $this->actingAs($student, 'student')
             ->postJson("/api/student/courses/{$course->id}/enroll")

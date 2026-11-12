@@ -67,6 +67,10 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        RateLimiter::for('payments', function (Request $request) {
+            return Limit::perHour(10)->by('student:'.($request->user('student')?->id ?? $request->ip()));
+        });
+
         RateLimiter::for('lecture-playback', function (Request $request) {
             // Each play request costs a VdoCipher API call; a real student
             // presses play a few times a minute at most.

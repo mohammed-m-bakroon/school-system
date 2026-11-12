@@ -52,8 +52,8 @@ class StudentApiTest extends TestCase
     public function test_student_can_enroll_only_in_an_active_course(): void
     {
         $student = Student::factory()->create();
-        $active = Course::factory()->create(['status' => CourseStatus::Active]);
-        $soon = Course::factory()->create(['status' => CourseStatus::Soon]);
+        $active = Course::factory()->create(['status' => CourseStatus::Active, 'price' => 0]);
+        $soon = Course::factory()->create(['status' => CourseStatus::Soon, 'price' => 0]);
 
         $this->actingAs($student, 'student')
             ->postJson("/api/student/courses/{$soon->id}/enroll")

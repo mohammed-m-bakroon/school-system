@@ -4,12 +4,14 @@ use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\LecturePlaybackController;
 use App\Http\Controllers\Api\StudentAuthController;
 use App\Http\Controllers\Api\StudentPasswordController;
+use App\Http\Controllers\Api\StudentPaymentController;
 use App\Http\Controllers\Api\StudentVerificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/courses', [CatalogController::class, 'courses']);
 Route::get('/courses/{course}', [CatalogController::class, 'course']);
 Route::get('/teachers', [CatalogController::class, 'teachers']);
+Route::get('/payment-methods', [StudentPaymentController::class, 'methods']);
 Route::get('/teachers/{teacher}', [CatalogController::class, 'teacher']);
 Route::post('/contact', [CatalogController::class, 'contact'])->middleware('throttle:contact');
 
@@ -36,6 +38,8 @@ Route::prefix('student')->group(function () {
         Route::get('/courses', [StudentAuthController::class, 'courses']);
         Route::post('/courses/{course}/enroll', [StudentAuthController::class, 'enroll'])->middleware('throttle:enroll');
         Route::get('/courses/{course}/lectures', [StudentAuthController::class, 'lectures']);
+        Route::get('/payments', [StudentPaymentController::class, 'index']);
+        Route::post('/courses/{course}/payments', [StudentPaymentController::class, 'store'])->middleware('throttle:payments');
         Route::get('/lectures/{lecture}/playback', [LecturePlaybackController::class, 'show'])
             ->middleware('throttle:lecture-playback');
     });

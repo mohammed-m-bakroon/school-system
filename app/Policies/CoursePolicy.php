@@ -47,8 +47,25 @@ class CoursePolicy
             return Response::deny();
         }
 
+        if (! $user->hasVerifiedEmail()) {
+            return Response::deny('Please verify your email address before enrolling.');
+        }
+
+        // Without this, a student could skip paying by calling the enroll API directly.
+        return $course->requiresPayment()
+            ? Response::deny('This course requires payment. Send your payment proof to enroll.')
+            : Response::allow();
+    }
+
+    /** Sending a payment proof needs the same verified email as enrolling. */
+    public function pay(Authenticatable $user, Course $course): Response
+    {
+        if (! $user instanceof Student) {
+            return Response::deny();
+        }
+
         return $user->hasVerifiedEmail()
             ? Response::allow()
-            : Response::deny('Please verify your email address before enrolling.');
+            : Response::deny('Please verify your email address before paying for a course.');
     }
 }

@@ -68,6 +68,17 @@ class Course extends Model
         return $this->hasMany(Enrollment::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    /** Paid courses are joined through an approved payment, not the Enroll button. */
+    public function requiresPayment(): bool
+    {
+        return $this->price > 0;
+    }
+
     public function contacts(): HasMany
     {
         return $this->hasMany(Contact::class);
