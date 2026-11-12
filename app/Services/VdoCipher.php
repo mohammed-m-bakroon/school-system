@@ -98,6 +98,20 @@ class VdoCipher
         ];
     }
 
+    /** True when VdoCipher deleted the video, or it was already gone. */
+    public function deleteVideo(string $videoId): bool
+    {
+        $response = $this->client()->delete('/videos?'.http_build_query(['videos' => $videoId]));
+
+        if ($response->successful() || $response->status() === 404) {
+            return true;
+        }
+
+        report(new \RuntimeException('VdoCipher delete failed: HTTP '.$response->status().' '.$response->json('message')));
+
+        return false;
+    }
+
     /** Used when a teacher saves a lecture, to catch a mistyped video ID. */
     public function videoExists(string $videoId): bool
     {

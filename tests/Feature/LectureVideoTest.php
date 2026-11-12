@@ -134,6 +134,7 @@ class LectureVideoTest extends TestCase
 
     public function test_switching_source_clears_the_old_video_field(): void
     {
+        Http::fake(['dev.vdocipher.com/*' => Http::response(['message' => 'ok'])]);
         $lecture = $this->protectedLecture();
 
         $lecture->update(['video_type' => LectureVideoType::Url, 'video_url' => 'https://vimeo.com/76979871']);
@@ -142,6 +143,70 @@ class LectureVideoTest extends TestCase
         $lecture->update(['video_type' => null]);
         $this->assertNull($lecture->refresh()->video_url);
         $this->assertFalse($lecture->hasVideo());
+    }
+
+    private function assertVideoDeleted(string $videoId): void
+    {
+        Http::assertSent(fn (HttpRequest $request) => $request->method() === 'DELETE'
+            && $request->url() === 'https://dev.vdocipher.com/api/videos?videos='.$videoId);
+    }
+
+    public function test_deleting_a_lecture_deletes_its_video_from_vdocipher(): void
+    {
+        Http::fake(['dev.vdocipher.com/*' => Http::response(['message' => 'Successfully deleted 1 videos'])]);
+        $lecture = $this->protectedLecture();
+
+        $lecture->delete();
+
+        $this->assertVideoDeleted(self::VIDEO_ID);
+    }
+
+    public function test_replacing_a_video_deletes_the_old_one(): void
+    {
+        Http::fake(['dev.vdocipher.com/*' => Http::response(['message' => 'ok'])]);
+        $lecture = $this->protectedLecture();
+
+        $lecture->update(['video_id' => 'replacement456']);
+
+        $this->assertVideoDeleted(self::VIDEO_ID);
+        Http::assertSentCount(1);
+    }
+
+    public function test_a_video_still_used_by_another_lecture_is_kept(): void
+    {
+        Http::fake();
+        $lecture = $this->protectedLecture();
+        Lecture::query()->create([
+            'course_id' => $lecture->course_id,
+            'title' => 'Same video, second section',
+            'video_type' => LectureVideoType::VdoCipher,
+            'video_id' => self::VIDEO_ID,
+        ]);
+
+        $lecture->delete();
+
+        Http::assertNothingSent();
+    }
+
+    public function test_deleting_a_course_deletes_its_lecture_videos(): void
+    {
+        Http::fake(['dev.vdocipher.com/*' => Http::response(['message' => 'ok'])]);
+        $lecture = $this->protectedLecture();
+
+        $lecture->course->delete();
+
+        $this->assertDatabaseMissing('lectures', ['id' => $lecture->id]);
+        $this->assertVideoDeleted(self::VIDEO_ID);
+    }
+
+    public function test_a_vdocipher_error_does_not_block_deleting_the_lecture(): void
+    {
+        Http::fake(['dev.vdocipher.com/*' => Http::response(['message' => 'Write actions are temporarily paused'], 423)]);
+        $lecture = $this->protectedLecture();
+
+        $lecture->delete();
+
+        $this->assertDatabaseMissing('lectures', ['id' => $lecture->id]);
     }
 
     public function test_only_youtube_and_vimeo_links_can_be_embedded(): void

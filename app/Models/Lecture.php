@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\LectureVideoType;
+use App\Jobs\DeleteVdoCipherVideo;
 use App\Models\Concerns\HasPublicPhoto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -44,6 +45,18 @@ class Lecture extends Model
             if ($lecture->video_type !== LectureVideoType::Url) {
                 $lecture->video_url = null;
             }
+        });
+
+        // Remove the old video from VdoCipher when it is replaced or removed,
+        // or when the lecture is deleted. The job skips videos still in use.
+        static::updated(function (Lecture $lecture): void {
+            if ($lecture->wasChanged('video_id')) {
+                DeleteVdoCipherVideo::forUnused($lecture->getOriginal('video_id'));
+            }
+        });
+
+        static::deleted(function (Lecture $lecture): void {
+            DeleteVdoCipherVideo::forUnused($lecture->video_id);
         });
     }
 

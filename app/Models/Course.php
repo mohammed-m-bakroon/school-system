@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CourseStatus;
+use App\Jobs\DeleteVdoCipherVideo;
 use App\Models\Concerns\HasPublicPhoto;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +28,24 @@ class Course extends Model
             'price' => 'integer',
             'status' => CourseStatus::class,
         ];
+    }
+
+    /** @var list<string> VdoCipher videos of this course's lectures, captured before delete. */
+    private array $videoIdsToDelete = [];
+
+    protected static function booted(): void
+    {
+        // The database deletes a course's lectures by cascade, which fires no
+        // lecture events, so the course collects their videos itself.
+        static::deleting(function (Course $course): void {
+            $course->videoIdsToDelete = $course->lectures()->whereNotNull('video_id')->pluck('video_id')->unique()->values()->all();
+        });
+
+        static::deleted(function (Course $course): void {
+            foreach ($course->videoIdsToDelete as $videoId) {
+                DeleteVdoCipherVideo::forUnused($videoId);
+            }
+        });
     }
 
     public function teachers(): HasMany

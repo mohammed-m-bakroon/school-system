@@ -438,10 +438,10 @@
     "semantic_hash": "552d2b64f1748c54a0632e7d0145d1d1"
   },
   "app/Models/Course.php": {
-    "mtime": 1794133899.406631,
-    "seen": 1794311002.8495407,
-    "ast_hash": "5dd53b93a6d291fd9610062f0e6fae9d",
-    "semantic_hash": "5dd53b93a6d291fd9610062f0e6fae9d"
+    "mtime": 1794472639.3603594,
+    "seen": 1794472745.4166207,
+    "ast_hash": "eba6a20bb0f7c8671bec504c26e80377",
+    "semantic_hash": ""
   },
   "app/Models/Enrollment.php": {
     "mtime": 1794133894.9352272,
@@ -450,9 +450,9 @@
     "semantic_hash": "709857373460e5fefbd3b1e990af19b6"
   },
   "app/Models/Lecture.php": {
-    "mtime": 1794471131.8891234,
-    "seen": 1794471339.4522266,
-    "ast_hash": "99a4ee7214028c4010ea9a25282cc1ee",
+    "mtime": 1794472637.6624875,
+    "seen": 1794472745.4166207,
+    "ast_hash": "8418f660a05322dc5eed48213e28cb1a",
     "semantic_hash": ""
   },
   "app/Models/Student.php": {
@@ -948,9 +948,9 @@
     "semantic_hash": ""
   },
   "app/Services/VdoCipher.php": {
-    "mtime": 1794471842.817538,
-    "seen": 1794472012.5544925,
-    "ast_hash": "e45e3bc3411e49e3d75f74d2ca110084",
+    "mtime": 1794472636.8599532,
+    "seen": 1794472745.4166207,
+    "ast_hash": "6721b649ed4579f3be25fbc5f1258f8e",
     "semantic_hash": ""
   },
   "database/migrations/2026_11_12_200000_add_video_to_lectures.php": {
@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/LectureVideoTest.php": {
-    "mtime": 1794471934.925197,
-    "seen": 1794472012.555478,
-    "ast_hash": "232c954d76518089605d3656747252cb",
+    "mtime": 1794472674.0937178,
+    "seen": 1794472745.4176157,
+    "ast_hash": "70ab69fe312680d9e4162b3c36a7bd83",
     "semantic_hash": ""
   },
   "app/Filament/Forms/VdoCipherUpload.php": {
@@ -975,6 +975,12 @@
     "mtime": 1794471981.9640658,
     "seen": 1794472012.555478,
     "ast_hash": "04571a158cba8800b448d40b0211af55",
+    "semantic_hash": ""
+  },
+  "app/Jobs/DeleteVdoCipherVideo.php": {
+    "mtime": 1794472636.4299233,
+    "seen": 1794472745.4166207,
+    "ast_hash": "b10f2d880b54e03529bc81b7394be3df",
     "semantic_hash": ""
   },
   "package-lock.json": {
