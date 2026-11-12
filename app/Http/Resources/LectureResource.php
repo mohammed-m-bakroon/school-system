@@ -9,12 +9,16 @@ class LectureResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        // The video ID / link is never listed here: the player gets it from
+        // the playback endpoint, which checks enrollment each time.
         return [
             'id' => $this->id,
             'title' => $this->title,
             'summary' => $this->summary,
             'starts_at' => $this->starts_at?->toIso8601String(),
             'photo_url' => $this->photoUrl(),
+            'has_video' => $this->hasVideo(),
+            'video_type' => $this->hasVideo() ? $this->video_type?->value : null,
         ];
     }
 }

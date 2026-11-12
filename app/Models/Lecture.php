@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\LectureVideoType;
 use App\Models\Concerns\HasPublicPhoto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,6 +18,9 @@ class Lecture extends Model
         'title',
         'summary',
         'photo',
+        'video_type',
+        'video_id',
+        'video_url',
         'starts_at',
     ];
 
@@ -24,7 +28,23 @@ class Lecture extends Model
     {
         return [
             'starts_at' => 'datetime',
+            'video_type' => LectureVideoType::class,
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Keep only the field that matches the chosen source, so switching from
+        // a protected video to a link (or to none) leaves nothing stale behind.
+        static::saving(function (Lecture $lecture): void {
+            if ($lecture->video_type !== LectureVideoType::VdoCipher) {
+                $lecture->video_id = null;
+            }
+
+            if ($lecture->video_type !== LectureVideoType::Url) {
+                $lecture->video_url = null;
+            }
+        });
     }
 
     public function course(): BelongsTo
@@ -35,5 +55,59 @@ class Lecture extends Model
     public function scopeForTeacher(Builder $query, Teacher $teacher): Builder
     {
         return $query->where('course_id', $teacher->course_id ?? 0);
+    }
+
+    public function hasVideo(): bool
+    {
+        return match ($this->video_type) {
+            LectureVideoType::VdoCipher => filled($this->video_id),
+            LectureVideoType::Url => self::embedUrlFor($this->video_url) !== null,
+            default => false,
+        };
+    }
+
+    /**
+     * Turns a YouTube or Vimeo page link into its embed URL. Any other host
+     * returns null, so a lecture can never embed an arbitrary site.
+     */
+    public static function embedUrlFor(?string $url): ?string
+    {
+        if (blank($url)) {
+            return null;
+        }
+
+        $parts = parse_url(trim($url));
+
+        if ($parts === false || ! in_array($parts['scheme'] ?? '', ['http', 'https'], true)) {
+            return null;
+        }
+
+        $host = strtolower(preg_replace('/^(www\.|m\.)/', '', $parts['host'] ?? ''));
+        $path = $parts['path'] ?? '';
+        parse_str($parts['query'] ?? '', $query);
+        $isYoutube = in_array($host, ['youtube.com', 'youtube-nocookie.com'], true);
+
+        $youtubeId = match (true) {
+            $host === 'youtu.be' => ltrim($path, '/'),
+            $isYoutube && $path === '/watch' => (string) ($query['v'] ?? ''),
+            $isYoutube && preg_match('#^/(embed|shorts|live)/([^/]+)#', $path, $m) === 1 => $m[2],
+            default => null,
+        };
+
+        if ($youtubeId !== null) {
+            return preg_match('/^[A-Za-z0-9_-]{6,20}$/', $youtubeId) === 1
+                ? 'https://www.youtube-nocookie.com/embed/'.$youtubeId
+                : null;
+        }
+
+        if (in_array($host, ['vimeo.com', 'player.vimeo.com'], true)
+            && preg_match('#^/(?:video/)?(\d+)(?:/([0-9a-f]+))?#', $path, $m) === 1) {
+            $hash = $m[2] ?? ($query['h'] ?? null);
+
+            return 'https://player.vimeo.com/video/'.$m[1]
+                .(is_string($hash) && preg_match('/^[0-9a-f]+$/', $hash) === 1 ? '?h='.$hash : '');
+        }
+
+        return null;
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\LecturePlaybackController;
 use App\Http\Controllers\Api\StudentAuthController;
 use App\Http\Controllers\Api\StudentPasswordController;
 use App\Http\Controllers\Api\StudentVerificationController;
@@ -35,5 +36,7 @@ Route::prefix('student')->group(function () {
         Route::get('/courses', [StudentAuthController::class, 'courses']);
         Route::post('/courses/{course}/enroll', [StudentAuthController::class, 'enroll'])->middleware('throttle:enroll');
         Route::get('/courses/{course}/lectures', [StudentAuthController::class, 'lectures']);
+        Route::get('/lectures/{lecture}/playback', [LecturePlaybackController::class, 'show'])
+            ->middleware('throttle:lecture-playback');
     });
 });

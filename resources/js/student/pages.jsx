@@ -435,10 +435,13 @@ export function CoursePage() {
 }
 
 function LectureTimeline({ lectures }) {
+    const [playing, setPlaying] = useState(null);
+
     return (
         <ol className="timeline">
             {lectures.map((lecture, index) => {
                 const when = formatDateTime(lecture.starts_at);
+                const isPlaying = playing === lecture.id;
                 return (
                     <li key={lecture.id} className="timeline-item">
                         <div className="date-tile">
@@ -448,11 +451,71 @@ function LectureTimeline({ lectures }) {
                             <h3>{lecture.title}</h3>
                             {lecture.summary && <p>{lecture.summary}</p>}
                             {when && <p className="muted small"><Icon name="clock" size={14} /> {when.weekday}, {when.time}</p>}
+                            {lecture.has_video && (
+                                <button
+                                    type="button"
+                                    className="btn btn-sm btn-primary lecture-watch"
+                                    onClick={() => setPlaying(isPlaying ? null : lecture.id)}
+                                    aria-expanded={isPlaying}
+                                >
+                                    {isPlaying ? "Close video" : "Watch lecture"}
+                                </button>
+                            )}
+                            {isPlaying && <LecturePlayer lectureId={lecture.id} />}
                         </div>
                     </li>
                 );
             })}
         </ol>
+    );
+}
+
+/**
+ * Asks the API for fresh playback credentials every time it opens. The
+ * server checks enrollment first, and a protected video gets a one-time OTP
+ * that is watermarked with this student's name and email.
+ */
+function LecturePlayer({ lectureId }) {
+    const [state, setState] = useState({ loading: true, src: "", protectedVideo: false, error: "" });
+
+    useEffect(() => {
+        let active = true;
+        http.get(`/api/student/lectures/${lectureId}/playback`)
+            .then((response) => {
+                if (!active) return;
+                const data = response.data.data;
+                const src = data.type === "vdocipher"
+                    ? `https://player.vdocipher.com/v2/?otp=${encodeURIComponent(data.otp)}&playbackInfo=${encodeURIComponent(data.playback_info)}`
+                    : data.embed_url;
+                setState({ loading: false, src, protectedVideo: data.type === "vdocipher", error: "" });
+            })
+            .catch((error) => {
+                if (active) setState({ loading: false, src: "", protectedVideo: false, error: errorText(error, "This video cannot be played right now.") });
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [lectureId]);
+
+    if (state.loading) return <Loader label="Loading video…" />;
+    if (state.error) return <Alert type="error">{state.error}</Alert>;
+
+    return (
+        <div className="lecture-player" onContextMenu={(event) => event.preventDefault()}>
+            <div className="video-frame">
+                <iframe
+                    src={state.src}
+                    title="Lecture video"
+                    allow="encrypted-media; fullscreen; autoplay; picture-in-picture"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                />
+            </div>
+            {state.protectedVideo && (
+                <p className="muted small"><Icon name="shield" size={14} /> This video is protected and watermarked with your account. Please do not record or share it.</p>
+            )}
+        </div>
     );
 }
 

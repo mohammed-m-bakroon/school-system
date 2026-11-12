@@ -3,6 +3,7 @@
 namespace App\Filament\Teacher\Resources\Lectures\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
+use App\Filament\Forms\LectureVideoFields;
 use App\Filament\Forms\PhotoUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -18,6 +19,7 @@ class LectureForm
                 Textarea::make('summary')->rows(4)->columnSpanFull(),
                 PhotoUpload::make('lectures'),
                 DateTimePicker::make('starts_at'),
+                LectureVideoFields::make(),
             ]);
     }
 }

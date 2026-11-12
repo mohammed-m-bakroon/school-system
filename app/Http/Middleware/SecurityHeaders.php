@@ -54,6 +54,8 @@ class SecurityHeaders
             "font-src {$self} https://fonts.gstatic.com",
             "img-src {$self} data: blob:",
             "connect-src {$self}",
+            // Lecture players: VdoCipher (protected) and YouTube / Vimeo links.
+            'frame-src https://player.vdocipher.com https://www.youtube-nocookie.com https://player.vimeo.com',
             self::BASELINE_POLICY,
         ]);
     }

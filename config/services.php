@@ -22,6 +22,12 @@ return [
         'key' => env('RESEND_API_KEY'),
     ],
 
+    'vdocipher' => [
+        'secret' => env('VDOCIPHER_API_SECRET'),
+        // Seconds a playback OTP stays valid before the player must start.
+        'otp_ttl' => (int) env('VDOCIPHER_OTP_TTL', 300),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),
