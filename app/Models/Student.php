@@ -39,6 +39,7 @@ class Student extends Authenticatable implements CanResetPasswordContract, MustV
     {
         return [
             'email_verified_at' => 'datetime',
+            'announcements_seen_at' => 'datetime',
             'password' => 'hashed',
             'age' => 'integer',
             'gender' => Gender::class,

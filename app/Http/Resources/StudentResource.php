@@ -19,6 +19,10 @@ class StudentResource extends JsonResource
             'age' => $this->age,
             'gender' => $this->gender?->value,
             'photo_url' => $this->photoUrl(),
+            'unread_announcements' => \App\Models\Announcement::query()
+                ->visibleTo($this->resource)
+                ->when($this->announcements_seen_at, fn ($query, $seen) => $query->where('created_at', '>', $seen))
+                ->count(),
         ];
     }
 }

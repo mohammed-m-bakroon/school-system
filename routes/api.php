@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\LecturePlaybackController;
+use App\Http\Controllers\Api\StudentAnnouncementController;
 use App\Http\Controllers\Api\StudentAuthController;
 use App\Http\Controllers\Api\StudentPasswordController;
 use App\Http\Controllers\Api\StudentPaymentController;
@@ -39,6 +40,7 @@ Route::prefix('student')->group(function () {
         Route::get('/courses', [StudentAuthController::class, 'courses']);
         Route::post('/courses/{course}/enroll', [StudentAuthController::class, 'enroll'])->middleware('throttle:enroll');
         Route::get('/courses/{course}/lectures', [StudentAuthController::class, 'lectures']);
+        Route::get('/announcements', [StudentAnnouncementController::class, 'index']);
         Route::get('/courses/{course}/quizzes', [StudentQuizController::class, 'index']);
         Route::post('/quizzes/{quiz}/attempts', [StudentQuizController::class, 'start'])->middleware('throttle:quiz');
         Route::get('/quiz-attempts/{attempt}', [StudentQuizController::class, 'show']);

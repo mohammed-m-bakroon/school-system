@@ -19,6 +19,7 @@ import {
     TeachersPage,
 } from './pages';
 import { QuizPage } from './quiz';
+import { AnnouncementsPage } from './announcements';
 
 export default function App() {
     return (
@@ -39,6 +40,7 @@ export default function App() {
                         <Route path="forgot-password" element={<ForgotPasswordPage />} />
                         <Route path="reset-password" element={<ResetPasswordPage />} />
                         <Route path="my-courses" element={<RequireAuth><MyCoursesPage /></RequireAuth>} />
+                        <Route path="announcements" element={<RequireAuth><AnnouncementsPage /></RequireAuth>} />
                         <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
                         <Route path="*" element={<NotFoundPage />} />
                     </Route>

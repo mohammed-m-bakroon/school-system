@@ -148,6 +148,14 @@ export function Shell() {
                                         <Avatar name={student.name} src={student.photo_url} size="sm" />
                                         <span>My courses</span>
                                     </NavLink>
+                                    <NavLink className="btn btn-ghost btn-sm nav-news" to="/announcements">
+                                        <Icon name="mail" size={16} /> News
+                                        {student.unread_announcements > 0 && (
+                                            <span className="nav-badge" aria-label={`${student.unread_announcements} unread`}>
+                                                {student.unread_announcements > 9 ? '9+' : student.unread_announcements}
+                                            </span>
+                                        )}
+                                    </NavLink>
                                     <NavLink className="btn btn-ghost btn-sm" to="/profile">
                                         <Icon name="user" size={16} /> Profile
                                     </NavLink>
