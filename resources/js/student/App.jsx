@@ -18,6 +18,7 @@ import {
     TeacherPage,
     TeachersPage,
 } from './pages';
+import { QuizPage } from './quiz';
 
 export default function App() {
     return (
@@ -29,6 +30,7 @@ export default function App() {
                         <Route path="about" element={<AboutPage />} />
                         <Route path="courses" element={<CoursesPage />} />
                         <Route path="courses/:id" element={<CoursePage />} />
+                        <Route path="courses/:id/quizzes/:quizId" element={<RequireAuth><QuizPage /></RequireAuth>} />
                         <Route path="teachers" element={<TeachersPage />} />
                         <Route path="teachers/:id" element={<TeacherPage />} />
                         <Route path="contact" element={<ContactPage />} />

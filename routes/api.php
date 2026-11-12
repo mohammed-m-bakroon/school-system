@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\LecturePlaybackController;
 use App\Http\Controllers\Api\StudentAuthController;
 use App\Http\Controllers\Api\StudentPasswordController;
 use App\Http\Controllers\Api\StudentPaymentController;
+use App\Http\Controllers\Api\StudentQuizController;
 use App\Http\Controllers\Api\StudentVerificationController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,6 +39,10 @@ Route::prefix('student')->group(function () {
         Route::get('/courses', [StudentAuthController::class, 'courses']);
         Route::post('/courses/{course}/enroll', [StudentAuthController::class, 'enroll'])->middleware('throttle:enroll');
         Route::get('/courses/{course}/lectures', [StudentAuthController::class, 'lectures']);
+        Route::get('/courses/{course}/quizzes', [StudentQuizController::class, 'index']);
+        Route::post('/quizzes/{quiz}/attempts', [StudentQuizController::class, 'start'])->middleware('throttle:quiz');
+        Route::get('/quiz-attempts/{attempt}', [StudentQuizController::class, 'show']);
+        Route::post('/quiz-attempts/{attempt}/submit', [StudentQuizController::class, 'submit'])->middleware('throttle:quiz');
         Route::get('/payments', [StudentPaymentController::class, 'index']);
         Route::post('/courses/{course}/payments', [StudentPaymentController::class, 'store'])->middleware('throttle:payments');
         Route::get('/lectures/{lecture}/playback', [LecturePlaybackController::class, 'show'])

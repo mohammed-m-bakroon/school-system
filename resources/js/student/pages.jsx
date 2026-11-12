@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { errorText, ensureCsrf, http } from './api';
 import { useAuth } from './auth';
+import { CourseQuizzes } from './quiz';
 import {
     Alert,
     Avatar,
@@ -387,6 +388,13 @@ export function CoursePage() {
                                 </div>
                             )}
                         </article>
+
+                        {enrolled && (
+                            <article className="panel">
+                                <h2>Quizzes</h2>
+                                <CourseQuizzes courseId={data.id} />
+                            </article>
+                        )}
                     </div>
 
                     <aside className="detail-side">

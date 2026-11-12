@@ -438,9 +438,9 @@
     "semantic_hash": "552d2b64f1748c54a0632e7d0145d1d1"
   },
   "app/Models/Course.php": {
-    "mtime": 1794476603.3952878,
-    "seen": 1794476933.604625,
-    "ast_hash": "055f44317ff645b9eb048179326fd07b",
+    "mtime": 1794477310.3797925,
+    "seen": 1794477712.641553,
+    "ast_hash": "2a151512665f9e89050ea7e560c7f04b",
     "semantic_hash": ""
   },
   "app/Models/Enrollment.php": {
@@ -516,9 +516,9 @@
     "semantic_hash": "1479ce947085a8c6bd2dd26db1fea29b"
   },
   "app/Providers/AppServiceProvider.php": {
-    "mtime": 1794476606.3957732,
-    "seen": 1794476933.604625,
-    "ast_hash": "cbeb3bbca6daa3dca073433086f89887",
+    "mtime": 1794477311.1729252,
+    "seen": 1794477712.641553,
+    "ast_hash": "bd23ca1ac963e18f265187240c193c1b",
     "semantic_hash": ""
   },
   "app/Providers/Filament/AdminPanelProvider.php": {
@@ -762,10 +762,10 @@
     "semantic_hash": "d8eda274115af5fd2aaa8230af329ef7"
   },
   "resources/js/student/App.jsx": {
-    "mtime": 1794309926.7585568,
-    "seen": 1794311002.8495407,
-    "ast_hash": "4f3f08352d8dd0073be0afb275680d18",
-    "semantic_hash": "4f3f08352d8dd0073be0afb275680d18"
+    "mtime": 1794477580.5397851,
+    "seen": 1794477712.6425529,
+    "ast_hash": "f772744ad9767fc6390d569c46c37097",
+    "semantic_hash": ""
   },
   "resources/js/student/RequireAuth.jsx": {
     "mtime": 1794309926.8818734,
@@ -798,9 +798,9 @@
     "semantic_hash": "6fc0120b590a50df8380d89750bb1ba2"
   },
   "resources/js/student/pages.jsx": {
-    "mtime": 1794477085.3649037,
-    "seen": 1794477207.0389109,
-    "ast_hash": "8ab08c4f25bb16d820164120cb8421e2",
+    "mtime": 1794477581.059193,
+    "seen": 1794477712.6425529,
+    "ast_hash": "a9aedb9332568a623a8bd8bcbf3ce4f9",
     "semantic_hash": ""
   },
   "resources/js/student/ui.jsx": {
@@ -816,9 +816,9 @@
     "semantic_hash": "ab6c5d2faa2c90b416ede1a06971ea63"
   },
   "routes/api.php": {
-    "mtime": 1794477030.13452,
-    "seen": 1794477207.0389109,
-    "ast_hash": "fe479952c83d8f74fe1d7b59334238d1",
+    "mtime": 1794477311.0665975,
+    "seen": 1794477712.6425529,
+    "ast_hash": "55fc07952f6f424d4d2eda630c488dc7",
     "semantic_hash": ""
   },
   "routes/console.php": {
@@ -1077,6 +1077,132 @@
     "mtime": 1794477162.4244645,
     "seen": 1794477207.0389109,
     "ast_hash": "e4bbb4ad0f18354732b1f767591de2e4",
+    "semantic_hash": ""
+  },
+  "app/Filament/Forms/QuizForm.php": {
+    "mtime": 1794477361.1245146,
+    "seen": 1794477712.641553,
+    "ast_hash": "de8bb8c154a59921844f5080d5de985c",
+    "semantic_hash": ""
+  },
+  "app/Filament/RelationManagers/QuizAttemptsRelationManager.php": {
+    "mtime": 1794477361.517777,
+    "seen": 1794477712.641553,
+    "ast_hash": "51ce79fc425c38e2c65cab6e806a94da",
+    "semantic_hash": ""
+  },
+  "app/Filament/Resources/Quizzes/Pages/CreateQuiz.php": {
+    "mtime": 1794477419.4724994,
+    "seen": 1794477712.641553,
+    "ast_hash": "92487dcf65c57a972b8b076a27785f5f",
+    "semantic_hash": ""
+  },
+  "app/Filament/Resources/Quizzes/Pages/EditQuiz.php": {
+    "mtime": 1794477419.473498,
+    "seen": 1794477712.641553,
+    "ast_hash": "5d812582b3753a699ebb02166458ae8c",
+    "semantic_hash": ""
+  },
+  "app/Filament/Resources/Quizzes/Pages/ListQuizzes.php": {
+    "mtime": 1794477419.4715223,
+    "seen": 1794477712.641553,
+    "ast_hash": "abe44e625c10c22f2a7665b8cca96994",
+    "semantic_hash": ""
+  },
+  "app/Filament/Resources/Quizzes/QuizResource.php": {
+    "mtime": 1794477493.7630959,
+    "seen": 1794477712.641553,
+    "ast_hash": "fde277242d61aa9ad4a758e066ca22c5",
+    "semantic_hash": ""
+  },
+  "app/Filament/Tables/QuizzesTable.php": {
+    "mtime": 1794477494.6787694,
+    "seen": 1794477712.641553,
+    "ast_hash": "69935538dc2a826a3d6ed81034c088f8",
+    "semantic_hash": ""
+  },
+  "app/Filament/Teacher/Resources/Quizzes/Pages/CreateQuiz.php": {
+    "mtime": 1794477419.4754992,
+    "seen": 1794477712.641553,
+    "ast_hash": "cc8db0ffbb30d9cfb3344cf8bbe6112d",
+    "semantic_hash": ""
+  },
+  "app/Filament/Teacher/Resources/Quizzes/Pages/EditQuiz.php": {
+    "mtime": 1794477419.4754992,
+    "seen": 1794477712.641553,
+    "ast_hash": "4c88d3e29d1568bfbaa7e3f6fa9ac559",
+    "semantic_hash": ""
+  },
+  "app/Filament/Teacher/Resources/Quizzes/Pages/ListQuizzes.php": {
+    "mtime": 1794477419.4744978,
+    "seen": 1794477712.641553,
+    "ast_hash": "051f2109f48940827e703913cfa2febb",
+    "semantic_hash": ""
+  },
+  "app/Filament/Teacher/Resources/Quizzes/QuizResource.php": {
+    "mtime": 1794477494.243137,
+    "seen": 1794477712.641553,
+    "ast_hash": "515b8355db8ce24168888048ea010ed0",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/StudentQuizController.php": {
+    "mtime": 1794477310.227641,
+    "seen": 1794477712.641553,
+    "ast_hash": "d66f1e7a4bf58faec672a7eb16f1c55a",
+    "semantic_hash": ""
+  },
+  "app/Models/Quiz.php": {
+    "mtime": 1794477361.2902422,
+    "seen": 1794477712.641553,
+    "ast_hash": "41c425284a2ac3e28c43283c23e909dc",
+    "semantic_hash": ""
+  },
+  "app/Models/QuizAttempt.php": {
+    "mtime": 1794477257.900385,
+    "seen": 1794477712.641553,
+    "ast_hash": "b397d9e08d5898d9b2615264ebedacd8",
+    "semantic_hash": ""
+  },
+  "app/Models/QuizQuestion.php": {
+    "mtime": 1794477257.3208206,
+    "seen": 1794477712.641553,
+    "ast_hash": "42800a12423c2924c9a98aac4d3b5e8f",
+    "semantic_hash": ""
+  },
+  "app/Policies/QuizAttemptPolicy.php": {
+    "mtime": 1794477345.3417983,
+    "seen": 1794477712.641553,
+    "ast_hash": "a0ad138fc550e05602982a18d4c3d253",
+    "semantic_hash": ""
+  },
+  "app/Policies/QuizPolicy.php": {
+    "mtime": 1794477345.1617844,
+    "seen": 1794477712.641553,
+    "ast_hash": "5b141fc42f532b4f3d167078debc294a",
+    "semantic_hash": ""
+  },
+  "app/Services/QuizService.php": {
+    "mtime": 1794477285.8680103,
+    "seen": 1794477712.6425529,
+    "ast_hash": "98bef1b2ac534afcd895b195f4a85723",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_11_13_300000_create_quizzes_tables.php": {
+    "mtime": 1794477256.9712706,
+    "seen": 1794477712.6425529,
+    "ast_hash": "a541f3da367b5452eed8090282755550",
+    "semantic_hash": ""
+  },
+  "resources/js/student/quiz.jsx": {
+    "mtime": 1794477579.9533165,
+    "seen": 1794477712.6425529,
+    "ast_hash": "c76dfa946ac2f9c73bb86a3a4c8f0607",
+    "semantic_hash": ""
+  },
+  "tests/Feature/QuizTest.php": {
+    "mtime": 1794477651.5542338,
+    "seen": 1794477712.6425529,
+    "ast_hash": "a2edaa4c9c99dad61ed0e1c379cfd537",
     "semantic_hash": ""
   },
   "package-lock.json": {
