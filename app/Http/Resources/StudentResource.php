@@ -13,6 +13,7 @@ class StudentResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            'email_verified' => $this->hasVerifiedEmail(),
             'phone' => $this->phone,
             'address' => $this->address,
             'age' => $this->age,

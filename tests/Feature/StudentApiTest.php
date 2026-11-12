@@ -85,6 +85,10 @@ class StudentApiTest extends TestCase
             ->getJson("/api/student/courses/{$course->id}/lectures")
             ->assertForbidden();
 
+        // A different student means a different browser session; reusing the
+        // first one would (correctly) fail the session password-hash check.
+        $this->flushSession();
+
         $this->actingAs($enrolled, 'student')
             ->getJson("/api/student/courses/{$course->id}/lectures")
             ->assertOk()

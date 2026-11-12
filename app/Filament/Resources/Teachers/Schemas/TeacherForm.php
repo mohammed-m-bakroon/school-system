@@ -5,7 +5,7 @@ namespace App\Filament\Resources\Teachers\Schemas;
 use App\Enums\Gender;
 use App\Models\Teacher;
 use App\Rules\UniqueAccountEmail;
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Forms\PhotoUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -38,7 +38,7 @@ class TeacherForm
                 TextInput::make('age')->numeric()->minValue(18)->maxValue(100),
                 Select::make('gender')->options(Gender::class),
                 Textarea::make('bio')->rows(4)->columnSpanFull(),
-                FileUpload::make('photo')->image()->disk('public')->directory('teachers')->maxSize(2048),
+                PhotoUpload::make('teachers'),
                 Toggle::make('is_active')->default(true),
             ]);
     }

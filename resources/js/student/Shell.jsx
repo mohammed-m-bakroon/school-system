@@ -1,9 +1,73 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { ensureCsrf, errorText, http } from './api';
 import { useAuth } from './auth';
-import { Avatar, Crest, Icon, SCHOOL } from './ui';
+import { Alert, Avatar, Crest, Icon, SCHOOL } from './ui';
 
 export { Status } from './ui';
+
+/**
+ * Asks signed-in students with an unverified email to verify it (needed to
+ * enroll), and reports the result when they come back from the email link
+ * (/my-courses?verified=1 or ?verified=invalid).
+ */
+function VerifyEmailBanner() {
+    const { student, setStudent } = useAuth();
+    const [params, setParams] = useSearchParams();
+    const [note, setNote] = useState({ type: 'info', text: '' });
+    const [sending, setSending] = useState(false);
+    const verified = params.get('verified');
+
+    useEffect(() => {
+        if (!verified) {
+            return;
+        }
+
+        if (verified === '1') {
+            setNote({ type: 'success', text: 'Thank you, your email address is verified.' });
+            http.get('/api/student/me').then((response) => setStudent(response.data.data)).catch(() => {});
+        } else {
+            setNote({ type: 'error', text: 'That verification link is invalid or has expired. Sign in and send yourself a new one.' });
+        }
+
+        const next = new URLSearchParams(params);
+        next.delete('verified');
+        setParams(next, { replace: true });
+    }, [verified]);
+
+    async function resend() {
+        setSending(true);
+        try {
+            await ensureCsrf();
+            const response = await http.post('/api/student/email/verification-notification');
+            setNote({ type: 'success', text: response.data.message });
+        } catch (error) {
+            setNote({ type: 'error', text: errorText(error, 'Could not send the link. Please try again shortly.') });
+        } finally {
+            setSending(false);
+        }
+    }
+
+    const needsVerification = student && !student.email_verified;
+
+    if (!needsVerification && !note.text) {
+        return null;
+    }
+
+    return (
+        <div className="container verify-banner">
+            {needsVerification && (
+                <p className="alert alert-info verify-banner-row" role="status">
+                    <span>Please verify your email address (<strong>{student.email}</strong>) to enroll in courses. Check your inbox for the link.</span>
+                    <button className="btn btn-ghost-dark" type="button" onClick={resend} disabled={sending}>
+                        {sending ? 'Sending…' : 'Resend link'}
+                    </button>
+                </p>
+            )}
+            <Alert type={note.type}>{note.text}</Alert>
+        </div>
+    );
+}
 
 const links = [
     ['/', 'Home'],
@@ -103,6 +167,7 @@ export function Shell() {
             </header>
 
             <main id="content" className="site-main">
+                <VerifyEmailBanner />
                 <Outlet />
             </main>
 

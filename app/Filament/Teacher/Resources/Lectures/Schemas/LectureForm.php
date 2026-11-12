@@ -3,7 +3,7 @@
 namespace App\Filament\Teacher\Resources\Lectures\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Forms\PhotoUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -16,7 +16,7 @@ class LectureForm
             ->components([
                 TextInput::make('title')->required()->maxLength(160),
                 Textarea::make('summary')->rows(4)->columnSpanFull(),
-                FileUpload::make('photo')->image()->disk('public')->directory('lectures')->maxSize(2048),
+                PhotoUpload::make('lectures'),
                 DateTimePicker::make('starts_at'),
             ]);
     }

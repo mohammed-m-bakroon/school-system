@@ -14,6 +14,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Reject requests whose Host header is not APP_URL's host (or a subdomain),
+        // so links in emails (password reset, verification) cannot be pointed
+        // at an attacker's site. Laravel skips this check in local and tests.
+        $middleware->trustHosts();
+        // There is no Laravel `login` route: guests go to the React sign-in page
+        // (API calls still get a JSON 401; Filament panels use their own login).
+        $middleware->redirectGuestsTo('/login');
         $middleware->statefulApi();
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
     })

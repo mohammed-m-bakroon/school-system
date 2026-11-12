@@ -5,7 +5,7 @@ namespace App\Filament\Resources\Students\Schemas;
 use App\Enums\Gender;
 use App\Models\Student;
 use App\Rules\UniqueAccountEmail;
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Forms\PhotoUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -34,7 +34,7 @@ class StudentForm
                 TextInput::make('address')->maxLength(255),
                 TextInput::make('age')->numeric()->minValue(5)->maxValue(100),
                 Select::make('gender')->options(Gender::class),
-                FileUpload::make('photo')->image()->disk('public')->directory('students')->maxSize(2048),
+                PhotoUpload::make('students'),
                 Select::make('courses')
                     ->relationship('courses', 'title')
                     ->multiple()

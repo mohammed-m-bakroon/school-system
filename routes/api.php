@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\StudentAuthController;
 use App\Http\Controllers\Api\StudentPasswordController;
+use App\Http\Controllers\Api\StudentVerificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/courses', [CatalogController::class, 'courses']);
@@ -17,7 +18,17 @@ Route::prefix('student')->group(function () {
     Route::post('/forgot-password', [StudentPasswordController::class, 'forgot'])->middleware('throttle:student-password');
     Route::post('/reset-password', [StudentPasswordController::class, 'reset'])->middleware('throttle:student-password');
 
-    Route::middleware('auth:student')->group(function () {
+    // Link from the verification email. It is signed and works without being
+    // signed in, because students often open it in a different browser.
+    Route::get('/email/verify/{id}/{hash}', [StudentVerificationController::class, 'verify'])
+        ->middleware(['signed', 'throttle:student-verification'])
+        ->name('verification.verify');
+
+    // `auth.session` signs a session out once the student's password changes
+    // (after a reset or a change from another device).
+    Route::middleware(['auth:student', 'auth.session'])->group(function () {
+        Route::post('/email/verification-notification', [StudentVerificationController::class, 'resend'])
+            ->middleware('throttle:student-verification');
         Route::post('/logout', [StudentAuthController::class, 'logout']);
         Route::get('/me', [StudentAuthController::class, 'me']);
         Route::post('/me', [StudentAuthController::class, 'update']);

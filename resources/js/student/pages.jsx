@@ -925,6 +925,9 @@ export function ProfilePage() {
             form.delete('password');
             form.delete('password_confirmation');
         }
+        if (!form.get('current_password')) {
+            form.delete('current_password');
+        }
         if (!form.get('photo')?.size) {
             form.delete('photo');
         }
@@ -933,8 +936,15 @@ export function ProfilePage() {
         try {
             await ensureCsrf();
             const response = await http.post('/api/student/me', form);
+            const emailChanged = response.data.data.email !== student.email;
             setStudent(response.data.data);
-            setMessage({ type: 'success', text: 'Your profile has been saved.' });
+            setMessage({
+                type: 'success',
+                text: emailChanged
+                    ? 'Your profile has been saved. We sent a verification link to your new email address.'
+                    : 'Your profile has been saved.',
+            });
+            formElement.current_password.value = '';
             formElement.password.value = '';
             formElement.password_confirmation.value = '';
             formElement.photo.value = '';
@@ -986,7 +996,10 @@ export function ProfilePage() {
                         </Field>
 
                         <h2 className="form-section-title">Change password</h2>
-                        <p className="muted small">Leave these empty to keep your current password.</p>
+                        <p className="muted small">Leave the new password empty to keep your current one.</p>
+                        <Field label="Current password" hint="Required to change your email address or password.">
+                            <input name="current_password" type="password" autoComplete="current-password" />
+                        </Field>
                         <div className="form-row">
                             <Field label="New password"><input name="password" type="password" autoComplete="new-password" /></Field>
                             <Field label="Confirm new password"><input name="password_confirmation" type="password" autoComplete="new-password" /></Field>

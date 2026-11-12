@@ -18,6 +18,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
@@ -34,14 +35,40 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // In production every generated link (password reset, email verification,
+        // Filament's signed URLs) uses APP_URL, whatever Host the request sent.
+        if ($this->app->isProduction()) {
+            URL::forceRootUrl(config('app.url'));
+
+            if (str_starts_with((string) config('app.url'), 'https://')) {
+                URL::forceScheme('https');
+            }
+        }
+
         RateLimiter::for('student-login', function (Request $request) {
             $email = Str::lower((string) $request->input('email'));
 
-            return Limit::perMinute(5)->by($email.'|'.$request->ip());
+            return [
+                // One person mistyping their password.
+                Limit::perMinute(5)->by('pair:'.$email.'|'.$request->ip()),
+                // One IP trying a common password against many accounts.
+                Limit::perMinute(20)->by('ip:'.$request->ip()),
+                // Many IPs (a botnet) hammering one account.
+                Limit::perHour(30)->by('email:'.$email),
+            ];
         });
 
         RateLimiter::for('student-register', function (Request $request) {
-            return Limit::perMinute(5)->by($request->ip());
+            // Registration answers "email already used", so keep it slow enough
+            // that it cannot be used to sweep a list of staff emails.
+            return [
+                Limit::perMinute(5)->by('minute:'.$request->ip()),
+                Limit::perHour(20)->by('hour:'.$request->ip()),
+            ];
+        });
+
+        RateLimiter::for('student-verification', function (Request $request) {
+            return Limit::perMinute(6)->by('student:'.($request->user('student')?->id ?? $request->ip()));
         });
 
         RateLimiter::for('student-password', function (Request $request) {

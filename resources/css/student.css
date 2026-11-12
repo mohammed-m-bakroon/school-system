@@ -715,3 +715,9 @@ textarea { min-height: 150px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Email verification banner (shown above every page while unverified) */
+.verify-banner { padding-top: 16px; }
+.verify-banner .alert { margin-top: 0; }
+.verify-banner .alert + .alert { margin-top: 12px; }
+.verify-banner-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }

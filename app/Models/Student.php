@@ -8,13 +8,14 @@ use App\Models\Concerns\LowercasesEmail;
 use App\Notifications\StudentResetPassword;
 use Illuminate\Auth\Passwords\CanResetPassword;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class Student extends Authenticatable implements CanResetPasswordContract
+class Student extends Authenticatable implements CanResetPasswordContract, MustVerifyEmail
 {
     use CanResetPassword, HasFactory, HasPublicPhoto, LowercasesEmail, Notifiable;
 
@@ -37,6 +38,7 @@ class Student extends Authenticatable implements CanResetPasswordContract
     protected function casts(): array
     {
         return [
+            'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'age' => 'integer',
             'gender' => Gender::class,

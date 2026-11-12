@@ -10,9 +10,11 @@ use App\Http\Resources\CourseResource;
 use App\Http\Resources\LectureResource;
 use App\Http\Resources\StudentResource;
 use App\Models\Course;
+use App\Models\Student;
 use App\Services\Contracts\CourseCatalogServiceInterface;
 use App\Services\Contracts\EnrollmentServiceInterface;
 use App\Services\Contracts\StudentAccountServiceInterface;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,8 +30,10 @@ class StudentAuthController extends Controller
             'name', 'email', 'password', 'phone', 'address', 'age', 'gender',
         ]));
 
-        Auth::guard('student')->login($student);
-        $request->session()->regenerate();
+        // Sends the verification email (Laravel's built-in listener).
+        event(new Registered($student));
+
+        $this->startStudentSession($request, $student);
 
         return (new StudentResource($student))
             ->response()
@@ -45,16 +49,32 @@ class StudentAuthController extends Controller
             $request->string('password')->toString(),
         );
 
-        Auth::guard('student')->login($student);
-        $request->session()->regenerate();
+        $this->startStudentSession($request, $student);
 
         return new StudentResource($student);
+    }
+
+    /**
+     * Drop any password hash left by a previous student in this session, or
+     * `auth.session` would sign the new login straight back out. It stores the
+     * new student's hash on their first authenticated request.
+     */
+    private function startStudentSession(Request $request, Student $student): void
+    {
+        $request->session()->forget('password_hash_student');
+        Auth::guard('student')->login($student);
+        $request->session()->regenerate();
     }
 
     public function logout(Request $request): JsonResponse
     {
         Auth::guard('student')->logout();
-        $request->session()->invalidate();
+
+        // Admins, teachers and students share one session cookie. Sign out only
+        // the student and rotate the session id and CSRF token, instead of
+        // invalidating the whole session (which also ended any panel login).
+        $request->session()->forget('password_hash_student');
+        $request->session()->regenerate(destroy: true);
         $request->session()->regenerateToken();
 
         return response()->json(['message' => 'Signed out.']);
@@ -71,7 +91,7 @@ class StudentAuthController extends Controller
     ): StudentResource {
         $student = $accounts->update(
             $request->user('student'),
-            $request->safe()->except(['photo', 'password_confirmation']),
+            $request->safe()->except(['photo', 'password_confirmation', 'current_password']),
             $request->file('photo'),
         );
 

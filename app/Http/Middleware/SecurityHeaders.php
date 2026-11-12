@@ -8,6 +8,14 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
 {
+    /**
+     * Sent on every response that has no policy of its own (API, Filament
+     * panels). Filament and Livewire need inline and eval'd scripts, so this
+     * does not restrict scripts. It blocks framing, plugins, <base> hijacking
+     * and form posts to other sites.
+     */
+    public const BASELINE_POLICY = "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'";
+
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
@@ -17,6 +25,10 @@ class SecurityHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
+        if (! $response->headers->has('Content-Security-Policy')) {
+            $response->headers->set('Content-Security-Policy', self::BASELINE_POLICY);
+        }
+
         // Only send HSTS over HTTPS; browsers ignore it on plain HTTP and it must
         // never be sent from a local http:// dev server.
         if ($request->isSecure()) {
@@ -24,5 +36,36 @@ class SecurityHeaders
         }
 
         return $response;
+    }
+
+    /**
+     * Strict policy for the React student site: only this origin's built
+     * scripts may run, and the only third parties allowed are Google Fonts.
+     */
+    public static function studentSitePolicy(): string
+    {
+        $appOrigin = self::origin((string) config('app.url'));
+        $self = trim("'self' {$appOrigin}");
+
+        return implode('; ', [
+            "default-src 'self'",
+            "script-src {$self}",
+            "style-src {$self} https://fonts.googleapis.com",
+            "font-src {$self} https://fonts.gstatic.com",
+            "img-src {$self} data: blob:",
+            "connect-src {$self}",
+            self::BASELINE_POLICY,
+        ]);
+    }
+
+    private static function origin(string $url): string
+    {
+        $parts = parse_url($url);
+
+        if (empty($parts['scheme']) || empty($parts['host'])) {
+            return '';
+        }
+
+        return $parts['scheme'].'://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '');
     }
 }

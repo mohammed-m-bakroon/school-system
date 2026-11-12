@@ -8,7 +8,7 @@ use App\Models\Admin;
 use App\Rules\UniqueAccountEmail;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Forms\PhotoUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -50,7 +50,7 @@ class AdminForm
                 TextInput::make('phone')->tel()->maxLength(30),
                 TextInput::make('address')->maxLength(255),
                 Select::make('gender')->options(Gender::class),
-                FileUpload::make('photo')->image()->disk('public')->directory('admins')->maxSize(2048),
+                PhotoUpload::make('admins'),
                 Toggle::make('is_active')
                     ->default(true)
                     // An admin cannot deactivate their own account (disabled fields are not saved).

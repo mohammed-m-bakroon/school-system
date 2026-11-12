@@ -1,0 +1,14 @@
+# Uploaded files (served at /storage through the `php artisan storage:link` link).
+# Only plain images are ever meant to live here. Never let a browser treat an
+# upload as a page or script: those would run on the same origin as /admin.
+
+<FilesMatch "\.(?i:svgz?|html?|xhtml|xml|js|mjs|php[0-9]?|phtml|phar)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"
+</IfModule>
