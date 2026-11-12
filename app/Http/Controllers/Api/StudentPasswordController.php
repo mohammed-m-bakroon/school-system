@@ -23,7 +23,7 @@ class StudentPasswordController extends Controller
         // Always answer the same way so the endpoint cannot be used to find
         // out which emails have a student account.
         return response()->json([
-            'message' => 'If an account exists for that email, a reset link has been sent.',
+            'message' => __('If an account exists for that email, a reset link has been sent.'),
         ]);
     }
 
@@ -47,10 +47,10 @@ class StudentPasswordController extends Controller
 
         if ($status !== Password::PASSWORD_RESET) {
             throw ValidationException::withMessages([
-                'email' => 'This reset link is invalid or has expired.',
+                'email' => __('This reset link is invalid or has expired.'),
             ]);
         }
 
-        return response()->json(['message' => 'Your password has been reset. You can now sign in.']);
+        return response()->json(['message' => __('Your password has been reset. You can now sign in.')]);
     }
 }

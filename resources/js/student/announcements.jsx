@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { locale, t } from './i18n';
 import { Link } from 'react-router-dom';
 import { errorText, http } from './api';
 import { useAuth } from './auth';
@@ -28,25 +29,25 @@ export function AnnouncementsPage() {
 
     return (
         <>
-            <PageHeader eyebrow="Student portal" title="Announcements" />
+            <PageHeader eyebrow={t("Student portal")} title={t("Announcements")} />
             <section className="section">
                 <div className="container announcement-list">
                     <Alert type="error">{state.error}</Alert>
-                    {state.loading && <Loader label="Loading announcements…" />}
+                    {state.loading && <Loader label={t("Loading announcements…")} />}
                     {!state.loading && !state.error && state.items.length === 0 && (
-                        <EmptyState icon="mail" title="No announcements yet">News from your school and teachers will appear here.</EmptyState>
+                        <EmptyState icon="mail" title={t("No announcements yet")}>{t("News from your school and teachers will appear here.")}</EmptyState>
                     )}
                     {state.items.map((item) => (
                         <article key={item.id} className={`panel announcement${item.is_new ? ' is-new' : ''}`}>
                             <p className="eyebrow">
-                                {item.course_id ? <Link to={`/courses/${item.course_id}`}>{item.course_title}</Link> : 'Whole school'}
-                                {item.is_new && <span className="new-pill">New</span>}
+                                {item.course_id ? <Link to={`/courses/${item.course_id}`}>{item.course_title}</Link> : t("Whole school")}
+                                {item.is_new && <span className="new-pill">{t("New")}</span>}
                             </p>
                             <h2>{item.title}</h2>
                             <p className="announcement-body">{item.body}</p>
                             <p className="muted small">
                                 {item.author_name ? `${item.author_name} · ` : ''}
-                                {new Date(item.created_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+                                {new Date(item.created_at).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}
                             </p>
                         </article>
                     ))}

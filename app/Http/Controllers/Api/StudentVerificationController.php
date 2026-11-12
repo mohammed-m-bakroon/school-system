@@ -39,6 +39,6 @@ class StudentVerificationController extends Controller
             $student->sendEmailVerificationNotification();
         }
 
-        return response()->json(['message' => 'A new verification link has been sent to your email address.']);
+        return response()->json(['message' => __('A new verification link has been sent to your email address.')]);
     }
 }

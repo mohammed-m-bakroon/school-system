@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from './i18n';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { errorText, ensureCsrf, http } from './api';
 import { Alert, EmptyState, Icon, Loader, PageHeader } from './ui';
@@ -17,10 +18,10 @@ export function CourseQuizzes({ courseId }) {
         };
     }, [courseId]);
 
-    if (state.loading) return <Loader label="Loading quizzes…" />;
+    if (state.loading) return <Loader label={t("Loading quizzes…")} />;
     if (state.error) return <Alert type="error">{state.error}</Alert>;
     if (state.quizzes.length === 0) {
-        return <EmptyState icon="check" title="No quizzes yet">Your teacher will publish quizzes here.</EmptyState>;
+        return <EmptyState icon="check" title={t("No quizzes yet")}>{t("Your teacher will publish quizzes here.")}</EmptyState>;
     }
 
     return (
@@ -32,22 +33,22 @@ export function CourseQuizzes({ courseId }) {
                         <div>
                             <h3>{quiz.title}</h3>
                             <p className="muted small">
-                                {quiz.questions_count} questions
-                                {quiz.time_limit_minutes ? ` · ${quiz.time_limit_minutes} min` : ''}
-                                {` · pass mark ${quiz.pass_mark}%`}
-                                {` · ${quiz.attempts_used}/${quiz.max_attempts} attempts used`}
+                                {t("{count} questions", { count: quiz.questions_count })}
+                                {quiz.time_limit_minutes ? t(" · {minutes} min", { minutes: quiz.time_limit_minutes }) : ''}
+                                {t(" · pass mark {mark}%", { mark: quiz.pass_mark })}
+                                {t(" · {used}/{max} attempts used", { used: quiz.attempts_used, max: quiz.max_attempts })}
                                 {quiz.lecture_title ? ` · ${quiz.lecture_title}` : ''}
                             </p>
                             {quiz.best_percent !== null && (
                                 <p className={`quiz-score ${quiz.passed ? 'is-pass' : 'is-fail'}`}>
-                                    Best score: {quiz.best_percent}% {quiz.passed ? '— passed' : '— not passed yet'}
+                                    {t("Best score: {percent}%", { percent: quiz.best_percent })} {quiz.passed ? t("— passed") : t("— not passed yet")}
                                 </p>
                             )}
-                            {!quiz.is_open && <p className="small muted">This quiz is closed.</p>}
+                            {!quiz.is_open && <p className="small muted">{t("This quiz is closed.")}</p>}
                         </div>
                         {canStart && (
                             <Link className="btn btn-sm btn-primary" to={`/courses/${courseId}/quizzes/${quiz.id}`}>
-                                {quiz.open_attempt_id ? 'Continue quiz' : quiz.attempts_used > 0 ? 'Try again' : 'Start quiz'}
+                                {quiz.open_attempt_id ? t("Continue quiz") : quiz.attempts_used > 0 ? t("Try again") : t("Start quiz")}
                             </Link>
                         )}
                     </li>
@@ -94,7 +95,7 @@ export function QuizPage() {
                     tick();
                 }
             } catch (requestError) {
-                if (active) setError(errorText(requestError, 'Could not start the quiz.'));
+                if (active) setError(errorText(requestError, t("Could not start the quiz.")));
             }
         })();
         return () => {
@@ -143,34 +144,34 @@ export function QuizPage() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (requestError) {
             submitted.current = false;
-            setError(errorText(requestError, 'Could not submit. Check your connection and try again — your answers are saved.'));
+            setError(errorText(requestError, t("Could not submit. Check your connection and try again — your answers are saved.")));
         } finally {
             setSending(false);
         }
     }
 
-    const back = <Link to={`/courses/${courseId}`}>Back to the course</Link>;
+    const back = <Link to={`/courses/${courseId}`}>{t("Back to the course")}</Link>;
 
     if (error && !attempt) {
         return (
             <div className="container section">
-                <EmptyState title="Quiz unavailable">{error} {back}</EmptyState>
+                <EmptyState title={t("Quiz unavailable")}>{error} {back}</EmptyState>
             </div>
         );
     }
 
-    if (!attempt) return <div className="container section"><Loader label="Starting quiz…" /></div>;
+    if (!attempt) return <div className="container section"><Loader label={t("Starting quiz…")} /></div>;
 
     if (result) {
         return (
             <>
-                <PageHeader eyebrow="Quiz result" title={result.quiz_title} />
+                <PageHeader eyebrow={t("Quiz result")} title={result.quiz_title} />
                 <section className="section">
                     <div className="container quiz-container">
                         <div className={`quiz-result ${result.passed ? 'is-pass' : 'is-fail'}`}>
                             <strong>{result.percent}%</strong>
-                            <p>{result.score} of {result.max_score} points · pass mark {result.pass_mark}%</p>
-                            <p className="quiz-verdict">{result.passed ? 'Well done, you passed!' : 'You did not pass this time.'}</p>
+                            <p>{t("{score} of {max} points · pass mark {mark}%", { score: result.score, max: result.max_score, mark: result.pass_mark })}</p>
+                            <p className="quiz-verdict">{result.passed ? t("Well done, you passed!") : t("You did not pass this time.")}</p>
                         </div>
 
                         {result.review ? (
@@ -188,8 +189,8 @@ export function QuizPage() {
                                                     ].join(' ')}
                                                 >
                                                     {option}
-                                                    {index === question.correct && <span> ✓ correct answer</span>}
-                                                    {index === question.chosen && index !== question.correct && <span> ✗ your answer</span>}
+                                                    {index === question.correct && <span> {t("✓ correct answer")}</span>}
+                                                    {index === question.chosen && index !== question.correct && <span> {t("✗ your answer")}</span>}
                                                 </li>
                                             ))}
                                         </ul>
@@ -197,10 +198,10 @@ export function QuizPage() {
                                 ))}
                             </ol>
                         ) : (
-                            <p className="muted">The correct answers are shown once you have used all your attempts.</p>
+                            <p className="muted">{t("The correct answers are shown once you have used all your attempts.")}</p>
                         )}
 
-                        <button type="button" className="btn btn-primary" onClick={() => navigate(`/courses/${courseId}`)}>Back to the course</button>
+                        <button type="button" className="btn btn-primary" onClick={() => navigate(`/courses/${courseId}`)}>{t("Back to the course")}</button>
                     </div>
                 </section>
             </>
@@ -212,13 +213,13 @@ export function QuizPage() {
 
     return (
         <>
-            <PageHeader eyebrow="Quiz" title={attempt.quiz.title} />
+            <PageHeader eyebrow={t("Quiz")} title={attempt.quiz.title} />
             <section className="section">
                 <form className="container quiz-container" onSubmit={submit}>
                     <div className="quiz-bar">
-                        <span>{answeredCount} / {attempt.questions.length} answered</span>
+                        <span>{t("{answered} / {total} answered", { answered: answeredCount, total: attempt.questions.length })}</span>
                         {secondsLeft !== null && (
-                            <strong className={secondsLeft < 60 ? 'quiz-timer is-low' : 'quiz-timer'}>
+                            <strong className={secondsLeft < 60 ? 'quiz-timer is-low' : 'quiz-timer'} dir="ltr">
                                 <Icon name="clock" size={16} /> {minutes}:{String(secondsLeft % 60).padStart(2, '0')}
                             </strong>
                         )}
@@ -230,7 +231,7 @@ export function QuizPage() {
                         {attempt.questions.map((question) => (
                             <li key={question.id} className="quiz-question">
                                 <p className="quiz-question-text">
-                                    {question.text} <span className="muted small">({question.points} {question.points === 1 ? 'point' : 'points'})</span>
+                                    {question.text} <span className="muted small">{t(question.points === 1 ? "({points} point)" : "({points} points)", { points: question.points })}</span>
                                 </p>
                                 <ul className="quiz-options">
                                     {question.options.map((option, index) => (
@@ -253,10 +254,10 @@ export function QuizPage() {
 
                     <Alert type="error">{error}</Alert>
                     <button className="btn btn-primary btn-lg" type="submit" disabled={sending}>
-                        {sending ? 'Submitting…' : 'Submit answers'}
+                        {sending ? t("Submitting…") : t("Submit answers")}
                     </button>
                     {answeredCount < attempt.questions.length && (
-                        <p className="small muted">Unanswered questions count as wrong.</p>
+                        <p className="small muted">{t("Unanswered questions count as wrong.")}</p>
                     )}
                 </form>
             </section>

@@ -41,8 +41,8 @@ class StudentProfileUpdateRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'current_password.required' => 'Enter your current password to change your email or password.',
-            'current_password.current_password' => 'Your current password is incorrect.',
+            'current_password.required' => __('Enter your current password to change your email or password.'),
+            'current_password.current_password' => __('Your current password is incorrect.'),
         ];
     }
 

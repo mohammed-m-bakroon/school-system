@@ -30,7 +30,7 @@ class UniqueAccountEmail implements ValidationRule
             || Student::query()->where('email', $email)->exists();
 
         if ($taken) {
-            $fail('This email is already used by another account.');
+            $fail(__('This email is already used by another account.'));
         }
     }
 }

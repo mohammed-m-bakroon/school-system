@@ -39,6 +39,6 @@ class CatalogController extends Controller
     {
         $contacts->store($request->validated());
 
-        return response()->json(['message' => 'Message received.'], 201);
+        return response()->json(['message' => __('Message received.')], 201);
     }
 }

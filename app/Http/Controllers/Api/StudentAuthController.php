@@ -77,7 +77,7 @@ class StudentAuthController extends Controller
         $request->session()->regenerate(destroy: true);
         $request->session()->regenerateToken();
 
-        return response()->json(['message' => 'Signed out.']);
+        return response()->json(['message' => __('Signed out.')]);
     }
 
     public function me(Request $request): StudentResource
@@ -115,7 +115,7 @@ class StudentAuthController extends Controller
         $enrollment = $enrollments->enroll($request->user('student'), $course);
 
         return response()->json([
-            'message' => 'Enrolled.',
+            'message' => __('Enrolled.'),
             'enrollment_id' => $enrollment->id,
         ], 201);
     }

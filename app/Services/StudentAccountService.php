@@ -41,7 +41,7 @@ class StudentAccountService implements StudentAccountServiceInterface
 
         if (! $student || ! $valid) {
             throw ValidationException::withMessages([
-                'email' => 'These credentials do not match our records.',
+                'email' => __('These credentials do not match our records.'),
             ]);
         }
 

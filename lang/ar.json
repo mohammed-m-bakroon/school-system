@@ -1,0 +1,41 @@
+{
+    "Signed out.": "تم تسجيل الخروج.",
+    "Enrolled.": "تم التسجيل.",
+    "Message received.": "تم استلام الرسالة.",
+    "If an account exists for that email, a reset link has been sent.": "إذا كان هناك حساب بهذا البريد الإلكتروني، فقد أرسلنا إليه رابط إعادة التعيين.",
+    "This reset link is invalid or has expired.": "رابط إعادة التعيين غير صالح أو منتهي الصلاحية.",
+    "Your password has been reset. You can now sign in.": "تمت إعادة تعيين كلمة المرور. يمكنك الآن تسجيل الدخول.",
+    "A new verification link has been sent to your email address.": "أرسلنا رابط تأكيد جديداً إلى بريدك الإلكتروني.",
+    "These credentials do not match our records.": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "This email is already used by another account.": "هذا البريد الإلكتروني مستخدم في حساب آخر.",
+    "Enter your current password to change your email or password.": "أدخل كلمة المرور الحالية لتغيير بريدك الإلكتروني أو كلمة المرور.",
+    "Your current password is incorrect.": "كلمة المرور الحالية غير صحيحة.",
+
+    "Only active courses can be enrolled.": "يمكن التسجيل في الدورات المفتوحة فقط.",
+    "You are already enrolled in this course.": "أنت مسجّل في هذه الدورة بالفعل.",
+    "Please verify your email address before enrolling.": "يرجى تأكيد بريدك الإلكتروني قبل التسجيل.",
+    "Please verify your email address before paying for a course.": "يرجى تأكيد بريدك الإلكتروني قبل الدفع لأي دورة.",
+    "This course requires payment. Send your payment proof to enroll.": "هذه الدورة مدفوعة. أرسل إثبات الدفع لتتمكن من التسجيل.",
+
+    "Please choose one of the listed payment methods.": "يرجى اختيار إحدى طرق الدفع المعروضة.",
+    "Please enter the transfer reference number.": "يرجى إدخال رقم مرجع التحويل.",
+    "Please attach a photo or PDF of the payment receipt.": "يرجى إرفاق صورة أو ملف PDF لإيصال الدفع.",
+    "This course is not open for enrollment.": "التسجيل في هذه الدورة غير متاح.",
+    "This course is free. Use the Enroll button.": "هذه الدورة مجانية. استخدم زر التسجيل.",
+    "Your payment for this course is already waiting for review.": "دفعتك لهذه الدورة بانتظار المراجعة بالفعل.",
+
+    "This lecture has no video yet.": "لا يوجد فيديو لهذه المحاضرة بعد.",
+    "This video cannot be played right now. Please try again later.": "لا يمكن تشغيل هذا الفيديو الآن. يرجى المحاولة لاحقاً.",
+    "Video playback is not configured.": "تشغيل الفيديو غير مُعدّ بعد.",
+
+    "This quiz is closed.": "هذا الاختبار مغلق.",
+    "This quiz has no questions yet.": "لا توجد أسئلة في هذا الاختبار بعد.",
+    "You have used all your attempts for this quiz.": "لقد استخدمت كل محاولاتك في هذا الاختبار.",
+    "This attempt has already been submitted.": "تم إرسال هذه المحاولة بالفعل.",
+
+    "This action is unauthorized.": "غير مسموح لك بهذا الإجراء.",
+    "Too Many Attempts.": "محاولات كثيرة جداً. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.",
+    "Unauthenticated.": "يرجى تسجيل الدخول أولاً.",
+    ":message (and :count more error)": ":message (وخطأ آخر)",
+    ":message (and :count more errors)": ":message (و:count أخطاء أخرى)"
+}

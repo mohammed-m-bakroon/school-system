@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { lang, setLang, t } from './i18n';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ensureCsrf, errorText, http } from './api';
 import { useAuth } from './auth';
@@ -24,10 +25,10 @@ function VerifyEmailBanner() {
         }
 
         if (verified === '1') {
-            setNote({ type: 'success', text: 'Thank you, your email address is verified.' });
+            setNote({ type: 'success', text: t("Thank you, your email address is verified.") });
             http.get('/api/student/me').then((response) => setStudent(response.data.data)).catch(() => {});
         } else {
-            setNote({ type: 'error', text: 'That verification link is invalid or has expired. Sign in and send yourself a new one.' });
+            setNote({ type: 'error', text: t("That verification link is invalid or has expired. Sign in and send yourself a new one.") });
         }
 
         const next = new URLSearchParams(params);
@@ -42,7 +43,7 @@ function VerifyEmailBanner() {
             const response = await http.post('/api/student/email/verification-notification');
             setNote({ type: 'success', text: response.data.message });
         } catch (error) {
-            setNote({ type: 'error', text: errorText(error, 'Could not send the link. Please try again shortly.') });
+            setNote({ type: 'error', text: errorText(error, t("Could not send the link. Please try again shortly.")) });
         } finally {
             setSending(false);
         }
@@ -58,9 +59,9 @@ function VerifyEmailBanner() {
         <div className="container verify-banner">
             {needsVerification && (
                 <p className="alert alert-info verify-banner-row" role="status">
-                    <span>Please verify your email address (<strong>{student.email}</strong>) to enroll in courses. Check your inbox for the link.</span>
+                    <span>{t("Please verify your email address")} (<strong dir="ltr">{student.email}</strong>) {t("to enroll in courses. Check your inbox for the link.")}</span>
                     <button className="btn btn-ghost-dark" type="button" onClick={resend} disabled={sending}>
-                        {sending ? 'Sending…' : 'Resend link'}
+                        {sending ? t("Sending…") : t("Resend link")}
                     </button>
                 </p>
             )}
@@ -70,11 +71,11 @@ function VerifyEmailBanner() {
 }
 
 const links = [
-    ['/', 'Home'],
-    ['/courses', 'Courses'],
-    ['/teachers', 'Teachers'],
-    ['/about', 'About'],
-    ['/contact', 'Contact'],
+    ['/', t("Home")],
+    ['/courses', t("Courses")],
+    ['/teachers', t("Teachers")],
+    ['/about', t("About")],
+    ['/contact', t("Contact")],
 ];
 
 export function Shell() {
@@ -96,30 +97,38 @@ export function Shell() {
 
     return (
         <div className="site">
-            <a className="skip-link" href="#content">Skip to content</a>
+            <a className="skip-link" href="#content">{t("Skip to content")}</a>
 
             <div className="utility-bar">
                 <div className="container utility-inner">
                     <div className="utility-contact">
-                        <span><Icon name="phone" size={14} /> {SCHOOL.phone}</span>
-                        <span className="hide-sm"><Icon name="mail" size={14} /> {SCHOOL.email}</span>
+                        <span><Icon name="phone" size={14} /> <bdi dir="ltr">{SCHOOL.phone}</bdi></span>
+                        <span className="hide-sm"><Icon name="mail" size={14} /> <bdi dir="ltr">{SCHOOL.email}</bdi></span>
                         <span className="hide-sm"><Icon name="clock" size={14} /> {SCHOOL.hours}</span>
                     </div>
                     <div className="utility-links">
-                        <span className="hide-sm">Staff:</span>
-                        <a href="/teacher">Teacher portal</a>
-                        <a href="/admin">Administration</a>
+                        <button
+                            type="button"
+                            className="lang-switch"
+                            lang={lang === 'ar' ? 'en' : 'ar'}
+                            onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+                        >
+                            {lang === 'ar' ? 'English' : 'العربية'}
+                        </button>
+                        <span className="hide-sm">{t("Staff:")}</span>
+                        <a href="/teacher">{t("Teacher portal")}</a>
+                        <a href="/admin">{t("Administration")}</a>
                     </div>
                 </div>
             </div>
 
             <header className="site-header">
                 <div className="container header-inner">
-                    <Link className="brand" to="/" aria-label={`${SCHOOL.name} home`}>
+                    <Link className="brand" to="/" aria-label={t("{name} home", { name: SCHOOL.name })}>
                         <Crest />
                         <span className="brand-text">
                             <strong>{SCHOOL.shortName}</strong>
-                            <small>School</small>
+                            <small>{t("School")}</small>
                         </span>
                     </Link>
 
@@ -131,10 +140,10 @@ export function Shell() {
                         onClick={() => setMenuOpen((open) => !open)}
                     >
                         <Icon name={menuOpen ? 'close' : 'menu'} size={24} />
-                        <span className="sr-only">Menu</span>
+                        <span className="sr-only">{t("Menu")}</span>
                     </button>
 
-                    <nav id="main-nav" className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main">
+                    <nav id="main-nav" className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label={t("Main")}>
                         <ul className="nav-links">
                             {links.map(([to, label]) => (
                                 <li key={to}><NavLink to={to} end={to === '/'}>{label}</NavLink></li>
@@ -146,27 +155,27 @@ export function Shell() {
                                 <>
                                     <NavLink className="nav-student" to="/my-courses">
                                         <Avatar name={student.name} src={student.photo_url} size="sm" />
-                                        <span>My courses</span>
+                                        <span>{t("My courses")}</span>
                                     </NavLink>
                                     <NavLink className="btn btn-ghost btn-sm nav-news" to="/announcements">
-                                        <Icon name="mail" size={16} /> News
+                                        <Icon name="mail" size={16} /> {t("News")}
                                         {student.unread_announcements > 0 && (
-                                            <span className="nav-badge" aria-label={`${student.unread_announcements} unread`}>
+                                            <span className="nav-badge" aria-label={t("{count} unread", { count: student.unread_announcements })}>
                                                 {student.unread_announcements > 9 ? '9+' : student.unread_announcements}
                                             </span>
                                         )}
                                     </NavLink>
                                     <NavLink className="btn btn-ghost btn-sm" to="/profile">
-                                        <Icon name="user" size={16} /> Profile
+                                        <Icon name="user" size={16} /> {t("Profile")}
                                     </NavLink>
                                     <button className="btn btn-ghost btn-sm" type="button" onClick={signOut}>
-                                        <Icon name="logout" size={16} /> Sign out
+                                        <Icon name="logout" size={16} /> {t("Sign out")}
                                     </button>
                                 </>
                             ) : (
                                 <>
-                                    <NavLink className="btn btn-ghost btn-sm" to="/login">Sign in</NavLink>
-                                    <NavLink className="btn btn-gold btn-sm" to="/register">Apply now</NavLink>
+                                    <NavLink className="btn btn-ghost btn-sm" to="/login">{t("Sign in")}</NavLink>
+                                    <NavLink className="btn btn-gold btn-sm" to="/register">{t("Apply now")}</NavLink>
                                 </>
                             )}
                         </div>
@@ -186,43 +195,43 @@ export function Shell() {
                             <Crest size={40} />
                             <span className="brand-text">
                                 <strong>{SCHOOL.shortName}</strong>
-                                <small>School</small>
+                                <small>{t("School")}</small>
                             </span>
                         </Link>
-                        <p>{SCHOOL.tagline}. Clear courses, dedicated teachers, and a student portal that keeps every lecture in one place.</p>
+                        <p>{t("{tagline}. Clear courses, dedicated teachers, and a student portal that keeps every lecture in one place.", { tagline: SCHOOL.tagline })}</p>
                     </div>
 
                     <div>
-                        <h4>Explore</h4>
+                        <h4>{t("Explore")}</h4>
                         <ul>
                             {links.map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}
                         </ul>
                     </div>
 
                     <div>
-                        <h4>Portals</h4>
+                        <h4>{t("Portals")}</h4>
                         <ul>
-                            <li><Link to={student ? '/my-courses' : '/login'}>Student portal</Link></li>
-                            <li><a href="/teacher">Teacher portal</a></li>
-                            <li><a href="/admin">Administration</a></li>
-                            {!student && <li><Link to="/register">Create an account</Link></li>}
+                            <li><Link to={student ? '/my-courses' : '/login'}>{t("Student portal")}</Link></li>
+                            <li><a href="/teacher">{t("Teacher portal")}</a></li>
+                            <li><a href="/admin">{t("Administration")}</a></li>
+                            {!student && <li><Link to="/register">{t("Create an account")}</Link></li>}
                         </ul>
                     </div>
 
                     <div>
-                        <h4>Contact</h4>
+                        <h4>{t("Contact")}</h4>
                         <ul className="footer-contact">
                             <li><Icon name="pin" size={16} /> {SCHOOL.address}</li>
-                            <li><Icon name="phone" size={16} /> {SCHOOL.phone}</li>
-                            <li><Icon name="mail" size={16} /> {SCHOOL.email}</li>
+                            <li><Icon name="phone" size={16} /> <bdi dir="ltr">{SCHOOL.phone}</bdi></li>
+                            <li><Icon name="mail" size={16} /> <bdi dir="ltr">{SCHOOL.email}</bdi></li>
                             <li><Icon name="clock" size={16} /> {SCHOOL.hours}</li>
                         </ul>
                     </div>
                 </div>
                 <div className="footer-bottom">
                     <div className="container footer-bottom-inner">
-                        <span>© {new Date().getFullYear()} {SCHOOL.name}. All rights reserved.</span>
-                        <span>Student data is protected and only visible to you and your school.</span>
+                        <span>{t("© {year} {name}. All rights reserved.", { year: new Date().getFullYear(), name: SCHOOL.name })}</span>
+                        <span>{t("Student data is protected and only visible to you and your school.")}</span>
                     </div>
                 </div>
             </footer>

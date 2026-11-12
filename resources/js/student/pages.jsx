@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { t } from './i18n';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { errorText, ensureCsrf, http } from './api';
 import { useAuth } from './auth';
@@ -45,14 +46,20 @@ function useResource(url) {
     return state;
 }
 
+function teacherCount(teachers) {
+    if (teachers.length === 0) return t("No teachers");
+    if (teachers.length === 1) return t("1 teacher");
+    return t("{count} teachers", { count: teachers.length });
+}
+
 /* ================================================================== */
 /* Home                                                                */
 /* ================================================================== */
 
 const features = [
-    ['cap', 'Qualified teachers', 'Every course is led by a dedicated teacher who plans each lecture and follows student progress.'],
-    ['calendar', 'Clear schedule', 'Lecture dates and topics are published in advance, so you always know what comes next.'],
-    ['shield', 'Private student portal', 'Your courses, lectures and profile live in your own secure account.'],
+    ['cap', t("Qualified teachers"), t("Every course is led by a dedicated teacher who plans each lecture and follows student progress.")],
+    ['calendar', t("Clear schedule"), t("Lecture dates and topics are published in advance, so you always know what comes next.")],
+    ['shield', t("Private student portal"), t("Your courses, lectures and profile live in your own secure account.")],
 ];
 
 export function HomePage() {
@@ -62,10 +69,10 @@ export function HomePage() {
     const teacherList = teachers.data ?? [];
 
     const stats = useMemo(() => ([
-        [courseList.length, 'Courses'],
-        [courseList.filter((course) => course.status === 'active').length, 'Enrolling now'],
-        [teacherList.length, 'Teachers'],
-        [courseList.reduce((sum, course) => sum + (course.lectures_count ?? 0), 0), 'Lectures'],
+        [courseList.length, t("Courses")],
+        [courseList.filter((course) => course.status === 'active').length, t("Enrolling now")],
+        [teacherList.length, t("Teachers")],
+        [courseList.reduce((sum, course) => sum + (course.lectures_count ?? 0), 0), t("Lectures")],
     ]), [courseList, teacherList]);
 
     const featured = [...courseList]
@@ -77,23 +84,23 @@ export function HomePage() {
             <section className="hero">
                 <div className="container hero-inner">
                     <div className="hero-copy">
-                        <p className="eyebrow eyebrow-light">Admissions open for the current term</p>
-                        <h1>Build a strong future with <span className="text-gold">{SCHOOL.shortName}</span>.</h1>
+                        <p className="eyebrow eyebrow-light">{t("Admissions open for the current term")}</p>
+                        <h1>{t("Build a strong future with")} <span className="text-gold">{SCHOOL.shortName}</span>.</h1>
                         <p className="hero-lead">
-                            Explore our courses, meet our teachers, and follow every lecture from your own student portal.
+                            {t("Explore our courses, meet our teachers, and follow every lecture from your own student portal.")}
                         </p>
                         <div className="hero-actions">
-                            <Link className="btn btn-gold btn-lg" to="/courses">Browse courses <Icon name="arrow" size={18} /></Link>
-                            <Link className="btn btn-outline-light btn-lg" to="/register">Apply now</Link>
+                            <Link className="btn btn-gold btn-lg" to="/courses">{t("Browse courses")} <Icon name="arrow" size={18} /></Link>
+                            <Link className="btn btn-outline-light btn-lg" to="/register">{t("Apply now")}</Link>
                         </div>
                     </div>
 
-                    <aside className="hero-card" aria-label="School at a glance">
+                    <aside className="hero-card" aria-label={t("School at a glance")}>
                         <div className="hero-card-head">
                             <Crest size={40} />
                             <div>
                                 <strong>{SCHOOL.name}</strong>
-                                <span>At a glance</span>
+                                <span>{t("At a glance")}</span>
                             </div>
                         </div>
                         <dl className="stat-grid">
@@ -126,12 +133,12 @@ export function HomePage() {
                 <div className="container">
                     <div className="section-head">
                         <div>
-                            <p className="eyebrow">Our programs</p>
-                            <h2>Featured courses</h2>
+                            <p className="eyebrow">{t("Our programs")}</p>
+                            <h2>{t("Featured courses")}</h2>
                         </div>
-                        <Link className="link-arrow" to="/courses">View all courses <Icon name="arrow" size={16} /></Link>
+                        <Link className="link-arrow" to="/courses">{t("View all courses")} <Icon name="arrow" size={16} /></Link>
                     </div>
-                    {courses.loading ? <Loader label="Loading courses…" /> : <CourseGrid courses={featured} />}
+                    {courses.loading ? <Loader label={t("Loading courses…")} /> : <CourseGrid courses={featured} />}
                 </div>
             </section>
 
@@ -140,10 +147,10 @@ export function HomePage() {
                     <div className="container">
                         <div className="section-head">
                             <div>
-                                <p className="eyebrow">Faculty</p>
-                                <h2>Meet our teachers</h2>
+                                <p className="eyebrow">{t("Faculty")}</p>
+                                <h2>{t("Meet our teachers")}</h2>
                             </div>
-                            <Link className="link-arrow" to="/teachers">All teachers <Icon name="arrow" size={16} /></Link>
+                            <Link className="link-arrow" to="/teachers">{t("All teachers")} <Icon name="arrow" size={16} /></Link>
                         </div>
                         <div className="teacher-grid">
                             {teacherList.slice(0, 4).map((teacher) => <TeacherCard key={teacher.id} teacher={teacher} />)}
@@ -155,12 +162,12 @@ export function HomePage() {
             <section className="cta-band">
                 <div className="container cta-inner">
                     <div>
-                        <h2>Ready to start learning?</h2>
-                        <p>Create your free student account and enroll in an open course today.</p>
+                        <h2>{t("Ready to start learning?")}</h2>
+                        <p>{t("Create your free student account and enroll in an open course today.")}</p>
                     </div>
                     <div className="hero-actions">
-                        <Link className="btn btn-gold btn-lg" to="/register">Create account</Link>
-                        <Link className="btn btn-outline-light btn-lg" to="/contact">Talk to us</Link>
+                        <Link className="btn btn-gold btn-lg" to="/register">{t("Create account")}</Link>
+                        <Link className="btn btn-outline-light btn-lg" to="/contact">{t("Talk to us")}</Link>
                     </div>
                 </div>
             </section>
@@ -176,40 +183,38 @@ export function AboutPage() {
     return (
         <>
             <PageHeader
-                eyebrow="About us"
-                title="A school built around clarity"
-                intro="We keep learning simple: clear courses, dedicated teachers, and one place for every student to follow their studies."
-                crumbs={[[null, 'About']]}
+                eyebrow={t("About us")}
+                title={t("A school built around clarity")}
+                intro={t("We keep learning simple: clear courses, dedicated teachers, and one place for every student to follow their studies.")}
+                crumbs={[[null, t("About")]]}
             />
             <section className="section">
                 <div className="container about-grid">
                     <article className="prose">
-                        <h2>How our school works</h2>
+                        <h2>{t("How our school works")}</h2>
                         <p>
-                            Our administration team manages courses, teachers and students. Each teacher leads one course,
-                            plans its lectures and follows the students enrolled in it.
+                            {t("Our administration team manages courses, teachers and students. Each teacher leads one course, plans its lectures and follows the students enrolled in it.")}
                         </p>
                         <p>
-                            Students create their own account, enroll in courses while enrollment is open, and then see the
-                            full lecture schedule for every course they joined.
+                            {t("Students create their own account, enroll in courses while enrollment is open, and then see the full lecture schedule for every course they joined.")}
                         </p>
-                        <h2>Our commitment</h2>
+                        <h2>{t("Our commitment")}</h2>
                         <ul className="check-list">
-                            <li><Icon name="check" size={18} /> Published lecture schedules for every course</li>
-                            <li><Icon name="check" size={18} /> Teachers who know every student in their course</li>
-                            <li><Icon name="check" size={18} /> Secure, private accounts for students and staff</li>
-                            <li><Icon name="check" size={18} /> Quick answers to every message we receive</li>
+                            <li><Icon name="check" size={18} /> {t("Published lecture schedules for every course")}</li>
+                            <li><Icon name="check" size={18} /> {t("Teachers who know every student in their course")}</li>
+                            <li><Icon name="check" size={18} /> {t("Secure, private accounts for students and staff")}</li>
+                            <li><Icon name="check" size={18} /> {t("Quick answers to every message we receive")}</li>
                         </ul>
                     </article>
                     <aside className="info-panel">
-                        <h3>Visit or contact us</h3>
+                        <h3>{t("Visit or contact us")}</h3>
                         <ul className="contact-list">
                             <li><Icon name="pin" /> <span>{SCHOOL.address}</span></li>
-                            <li><Icon name="phone" /> <span>{SCHOOL.phone}</span></li>
-                            <li><Icon name="mail" /> <span>{SCHOOL.email}</span></li>
+                            <li><Icon name="phone" /> <bdi dir="ltr">{SCHOOL.phone}</bdi></li>
+                            <li><Icon name="mail" /> <bdi dir="ltr">{SCHOOL.email}</bdi></li>
                             <li><Icon name="clock" /> <span>{SCHOOL.hours}</span></li>
                         </ul>
-                        <Link className="btn btn-primary btn-block" to="/contact">Send us a message</Link>
+                        <Link className="btn btn-primary btn-block" to="/contact">{t("Send us a message")}</Link>
                     </aside>
                 </div>
             </section>
@@ -222,10 +227,10 @@ export function AboutPage() {
 /* ================================================================== */
 
 const statusFilters = [
-    ['all', 'All courses'],
-    ['active', 'Enrolling now'],
-    ['soon', 'Starting soon'],
-    ['expired', 'Closed'],
+    ['all', t("All courses")],
+    ['active', t("Enrolling now")],
+    ['soon', t("Starting soon")],
+    ['expired', t("Closed")],
 ];
 
 export function CoursesPage() {
@@ -242,15 +247,15 @@ export function CoursesPage() {
     return (
         <>
             <PageHeader
-                eyebrow="Academics"
-                title="Our courses"
-                intro="Find the right course for you. Enrollment is open for courses marked “Enrolling now”."
-                crumbs={[[null, 'Courses']]}
+                eyebrow={t("Academics")}
+                title={t("Our courses")}
+                intro={t("Find the right course for you. Enrollment is open for courses marked “Enrolling now”.")}
+                crumbs={[[null, t("Courses")]]}
             />
             <section className="section">
                 <div className="container">
                     <div className="toolbar">
-                        <div className="tabs" role="tablist" aria-label="Filter by status">
+                        <div className="tabs" role="tablist" aria-label={t("Filter by status")}>
                             {statusFilters.map(([value, label]) => (
                                 <button
                                     key={value}
@@ -266,16 +271,16 @@ export function CoursesPage() {
                         </div>
                         <label className="search">
                             <Icon name="search" size={18} />
-                            <span className="sr-only">Search courses</span>
-                            <input type="search" placeholder="Search courses…" value={query} onChange={(event) => setQuery(event.target.value)} />
+                            <span className="sr-only">{t("Search courses")}</span>
+                            <input type="search" placeholder={t("Search courses…")} value={query} onChange={(event) => setQuery(event.target.value)} />
                         </label>
                     </div>
 
                     <Alert type="error">{error}</Alert>
-                    {loading ? <Loader label="Loading courses…" /> : (
+                    {loading ? <Loader label={t("Loading courses…")} /> : (
                         <CourseGrid
                             courses={courses}
-                            empty={<EmptyState icon="search" title="No matching courses">Try another filter or search term.</EmptyState>}
+                            empty={<EmptyState icon="search" title={t("No matching courses")}>{t("Try another filter or search term.")}</EmptyState>}
                         />
                     )}
                 </div>
@@ -320,23 +325,23 @@ export function CoursePage() {
             const response = await http.get(`/api/student/courses/${id}/lectures`);
             setLectures(response.data.data);
             setEnrolled(true);
-            setMessage({ type: 'success', text: 'You are enrolled. The lecture schedule is now available below.' });
+            setMessage({ type: 'success', text: t("You are enrolled. The lecture schedule is now available below.") });
         } catch (requestError) {
-            setMessage({ type: 'error', text: errorText(requestError, 'Enrollment failed.') });
+            setMessage({ type: 'error', text: errorText(requestError, t("Enrollment failed.")) });
         } finally {
             setEnrolling(false);
         }
     }
 
     if (loading) {
-        return <div className="container section"><Loader label="Loading course…" /></div>;
+        return <div className="container section"><Loader label={t("Loading course…")} /></div>;
     }
 
     if (error || !data) {
         return (
             <div className="container section">
-                <EmptyState title="Course not found">
-                    {error || 'This course does not exist.'} <Link to="/courses">Back to courses</Link>
+                <EmptyState title={t("Course not found")}>
+                    {error || t("This course does not exist.")} <Link to="/courses">{t("Back to courses")}</Link>
                 </EmptyState>
             </div>
         );
@@ -344,27 +349,27 @@ export function CoursePage() {
 
     return (
         <>
-            <PageHeader eyebrow="Course" title={data.title} crumbs={[['/courses', 'Courses'], [null, data.title]]} />
+            <PageHeader eyebrow={t("Course")} title={data.title} crumbs={[['/courses', t("Courses")], [null, data.title]]} />
             <section className="section">
                 <div className="container detail-grid">
                     <div className="detail-main">
                         <CourseCover course={data} className="cover-wide" />
 
                         <article className="panel">
-                            <h2>About this course</h2>
-                            <p className="lead">{data.summary || 'Course details will be published soon.'}</p>
+                            <h2>{t("About this course")}</h2>
+                            <p className="lead">{data.summary || t("Course details will be published soon.")}</p>
                         </article>
 
                         {(data.teachers ?? []).length > 0 && (
                             <article className="panel">
-                                <h2>Your {data.teachers.length > 1 ? 'teachers' : 'teacher'}</h2>
+                                <h2>{data.teachers.length > 1 ? t("Your teachers") : t("Your teacher")}</h2>
                                 <div className="teacher-rows">
                                     {data.teachers.map((teacher) => (
                                         <Link key={teacher.id} className="teacher-row" to={`/teachers/${teacher.id}`}>
                                             <Avatar name={teacher.name} src={teacher.photo_url} size="lg" />
                                             <div>
                                                 <strong>{teacher.name}</strong>
-                                                <p className="muted clamp-2">{teacher.bio || 'Teacher profile coming soon.'}</p>
+                                                <p className="muted clamp-2">{teacher.bio || t("Teacher profile coming soon.")}</p>
                                             </div>
                                         </Link>
                                     ))}
@@ -373,17 +378,17 @@ export function CoursePage() {
                         )}
 
                         <article className="panel">
-                            <h2>Lecture schedule</h2>
+                            <h2>{t("Lecture schedule")}</h2>
                             {enrolled ? (
                                 (lectures ?? []).length === 0
-                                    ? <EmptyState icon="calendar" title="No lectures yet">Your teacher will publish lectures soon.</EmptyState>
+                                    ? <EmptyState icon="calendar" title={t("No lectures yet")}>{t("Your teacher will publish lectures soon.")}</EmptyState>
                                     : <LectureTimeline lectures={lectures} />
                             ) : (
                                 <div className="locked">
                                     <Icon name="lock" size={22} />
                                     <div>
-                                        <strong>{data.lectures_count ?? 0} lectures in this course</strong>
-                                        <p className="muted">Enroll in the course to see the full lecture schedule.</p>
+                                        <strong>{t("{count} lectures in this course", { count: data.lectures_count ?? 0 })}</strong>
+                                        <p className="muted">{t("Enroll in the course to see the full lecture schedule.")}</p>
                                     </div>
                                 </div>
                             )}
@@ -391,7 +396,7 @@ export function CoursePage() {
 
                         {enrolled && (
                             <article className="panel">
-                                <h2>Quizzes</h2>
+                                <h2>{t("Quizzes")}</h2>
                                 <CourseQuizzes courseId={data.id} />
                             </article>
                         )}
@@ -401,20 +406,20 @@ export function CoursePage() {
                         <div className="enroll-card">
                             <Status value={data.status} />
                             <div className="enroll-price">
-                                <span>Course fee</span>
+                                <span>{t("Course fee")}</span>
                                 <strong>{formatPrice(data.price)}</strong>
                             </div>
                             <ul className="enroll-facts">
-                                <li><Icon name="book" size={18} /> {data.lectures_count ?? 0} lectures</li>
-                                <li><Icon name="users" size={18} /> {(data.teachers ?? []).length || 'No'} {(data.teachers ?? []).length === 1 ? 'teacher' : 'teachers'}</li>
-                                <li><Icon name="shield" size={18} /> Access from your student portal</li>
+                                <li><Icon name="book" size={18} /> {t("{count} lectures", { count: data.lectures_count ?? 0 })}</li>
+                                <li><Icon name="users" size={18} /> {teacherCount(data.teachers ?? [])}</li>
+                                <li><Icon name="shield" size={18} /> {t("Access from your student portal")}</li>
                             </ul>
 
-                            {enrolled && <p className="enrolled-pill"><Icon name="check" size={18} /> You are enrolled</p>}
+                            {enrolled && <p className="enrolled-pill"><Icon name="check" size={18} /> {t("You are enrolled")}</p>}
 
                             {!enrolled && student && data.status === 'active' && Number(data.price) === 0 && (
                                 <button className="btn btn-primary btn-block btn-lg" type="button" onClick={enroll} disabled={enrolling}>
-                                    {enrolling ? 'Enrolling…' : 'Enroll now'}
+                                    {enrolling ? t("Enrolling…") : t("Enroll now")}
                                 </button>
                             )}
 
@@ -424,16 +429,16 @@ export function CoursePage() {
 
                             {!enrolled && !student && data.status === 'active' && (
                                 <>
-                                    <Link className="btn btn-primary btn-block btn-lg" to="/login" state={{ from: `/courses/${id}` }}>Sign in to enroll</Link>
-                                    <p className="small muted center">New student? <Link to="/register">Create an account</Link></p>
+                                    <Link className="btn btn-primary btn-block btn-lg" to="/login" state={{ from: `/courses/${id}` }}>{t("Sign in to enroll")}</Link>
+                                    <p className="small muted center">{t("New student?")} <Link to="/register">{t("Create an account")}</Link></p>
                                 </>
                             )}
 
                             {!enrolled && data.status !== 'active' && (
                                 <p className="small muted">
                                     {data.status === 'soon'
-                                        ? 'Enrollment opens when this course starts. Check back soon.'
-                                        : 'This course is closed for enrollment.'}
+                                        ? t("Enrollment opens when this course starts. Check back soon.")
+                                        : t("This course is closed for enrollment.")}
                                 </p>
                             )}
 
@@ -468,7 +473,7 @@ function PaymentBox({ courseId, price }) {
                 setMethod(list[0]?.key ?? '');
                 setLatest(paymentsResponse.data.data.find((payment) => payment.course_id === courseId) ?? null);
             })
-            .catch((requestError) => active && setError(errorText(requestError, 'Could not load payment options.')));
+            .catch((requestError) => active && setError(errorText(requestError, t("Could not load payment options."))));
         return () => {
             active = false;
         };
@@ -483,22 +488,24 @@ function PaymentBox({ courseId, price }) {
             const response = await http.post(`/api/student/courses/${courseId}/payments`, new FormData(event.currentTarget));
             setLatest(response.data.data);
         } catch (requestError) {
-            setError(errorText(requestError, 'Could not send the payment.'));
+            setError(errorText(requestError, t("Could not send the payment.")));
         } finally {
             setSending(false);
         }
     }
 
     if (error && !methods) return <Alert type="error">{error}</Alert>;
-    if (!methods || latest === undefined) return <Loader label="Loading payment options…" />;
+    if (!methods || latest === undefined) return <Loader label={t("Loading payment options…")} />;
 
     if (latest?.status === 'pending') {
         return (
             <div className="payment-status">
-                <p className="enrolled-pill pending"><Icon name="clock" size={18} /> Payment waiting for review</p>
+                <p className="enrolled-pill pending"><Icon name="clock" size={18} /> {t("Payment waiting for review")}</p>
                 <p className="small muted">
-                    We received your {latest.method_label} payment proof{latest.reference ? ` (ref. ${latest.reference})` : ''}.
-                    You will get an email and access to the lectures as soon as it is approved.
+                    {t("We received your {method} payment proof{ref}. You will get an email and access to the lectures as soon as it is approved.", {
+                        method: t(latest.method_label),
+                        ref: latest.reference ? t(" (ref. {ref})", { ref: latest.reference }) : '',
+                    })}
                 </p>
             </div>
         );
@@ -509,34 +516,34 @@ function PaymentBox({ courseId, price }) {
     return (
         <form className="form payment-form" onSubmit={submit}>
             {latest?.status === 'rejected' && (
-                <Alert type="error">Your last payment was not approved: {latest.rejection_reason || 'no reason given'}. You can send a new one below.</Alert>
+                <Alert type="error">{t("Your last payment was not approved: {reason}. You can send a new one below.", { reason: latest.rejection_reason || t("no reason given") })}</Alert>
             )}
-            <p className="small muted">Pay {formatPrice(price)} using one of these methods, then send us the proof.</p>
+            <p className="small muted">{t("Pay {price} using one of these methods, then send us the proof.", { price: formatPrice(price) })}</p>
 
-            <Field label="Payment method">
+            <Field label={t("Payment method")}>
                 <select name="method" value={method} onChange={(event) => setMethod(event.target.value)} required>
-                    {methods.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+                    {methods.map((item) => <option key={item.key} value={item.key}>{t(item.label)}</option>)}
                 </select>
             </Field>
 
-            {selected?.instructions && <p className="payment-instructions">{selected.instructions}</p>}
+            {selected?.instructions && <p className="payment-instructions">{t(selected.instructions)}</p>}
 
             {selected?.requires_reference && (
-                <Field label="Transfer reference number">
+                <Field label={t("Transfer reference number")}>
                     <input name="reference" maxLength={120} required />
                 </Field>
             )}
 
-            <Field label={selected?.key === 'cash' ? 'Receipt photo (optional)' : 'Receipt photo or PDF'} hint="JPG, PNG, WEBP or PDF, up to 5 MB.">
+            <Field label={selected?.key === 'cash' ? t("Receipt photo (optional)") : t("Receipt photo or PDF")} hint={t("JPG, PNG, WEBP or PDF, up to 5 MB.")}>
                 <input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required={selected?.key !== 'cash'} />
             </Field>
 
-            <Field label="Note (optional)">
+            <Field label={t("Note (optional)")}>
                 <textarea name="note" rows={2} maxLength={1000} />
             </Field>
 
             <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={sending}>
-                {sending ? 'Sending…' : 'Send payment proof'}
+                {sending ? t("Sending…") : t("Send payment proof")}
             </button>
             <Alert type="error">{error}</Alert>
         </form>
@@ -573,7 +580,7 @@ function LectureTimeline({ lectures }) {
                             {when ? (<><strong>{when.day}</strong><span>{when.month}</span></>) : <strong>{index + 1}</strong>}
                         </div>
                         <div className="timeline-body">
-                            <h3>{lecture.title} {done[lecture.id] && <span className="done-badge"><Icon name="check" size={14} /> Completed</span>}</h3>
+                            <h3>{lecture.title} {done[lecture.id] && <span className="done-badge"><Icon name="check" size={14} /> {t("Completed")}</span>}</h3>
                             {lecture.summary && <p>{lecture.summary}</p>}
                             {when && <p className="muted small"><Icon name="clock" size={14} /> {when.weekday}, {when.time}</p>}
                             <div className="lecture-actions">
@@ -584,7 +591,7 @@ function LectureTimeline({ lectures }) {
                                     onClick={() => setPlaying(isPlaying ? null : lecture.id)}
                                     aria-expanded={isPlaying}
                                 >
-                                    {isPlaying ? "Close video" : "Watch lecture"}
+                                    {isPlaying ? t("Close video") : t("Watch lecture")}
                                 </button>
                             )}
                             <button
@@ -594,7 +601,7 @@ function LectureTimeline({ lectures }) {
                                 disabled={saving === lecture.id}
                                 aria-pressed={done[lecture.id]}
                             >
-                                {done[lecture.id] ? "Mark as not completed" : "Mark as completed"}
+                                {done[lecture.id] ? t("Mark as not completed") : t("Mark as completed")}
                             </button>
                             </div>
                             {isPlaying && <LecturePlayer lectureId={lecture.id} />}
@@ -611,8 +618,8 @@ export function ProgressBar({ done, total }) {
     if (!total) return null;
     const percent = Math.round((done / total) * 100);
     return (
-        <div className="progress" aria-label={`${done} of ${total} lectures completed`}>
-            <div className="progress-head"><span>Your progress</span><strong>{done} / {total} lectures · {percent}%</strong></div>
+        <div className="progress" aria-label={t("{done} of {total} lectures completed", { done, total })}>
+            <div className="progress-head"><span>{t("Your progress")}</span><strong>{t("{done} / {total} lectures · {percent}%", { done, total, percent })}</strong></div>
             <div className="progress-track"><div className="progress-fill" style={{ width: `${percent}%` }} /></div>
         </div>
     );
@@ -638,7 +645,7 @@ function LecturePlayer({ lectureId }) {
                 setState({ loading: false, src, protectedVideo: data.type === "vdocipher", error: "" });
             })
             .catch((error) => {
-                if (active) setState({ loading: false, src: "", protectedVideo: false, error: errorText(error, "This video cannot be played right now.") });
+                if (active) setState({ loading: false, src: "", protectedVideo: false, error: errorText(error, t("This video cannot be played right now.")) });
             });
 
         return () => {
@@ -646,7 +653,7 @@ function LecturePlayer({ lectureId }) {
         };
     }, [lectureId]);
 
-    if (state.loading) return <Loader label="Loading video…" />;
+    if (state.loading) return <Loader label={t("Loading video…")} />;
     if (state.error) return <Alert type="error">{state.error}</Alert>;
 
     return (
@@ -654,14 +661,14 @@ function LecturePlayer({ lectureId }) {
             <div className="video-frame">
                 <iframe
                     src={state.src}
-                    title="Lecture video"
+                    title={t("Lecture video")}
                     allow="encrypted-media; fullscreen; autoplay; picture-in-picture"
                     allowFullScreen
                     referrerPolicy="strict-origin-when-cross-origin"
                 />
             </div>
             {state.protectedVideo && (
-                <p className="muted small"><Icon name="shield" size={14} /> This video is protected and watermarked with your account. Please do not record or share it.</p>
+                <p className="muted small"><Icon name="shield" size={14} /> {t("This video is protected and watermarked with your account. Please do not record or share it.")}</p>
             )}
         </div>
     );
@@ -676,7 +683,7 @@ function TeacherCard({ teacher }) {
         <Link className="teacher-card" to={`/teachers/${teacher.id}`}>
             <Avatar name={teacher.name} src={teacher.photo_url} size="xl" />
             <h3>{teacher.name}</h3>
-            <p className="teacher-subject">{teacher.course?.title || 'Course not assigned'}</p>
+            <p className="teacher-subject">{teacher.course?.title || t("Course not assigned")}</p>
             {teacher.bio && <p className="muted small clamp-3">{teacher.bio}</p>}
         </Link>
     );
@@ -688,17 +695,17 @@ export function TeachersPage() {
     return (
         <>
             <PageHeader
-                eyebrow="Faculty"
-                title="Our teachers"
-                intro="Meet the people who plan every lecture and guide every student in their course."
-                crumbs={[[null, 'Teachers']]}
+                eyebrow={t("Faculty")}
+                title={t("Our teachers")}
+                intro={t("Meet the people who plan every lecture and guide every student in their course.")}
+                crumbs={[[null, t("Teachers")]]}
             />
             <section className="section">
                 <div className="container">
                     <Alert type="error">{error}</Alert>
-                    {loading ? <Loader label="Loading teachers…" /> : (
+                    {loading ? <Loader label={t("Loading teachers…")} /> : (
                         (data ?? []).length === 0
-                            ? <EmptyState icon="users" title="No teachers listed yet" />
+                            ? <EmptyState icon="users" title={t("No teachers listed yet")} />
                             : <div className="teacher-grid">{data.map((teacher) => <TeacherCard key={teacher.id} teacher={teacher} />)}</div>
                     )}
                 </div>
@@ -712,14 +719,14 @@ export function TeacherPage() {
     const { data, loading, error } = useResource(`/api/teachers/${id}`);
 
     if (loading) {
-        return <div className="container section"><Loader label="Loading teacher…" /></div>;
+        return <div className="container section"><Loader label={t("Loading teacher…")} /></div>;
     }
 
     if (error || !data) {
         return (
             <div className="container section">
-                <EmptyState icon="users" title="Teacher not found">
-                    {error || 'This teacher does not exist.'} <Link to="/teachers">Back to teachers</Link>
+                <EmptyState icon="users" title={t("Teacher not found")}>
+                    {error || t("This teacher does not exist.")} <Link to="/teachers">{t("Back to teachers")}</Link>
                 </EmptyState>
             </div>
         );
@@ -727,7 +734,7 @@ export function TeacherPage() {
 
     return (
         <>
-            <PageHeader eyebrow="Faculty" title={data.name} crumbs={[['/teachers', 'Teachers'], [null, data.name]]} />
+            <PageHeader eyebrow={t("Faculty")} title={data.name} crumbs={[['/teachers', t("Teachers")], [null, data.name]]} />
             <section className="section">
                 <div className="container detail-grid">
                     <div className="detail-main">
@@ -735,22 +742,22 @@ export function TeacherPage() {
                             <Avatar name={data.name} src={data.photo_url} size="xxl" />
                             <div>
                                 <h2>{data.name}</h2>
-                                <p className="teacher-subject">{data.course?.title ? `${data.course.title} teacher` : 'Teacher'}</p>
+                                <p className="teacher-subject">{data.course?.title ? t("{title} teacher", { title: data.course.title }) : t("Teacher")}</p>
                             </div>
                         </article>
                         <article className="panel">
-                            <h2>Biography</h2>
-                            <p className="lead">{data.bio || 'Biography coming soon.'}</p>
+                            <h2>{t("Biography")}</h2>
+                            <p className="lead">{data.bio || t("Biography coming soon.")}</p>
                         </article>
                     </div>
                     {data.course && (
                         <aside className="detail-side">
                             <div className="enroll-card">
-                                <p className="eyebrow">Teaches</p>
+                                <p className="eyebrow">{t("Teaches")}</p>
                                 <h3>{data.course.title}</h3>
                                 <Status value={data.course.status} />
                                 {data.course.summary && <p className="muted">{data.course.summary}</p>}
-                                <Link className="btn btn-primary btn-block" to={`/courses/${data.course.id}`}>View course</Link>
+                                <Link className="btn btn-primary btn-block" to={`/courses/${data.course.id}`}>{t("View course")}</Link>
                             </div>
                         </aside>
                     )}
@@ -784,7 +791,7 @@ export function ContactPage() {
                 ...form,
                 course_id: form.course_id || null,
             });
-            setMessage({ type: 'success', text: 'Thank you! Your message has been received. Our team will get back to you soon.' });
+            setMessage({ type: 'success', text: t("Thank you! Your message has been received. Our team will get back to you soon.") });
             setForm({ name: '', email: '', course_id: '', message: '' });
         } catch (error) {
             setMessage({ type: 'error', text: errorText(error) });
@@ -796,48 +803,48 @@ export function ContactPage() {
     return (
         <>
             <PageHeader
-                eyebrow="Get in touch"
-                title="Contact us"
-                intro="Questions about a course, enrollment or fees? Send us a message and our team will reply."
-                crumbs={[[null, 'Contact']]}
+                eyebrow={t("Get in touch")}
+                title={t("Contact us")}
+                intro={t("Questions about a course, enrollment or fees? Send us a message and our team will reply.")}
+                crumbs={[[null, t("Contact")]]}
             />
             <section className="section">
                 <div className="container contact-grid">
                     <aside className="contact-cards">
                         {[
-                            ['pin', 'Visit us', SCHOOL.address],
-                            ['phone', 'Call us', SCHOOL.phone],
-                            ['mail', 'Email us', SCHOOL.email],
-                            ['clock', 'Office hours', SCHOOL.hours],
+                            ['pin', t("Visit us"), SCHOOL.address],
+                            ['phone', t("Call us"), SCHOOL.phone],
+                            ['mail', t("Email us"), SCHOOL.email],
+                            ['clock', t("Office hours"), SCHOOL.hours],
                         ].map(([icon, title, text]) => (
                             <div className="contact-card" key={title}>
                                 <span className="feature-icon"><Icon name={icon} /></span>
                                 <div>
                                     <strong>{title}</strong>
-                                    <span>{text}</span>
+                                    <bdi>{text}</bdi>
                                 </div>
                             </div>
                         ))}
                     </aside>
 
                     <div className="panel">
-                        <h2>Send a message</h2>
+                        <h2>{t("Send a message")}</h2>
                         <form className="form" onSubmit={submit}>
                             <div className="form-row">
-                                <Field label="Full name"><input name="name" value={form.name} onChange={update} autoComplete="name" required /></Field>
-                                <Field label="Email address"><input name="email" type="email" value={form.email} onChange={update} autoComplete="email" required /></Field>
+                                <Field label={t("Full name")}><input name="name" value={form.name} onChange={update} autoComplete="name" required /></Field>
+                                <Field label={t("Email address")}><input name="email" type="email" value={form.email} onChange={update} autoComplete="email" required /></Field>
                             </div>
-                            <Field label="Subject">
+                            <Field label={t("Subject")}>
                                 <select name="course_id" value={form.course_id} onChange={update}>
-                                    <option value="">General question</option>
+                                    <option value="">{t("General question")}</option>
                                     {(data ?? []).map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
                                 </select>
                             </Field>
-                            <Field label="Message" hint="At least 10 characters.">
+                            <Field label={t("Message")} hint={t("At least 10 characters.")}>
                                 <textarea name="message" minLength={10} value={form.message} onChange={update} required />
                             </Field>
                             <button className="btn btn-primary btn-lg" type="submit" disabled={sending}>
-                                {sending ? 'Sending…' : 'Send message'}
+                                {sending ? t("Sending…") : t("Send message")}
                             </button>
                         </form>
                         <Alert type={message.type}>{message.text}</Alert>
@@ -869,11 +876,11 @@ function AuthLayout({ title, subtitle, children, footer }) {
                 <aside className="auth-aside">
                     <Crest size={56} />
                     <h2>{SCHOOL.name}</h2>
-                    <p>Your student portal: enroll in courses, follow your lecture schedule and manage your profile.</p>
+                    <p>{t("Your student portal: enroll in courses, follow your lecture schedule and manage your profile.")}</p>
                     <ul className="check-list check-list-light">
-                        <li><Icon name="check" size={18} /> Enroll in open courses</li>
-                        <li><Icon name="check" size={18} /> See every lecture date</li>
-                        <li><Icon name="check" size={18} /> Secure private account</li>
+                        <li><Icon name="check" size={18} /> {t("Enroll in open courses")}</li>
+                        <li><Icon name="check" size={18} /> {t("See every lecture date")}</li>
+                        <li><Icon name="check" size={18} /> {t("Secure private account")}</li>
                     </ul>
                 </aside>
                 <div className="auth-body">
@@ -903,7 +910,7 @@ export function LoginPage() {
             await login(form.get('email'), form.get('password'));
             navigate(location.state?.from || '/my-courses');
         } catch (requestError) {
-            setError(errorText(requestError, 'Sign in failed.'));
+            setError(errorText(requestError, t("Sign in failed.")));
         } finally {
             setBusy(false);
         }
@@ -911,15 +918,15 @@ export function LoginPage() {
 
     return (
         <AuthLayout
-            title="Welcome back"
-            subtitle="Sign in to your student account."
-            footer={<>New student? <Link to="/register">Create an account</Link></>}
+            title={t("Welcome back")}
+            subtitle={t("Sign in to your student account.")}
+            footer={<>{t("New student?")} <Link to="/register">{t("Create an account")}</Link></>}
         >
             <form className="form" onSubmit={submit}>
-                <Field label="Email address"><input name="email" type="email" autoComplete="email" required /></Field>
-                <Field label="Password"><input name="password" type="password" autoComplete="current-password" required /></Field>
-                <div className="form-inline-end"><Link to="/forgot-password">Forgot your password?</Link></div>
-                <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+                <Field label={t("Email address")}><input name="email" type="email" autoComplete="email" required /></Field>
+                <Field label={t("Password")}><input name="password" type="password" autoComplete="current-password" required /></Field>
+                <div className="form-inline-end"><Link to="/forgot-password">{t("Forgot your password?")}</Link></div>
+                <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>{busy ? t("Signing in…") : t("Sign in")}</button>
             </form>
             <Alert type="error">{error}</Alert>
         </AuthLayout>
@@ -946,7 +953,7 @@ export function RegisterPage() {
             });
             navigate('/my-courses');
         } catch (requestError) {
-            setError(errorText(requestError, 'Registration failed.'));
+            setError(errorText(requestError, t("Registration failed.")));
         } finally {
             setBusy(false);
         }
@@ -954,20 +961,20 @@ export function RegisterPage() {
 
     return (
         <AuthLayout
-            title="Create your student account"
-            subtitle="It only takes a minute."
-            footer={<>Already have an account? <Link to="/login">Sign in</Link></>}
+            title={t("Create your student account")}
+            subtitle={t("It only takes a minute.")}
+            footer={<>{t("Already have an account?")} <Link to="/login">{t("Sign in")}</Link></>}
         >
             <form className="form" onSubmit={submit}>
-                <Field label="Full name"><input name="name" autoComplete="name" required /></Field>
-                <Field label="Email address"><input name="email" type="email" autoComplete="email" required /></Field>
+                <Field label={t("Full name")}><input name="name" autoComplete="name" required /></Field>
+                <Field label={t("Email address")}><input name="email" type="email" autoComplete="email" required /></Field>
                 <div className="form-row">
-                    <Field label="Password" hint="8+ characters with upper & lower case letters and a number.">
+                    <Field label={t("Password")} hint={t("8+ characters with upper & lower case letters and a number.")}>
                         <input name="password" type="password" autoComplete="new-password" required />
                     </Field>
-                    <Field label="Confirm password"><input name="password_confirmation" type="password" autoComplete="new-password" required /></Field>
+                    <Field label={t("Confirm password")}><input name="password_confirmation" type="password" autoComplete="new-password" required /></Field>
                 </div>
-                <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
+                <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>{busy ? t("Creating account…") : t("Create account")}</button>
             </form>
             <Alert type="error">{error}</Alert>
         </AuthLayout>
@@ -990,7 +997,7 @@ export function ForgotPasswordPage() {
             const response = await http.post('/api/student/forgot-password', { email: form.get('email') });
             setMessage(response.data.message);
         } catch (requestError) {
-            setError(errorText(requestError, 'Could not send the reset link.'));
+            setError(errorText(requestError, t("Could not send the reset link.")));
         } finally {
             setSending(false);
         }
@@ -998,13 +1005,13 @@ export function ForgotPasswordPage() {
 
     return (
         <AuthLayout
-            title="Reset your password"
-            subtitle="Enter your account email and we will send you a reset link."
-            footer={<Link to="/login">Back to sign in</Link>}
+            title={t("Reset your password")}
+            subtitle={t("Enter your account email and we will send you a reset link.")}
+            footer={<Link to="/login">{t("Back to sign in")}</Link>}
         >
             <form className="form" onSubmit={submit}>
-                <Field label="Email address"><input name="email" type="email" autoComplete="email" required /></Field>
-                <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send reset link'}</button>
+                <Field label={t("Email address")}><input name="email" type="email" autoComplete="email" required /></Field>
+                <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={sending}>{sending ? t("Sending…") : t("Send reset link")}</button>
             </form>
             <Alert type="success">{message}</Alert>
             <Alert type="error">{error}</Alert>
@@ -1034,33 +1041,33 @@ export function ResetPasswordPage() {
             });
             setMessage(response.data.message);
         } catch (requestError) {
-            setError(errorText(requestError, 'Could not reset the password.'));
+            setError(errorText(requestError, t("Could not reset the password.")));
         }
     }
 
     if (!token) {
         return (
-            <AuthLayout title="Reset your password" footer={<Link to="/forgot-password">Request a new link</Link>}>
-                <Alert type="error">This reset link is incomplete. Please request a new one.</Alert>
+            <AuthLayout title={t("Reset your password")} footer={<Link to="/forgot-password">{t("Request a new link")}</Link>}>
+                <Alert type="error">{t("This reset link is incomplete. Please request a new one.")}</Alert>
             </AuthLayout>
         );
     }
 
     return (
-        <AuthLayout title="Choose a new password" footer={<Link to="/login">Back to sign in</Link>}>
+        <AuthLayout title={t("Choose a new password")} footer={<Link to="/login">{t("Back to sign in")}</Link>}>
             {message ? (
                 <>
                     <Alert type="success">{message}</Alert>
-                    <Link className="btn btn-primary btn-block btn-lg" to="/login">Sign in</Link>
+                    <Link className="btn btn-primary btn-block btn-lg" to="/login">{t("Sign in")}</Link>
                 </>
             ) : (
                 <form className="form" onSubmit={submit}>
-                    <Field label="Email address"><input name="email" type="email" defaultValue={email} required /></Field>
-                    <Field label="New password" hint="8+ characters with upper & lower case letters and a number.">
+                    <Field label={t("Email address")}><input name="email" type="email" defaultValue={email} required /></Field>
+                    <Field label={t("New password")} hint={t("8+ characters with upper & lower case letters and a number.")}>
                         <input name="password" type="password" autoComplete="new-password" required />
                     </Field>
-                    <Field label="Confirm new password"><input name="password_confirmation" type="password" autoComplete="new-password" required /></Field>
-                    <button className="btn btn-primary btn-block btn-lg" type="submit">Reset password</button>
+                    <Field label={t("Confirm new password")}><input name="password_confirmation" type="password" autoComplete="new-password" required /></Field>
+                    <button className="btn btn-primary btn-block btn-lg" type="submit">{t("Reset password")}</button>
                 </form>
             )}
             <Alert type="error">{error}</Alert>
@@ -1077,7 +1084,7 @@ export function MyCoursesPage() {
     const { data, loading, error } = useResource('/api/student/courses');
     const courses = data ?? [];
     const lectureTotal = courses.reduce((sum, course) => sum + (course.lectures_count ?? 0), 0);
-    const firstName = student?.name?.split(' ')[0] ?? 'Student';
+    const firstName = student?.name?.split(' ')[0] ?? t("Student");
 
     return (
         <>
@@ -1086,15 +1093,15 @@ export function MyCoursesPage() {
                     <div className="dash-welcome">
                         <Avatar name={student?.name} src={student?.photo_url} size="xl" />
                         <div>
-                            <p className="eyebrow eyebrow-light">Student portal</p>
-                            <h1>Welcome back, {firstName}</h1>
-                            <p className="page-intro">Here is everything you are enrolled in this term.</p>
+                            <p className="eyebrow eyebrow-light">{t("Student portal")}</p>
+                            <h1>{t("Welcome back, {name}", { name: firstName })}</h1>
+                            <p className="page-intro">{t("Here is everything you are enrolled in this term.")}</p>
                         </div>
                     </div>
                     <dl className="dash-stats">
-                        <div><dt>Enrolled courses</dt><dd>{loading ? '–' : courses.length}</dd></div>
-                        <div><dt>Total lectures</dt><dd>{loading ? '–' : lectureTotal}</dd></div>
-                        <div><dt>Lectures completed</dt><dd>{loading ? '–' : courses.reduce((sum, course) => sum + (course.completed_lectures_count ?? 0), 0)}</dd></div>
+                        <div><dt>{t("Enrolled courses")}</dt><dd>{loading ? '–' : courses.length}</dd></div>
+                        <div><dt>{t("Total lectures")}</dt><dd>{loading ? '–' : lectureTotal}</dd></div>
+                        <div><dt>{t("Lectures completed")}</dt><dd>{loading ? '–' : courses.reduce((sum, course) => sum + (course.completed_lectures_count ?? 0), 0)}</dd></div>
                     </dl>
                 </div>
             </section>
@@ -1102,17 +1109,17 @@ export function MyCoursesPage() {
             <section className="section">
                 <div className="container">
                     <div className="section-head">
-                        <h2>My courses</h2>
-                        <Link className="link-arrow" to="/courses">Find more courses <Icon name="arrow" size={16} /></Link>
+                        <h2>{t("My courses")}</h2>
+                        <Link className="link-arrow" to="/courses">{t("Find more courses")} <Icon name="arrow" size={16} /></Link>
                     </div>
                     <Alert type="error">{error}</Alert>
-                    {loading ? <Loader label="Loading your courses…" /> : (
+                    {loading ? <Loader label={t("Loading your courses…")} /> : (
                         <CourseGrid
                             courses={courses}
                             empty={(
-                                <EmptyState title="You are not enrolled in a course yet">
-                                    <p>Browse the catalog and enroll in a course that is open for enrollment.</p>
-                                    <Link className="btn btn-primary" to="/courses">Browse courses</Link>
+                                <EmptyState title={t("You are not enrolled in a course yet")}>
+                                    <p>{t("Browse the catalog and enroll in a course that is open for enrollment.")}</p>
+                                    <Link className="btn btn-primary" to="/courses">{t("Browse courses")}</Link>
                                 </EmptyState>
                             )}
                         />
@@ -1153,8 +1160,8 @@ export function ProfilePage() {
             setMessage({
                 type: 'success',
                 text: emailChanged
-                    ? 'Your profile has been saved. We sent a verification link to your new email address.'
-                    : 'Your profile has been saved.',
+                    ? t("Your profile has been saved. We sent a verification link to your new email address.")
+                    : t("Your profile has been saved."),
             });
             formElement.current_password.value = '';
             formElement.password.value = '';
@@ -1173,52 +1180,52 @@ export function ProfilePage() {
 
     return (
         <>
-            <PageHeader eyebrow="Student portal" title="My profile" crumbs={[['/my-courses', 'My courses'], [null, 'Profile']]} />
+            <PageHeader eyebrow={t("Student portal")} title={t("My profile")} crumbs={[['/my-courses', t("My courses")], [null, t("Profile")]]} />
             <section className="section">
                 <div className="container profile-grid">
                     <aside className="panel profile-card">
                         <Avatar name={student.name} src={student.photo_url} size="xxl" />
                         <h2>{student.name}</h2>
                         <p className="muted">{student.email}</p>
-                        <Link className="btn btn-ghost-dark btn-block" to="/my-courses">My courses</Link>
+                        <Link className="btn btn-ghost-dark btn-block" to="/my-courses">{t("My courses")}</Link>
                     </aside>
 
                     <form ref={formRef} className="panel form" onSubmit={submit}>
-                        <h2>Personal information</h2>
+                        <h2>{t("Personal information")}</h2>
                         <div className="form-row">
-                            <Field label="Full name"><input name="name" defaultValue={student.name} autoComplete="name" required /></Field>
-                            <Field label="Email address"><input name="email" type="email" defaultValue={student.email} autoComplete="email" required /></Field>
+                            <Field label={t("Full name")}><input name="name" defaultValue={student.name} autoComplete="name" required /></Field>
+                            <Field label={t("Email address")}><input name="email" type="email" defaultValue={student.email} autoComplete="email" required /></Field>
                         </div>
                         <div className="form-row">
-                            <Field label="Phone"><input name="phone" defaultValue={student.phone || ''} autoComplete="tel" /></Field>
-                            <Field label="Age"><input name="age" type="number" min="5" max="100" defaultValue={student.age || ''} /></Field>
+                            <Field label={t("Phone")}><input name="phone" defaultValue={student.phone || ''} autoComplete="tel" /></Field>
+                            <Field label={t("Age")}><input name="age" type="number" min="5" max="100" defaultValue={student.age || ''} /></Field>
                         </div>
                         <div className="form-row">
-                            <Field label="Address"><input name="address" defaultValue={student.address || ''} autoComplete="street-address" /></Field>
-                            <Field label="Gender">
+                            <Field label={t("Address")}><input name="address" defaultValue={student.address || ''} autoComplete="street-address" /></Field>
+                            <Field label={t("Gender")}>
                                 <select name="gender" defaultValue={student.gender || ''}>
-                                    <option value="">Prefer not to say</option>
-                                    <option value="male">Male</option>
-                                    <option value="female">Female</option>
+                                    <option value="">{t("Prefer not to say")}</option>
+                                    <option value="male">{t("Male")}</option>
+                                    <option value="female">{t("Female")}</option>
                                 </select>
                             </Field>
                         </div>
-                        <Field label="Profile photo" hint="JPG, PNG or WebP, up to 2 MB.">
+                        <Field label={t("Profile photo")} hint={t("JPG, PNG or WebP, up to 2 MB.")}>
                             <input name="photo" type="file" accept="image/png,image/jpeg,image/webp" />
                         </Field>
 
-                        <h2 className="form-section-title">Change password</h2>
-                        <p className="muted small">Leave the new password empty to keep your current one.</p>
-                        <Field label="Current password" hint="Required to change your email address or password.">
+                        <h2 className="form-section-title">{t("Change password")}</h2>
+                        <p className="muted small">{t("Leave the new password empty to keep your current one.")}</p>
+                        <Field label={t("Current password")} hint={t("Required to change your email address or password.")}>
                             <input name="current_password" type="password" autoComplete="current-password" />
                         </Field>
                         <div className="form-row">
-                            <Field label="New password"><input name="password" type="password" autoComplete="new-password" /></Field>
-                            <Field label="Confirm new password"><input name="password_confirmation" type="password" autoComplete="new-password" /></Field>
+                            <Field label={t("New password")}><input name="password" type="password" autoComplete="new-password" /></Field>
+                            <Field label={t("Confirm new password")}><input name="password_confirmation" type="password" autoComplete="new-password" /></Field>
                         </div>
 
                         <div className="form-actions">
-                            <button className="btn btn-primary btn-lg" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</button>
+                            <button className="btn btn-primary btn-lg" type="submit" disabled={saving}>{saving ? t("Saving…") : t("Save changes")}</button>
                         </div>
                         <Alert type={message.type}>{message.text}</Alert>
                     </form>
@@ -1238,11 +1245,11 @@ export function NotFoundPage() {
             <div className="container">
                 <div className="not-found">
                     <p className="not-found-code">404</p>
-                    <h1>Page not found</h1>
-                    <p className="muted">The page you are looking for does not exist or has moved.</p>
+                    <h1>{t("Page not found")}</h1>
+                    <p className="muted">{t("The page you are looking for does not exist or has moved.")}</p>
                     <div className="hero-actions center">
-                        <Link className="btn btn-primary btn-lg" to="/">Go to home page</Link>
-                        <Link className="btn btn-ghost-dark btn-lg" to="/courses">Browse courses</Link>
+                        <Link className="btn btn-primary btn-lg" to="/">{t("Go to home page")}</Link>
+                        <Link className="btn btn-ghost-dark btn-lg" to="/courses">{t("Browse courses")}</Link>
                     </div>
                 </div>
             </div>

@@ -1,17 +1,18 @@
 import { Link } from 'react-router-dom';
+import { locale, t } from './i18n';
 
 /* ------------------------------------------------------------------ */
 /* School details shown across the site. Change them here in one place. */
 /* ------------------------------------------------------------------ */
 
 export const SCHOOL = {
-    name: 'Northline School',
-    shortName: 'Northline',
-    tagline: 'Learning with clarity since 1998',
+    name: t("Northline School"),
+    shortName: t("Northline"),
+    tagline: t("Learning with clarity since 1998"),
     phone: '+1 (555) 010-0100',
     email: 'info@northline.school',
-    address: '12 College Road, Main Campus',
-    hours: 'Sun – Thu, 8:00 – 16:00',
+    address: t("12 College Road, Main Campus"),
+    hours: t("Sun – Thu, 8:00 – 16:00"),
 };
 
 /** Currency symbol used for course fees. */
@@ -19,18 +20,18 @@ export const CURRENCY = '$';
 
 export function formatPrice(value) {
     const amount = Number(value ?? 0);
-    return amount === 0 ? 'Free' : `${CURRENCY}${amount.toLocaleString()}`;
+    return amount === 0 ? t("Free") : `${CURRENCY}${amount.toLocaleString('en')}`;
 }
 
 export function formatDateTime(value) {
     if (!value) return null;
     const date = new Date(value);
     return {
-        day: date.toLocaleDateString(undefined, { day: '2-digit' }),
-        month: date.toLocaleDateString(undefined, { month: 'short' }),
-        weekday: date.toLocaleDateString(undefined, { weekday: 'long' }),
-        time: date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }),
-        full: date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }),
+        day: date.toLocaleDateString(locale, { day: '2-digit' }),
+        month: date.toLocaleDateString(locale, { month: 'short' }),
+        weekday: date.toLocaleDateString(locale, { weekday: 'long' }),
+        time: date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+        full: date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }),
     };
 }
 
@@ -62,7 +63,7 @@ const paths = {
 export function Icon({ name, size = 20, className = '' }) {
     return (
         <svg
-            className={`icon ${className}`}
+            className={`icon icon-${name} ${className}`}
             width={size}
             height={size}
             viewBox="0 0 24 24"
@@ -82,10 +83,10 @@ export function Icon({ name, size = 20, className = '' }) {
 export function Crest({ size = 44 }) {
     return (
         <svg className="crest" width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
-            <path d="M24 3 6 9v14c0 11 8 19 18 22 10-3 18-11 18-22V9L24 3Z" fill="var(--navy)" stroke="var(--gold)" strokeWidth="2" />
-            <path d="M14 19 24 14l10 5-10 5-10-5Z" fill="var(--gold)" />
-            <path d="M18 22v5c3 2.5 9 2.5 12 0v-5" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinecap="round" />
-            <path d="M34 19v7" stroke="var(--gold)" strokeWidth="2" strokeLinecap="round" />
+            <path d='M24 3 6 9v14c0 11 8 19 18 22 10-3 18-11 18-22V9L24 3Z' fill="var(--navy)" stroke="var(--gold)" strokeWidth="2" />
+            <path d='M14 19 24 14l10 5-10 5-10-5Z' fill="var(--gold)" />
+            <path d='M18 22v5c3 2.5 9 2.5 12 0v-5' fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinecap="round" />
+            <path d='M34 19v7' stroke="var(--gold)" strokeWidth="2" strokeLinecap="round" />
         </svg>
     );
 }
@@ -94,7 +95,7 @@ export function Crest({ size = 44 }) {
 /* Small building blocks                                               */
 /* ------------------------------------------------------------------ */
 
-const statusText = { active: 'Enrolling now', soon: 'Starting soon', expired: 'Closed' };
+const statusText = { active: t("Enrolling now"), soon: t("Starting soon"), expired: t("Closed") };
 
 /** Course status badge. Uses one wording everywhere (matches the course filter tabs). */
 export function Status({ value }) {
@@ -119,8 +120,8 @@ export function PageHeader({ eyebrow, title, intro, crumbs = [] }) {
     return (
         <section className="page-header">
             <div className="container">
-                <nav className="crumbs" aria-label="Breadcrumb">
-                    <Link to="/">Home</Link>
+                <nav className="crumbs" aria-label={t("Breadcrumb")}>
+                    <Link to="/">{t("Home")}</Link>
                     {crumbs.map(([to, label]) => (
                         <span key={label}>
                             <span className="crumb-sep">/</span>
@@ -136,7 +137,7 @@ export function PageHeader({ eyebrow, title, intro, crumbs = [] }) {
     );
 }
 
-export function Loader({ label = 'Loading…' }) {
+export function Loader({ label = t("Loading…") }) {
     return (
         <div className="loader" role="status">
             <span className="spinner" aria-hidden="true" />
@@ -189,15 +190,15 @@ export function CourseCard({ course }) {
             </div>
             <div className="course-card-body">
                 <h3>{course.title}</h3>
-                <p className="clamp-2">{course.summary || 'Course details will be published soon.'}</p>
+                <p className="clamp-2">{course.summary || t("Course details will be published soon.")}</p>
                 <div className="course-card-meta">
-                    <span><Icon name="book" size={16} /> {course.lectures_count ?? 0} lectures</span>
+                    <span><Icon name="book" size={16} /> {t("{count} lectures", { count: course.lectures_count ?? 0 })}</span>
                     <strong className="price">{formatPrice(course.price)}</strong>
                 </div>
                 {course.completed_lectures_count !== undefined && course.lectures_count > 0 && (
-                    <div className="progress progress-sm" aria-label={`${course.completed_lectures_count} of ${course.lectures_count} lectures completed`}>
+                    <div className="progress progress-sm" aria-label={t("{done} of {total} lectures completed", { done: course.completed_lectures_count, total: course.lectures_count })}>
                         <div className="progress-head">
-                            <span>Progress</span>
+                            <span>{t("Progress")}</span>
                             <strong>{Math.round((course.completed_lectures_count / course.lectures_count) * 100)}%</strong>
                         </div>
                         <div className="progress-track">
@@ -213,9 +214,9 @@ export function CourseCard({ course }) {
                         {teacher.name}
                     </span>
                 ) : (
-                    <span className="muted small">Teacher to be announced</span>
+                    <span className="muted small">{t("Teacher to be announced")}</span>
                 )}
-                <span className="link-arrow">Details <Icon name="arrow" size={16} /></span>
+                <span className="link-arrow">{t("Details")} <Icon name="arrow" size={16} /></span>
             </div>
         </Link>
     );
@@ -223,7 +224,7 @@ export function CourseCard({ course }) {
 
 export function CourseGrid({ courses, empty }) {
     if (courses.length === 0) {
-        return empty ?? <EmptyState title="No courses yet">New courses will appear here as soon as they are published.</EmptyState>;
+        return empty ?? <EmptyState title={t("No courses yet")}>{t("New courses will appear here as soon as they are published.")}</EmptyState>;
     }
 
     return (
