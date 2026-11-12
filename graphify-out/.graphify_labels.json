@@ -1,6 +1,5 @@
 {
   "1": "React Student Portal",
-  "4": "Models & Policies",
   "6": "Filament Tables & Actions",
   "7": "Database Migrations",
   "8": "Panels & Dashboard Widgets",
@@ -13,7 +12,6 @@
   "18": "Form Request Validation",
   "19": "Laravel README Concepts",
   "20": "Filament Create Pages",
-  "23": "API JSON Resources",
   "24": "Composer Metadata",
   "25": "Composer Scripts",
   "26": "Composer Dev Dependencies",

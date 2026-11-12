@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "app/Filament/Forms/LectureVideoFields.php": {
-    "mtime": 1794471132.006746,
-    "seen": 1794471339.4522266,
-    "ast_hash": "02637216cddd7fbdca34c772130b3cd9",
+    "mtime": 1794471876.2470574,
+    "seen": 1794472012.5544925,
+    "ast_hash": "a82578f9264ce0f8cef253dc5e84d18d",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/LecturePlaybackController.php": {
@@ -948,9 +948,9 @@
     "semantic_hash": ""
   },
   "app/Services/VdoCipher.php": {
-    "mtime": 1794471069.6797616,
-    "seen": 1794471339.4522266,
-    "ast_hash": "4c083e50890604458b104eed6c8e65be",
+    "mtime": 1794471842.817538,
+    "seen": 1794472012.5544925,
+    "ast_hash": "e45e3bc3411e49e3d75f74d2ca110084",
     "semantic_hash": ""
   },
   "database/migrations/2026_11_12_200000_add_video_to_lectures.php": {
@@ -960,9 +960,21 @@
     "semantic_hash": ""
   },
   "tests/Feature/LectureVideoTest.php": {
-    "mtime": 1794471303.339038,
-    "seen": 1794471339.4522266,
-    "ast_hash": "5775bbe701c424e9c8c9b4f042bcb357",
+    "mtime": 1794471934.925197,
+    "seen": 1794472012.555478,
+    "ast_hash": "232c954d76518089605d3656747252cb",
+    "semantic_hash": ""
+  },
+  "app/Filament/Forms/VdoCipherUpload.php": {
+    "mtime": 1794471894.245803,
+    "seen": 1794472012.5544925,
+    "ast_hash": "2ed4e3a9cf91f7fddf6d4a5c23ccd339",
+    "semantic_hash": ""
+  },
+  "resources/views/filament/forms/vdocipher-upload.blade.php": {
+    "mtime": 1794471981.9640658,
+    "seen": 1794472012.555478,
+    "ast_hash": "04571a158cba8800b448d40b0211af55",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -57,6 +57,47 @@ class VdoCipher
         ];
     }
 
+    /**
+     * Creates an empty video on VdoCipher and returns a signed, single-use
+     * upload form. The browser posts the file straight to VdoCipher's storage,
+     * so large videos never pass through this server and the API secret never
+     * reaches the browser.
+     *
+     * @return array{video_id: string, upload_url: string, fields: array<string, string>}
+     */
+    public function createUpload(string $title): array
+    {
+        $response = $this->client()->put('/videos?'.http_build_query(['title' => $title]));
+        $payload = $response->json('clientPayload');
+
+        if (! $response->successful() || ! is_array($payload) || ! $response->json('videoId')) {
+            report(new \RuntimeException('VdoCipher upload request failed: HTTP '.$response->status().' '.$response->json('message')));
+
+            $reason = $response->json('message');
+
+            throw new SchoolException(
+                'VdoCipher did not accept the upload'.(is_string($reason) && $reason !== '' ? ': '.$reason : '.'),
+                $response->status() === 403 ? 403 : 503,
+            );
+        }
+
+        return [
+            'video_id' => (string) $response->json('videoId'),
+            'upload_url' => (string) $payload['uploadLink'],
+            // Order matters for S3: these fields first, the file last.
+            'fields' => [
+                'policy' => (string) $payload['policy'],
+                'key' => (string) $payload['key'],
+                'x-amz-signature' => (string) $payload['x-amz-signature'],
+                'x-amz-algorithm' => (string) $payload['x-amz-algorithm'],
+                'x-amz-date' => (string) $payload['x-amz-date'],
+                'x-amz-credential' => (string) $payload['x-amz-credential'],
+                'success_action_status' => '201',
+                'success_action_redirect' => '',
+            ],
+        ];
+    }
+
     /** Used when a teacher saves a lecture, to catch a mistyped video ID. */
     public function videoExists(string $videoId): bool
     {

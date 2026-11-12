@@ -28,11 +28,11 @@ class LectureVideoFields
                     ->placeholder('No video')
                     ->live(),
 
-                TextInput::make('video_id')
-                    ->label('VdoCipher video ID')
-                    ->helperText('Upload the video in your VdoCipher dashboard (Videos → Upload), then paste its Video ID here.')
-                    ->maxLength(64)
-                    ->regex('/^[A-Za-z0-9]+$/')
+                VdoCipherUpload::make('video_id')
+                    ->key('vdocipher-video-upload')
+                    ->label('VdoCipher video')
+                    ->helperText('The file goes straight from your browser to VdoCipher. You can also paste the ID of a video already in your VdoCipher account.')
+                    ->rules(['string', 'max:64', 'regex:/^[A-Za-z0-9]+$/'])
                     ->visible(fn (Get $get): bool => self::is($get, LectureVideoType::VdoCipher))
                     ->required(fn (Get $get): bool => self::is($get, LectureVideoType::VdoCipher))
                     ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
