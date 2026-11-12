@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Payments\Pages;
 use App\Filament\Resources\Payments\PaymentResource;
 use App\Models\Admin;
 use App\Models\Course;
+use App\Models\PaymentMethod;
 use App\Models\Student;
 use App\Services\PaymentService;
 use Filament\Actions\Action;
@@ -45,9 +46,9 @@ class ListPayments extends ListRecords
                         ->live()
                         ->afterStateUpdated(fn (?string $state, Set $set) => $set('amount', $state ? Course::query()->find($state)?->price : null)),
                     TextInput::make('amount')->numeric()->minValue(0)->prefix('$')->required(),
-                    Select::make('method')
-                        ->options(fn (): array => collect(config('school.payment_methods'))->map(fn (array $method): string => $method['label'])->all())
-                        ->default('cash')
+                    Select::make('payment_method_id')
+                        ->label('Method')
+                        ->options(fn (): array => PaymentMethod::query()->orderBy('sort_order')->pluck('name', 'id')->all())
                         ->required(),
                     TextInput::make('reference')->label('Receipt or transfer number')->maxLength(120),
                     Textarea::make('note')->maxLength(1000),
@@ -61,7 +62,7 @@ class ListPayments extends ListRecords
                         Student::query()->findOrFail($data['student_id']),
                         Course::query()->findOrFail($data['course_id']),
                         (int) $data['amount'],
-                        $data['method'],
+                        PaymentMethod::query()->findOrFail($data['payment_method_id']),
                         $data['reference'] ?? null,
                         $data['note'] ?? null,
                     );

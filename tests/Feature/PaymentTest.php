@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Enums\AdminRole;
 use App\Enums\CourseStatus;
 use App\Enums\PaymentStatus;
+use App\Filament\Resources\PaymentMethods\Pages\CreatePaymentMethod;
 use App\Filament\Resources\Payments\Pages\ListPayments;
 use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Payment;
+use App\Models\PaymentMethod;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Notifications\PaymentReviewed;
@@ -32,8 +34,20 @@ class PaymentTest extends TestCase
         $this->withHeader('origin', 'http://localhost');
         Storage::fake(Payment::RECEIPT_DISK);
         Notification::fake();
-        config(['school.payment_methods.bank_transfer.instructions' => "Bank of Palestine\nAccount 123456"]);
+
+        // The migration adds Bank transfer / PalPay / Jawwal Pay (inactive, no
+        // details in tests) and Cash (active).
+        $this->bank = PaymentMethod::query()->create([
+            'name' => 'Bank of Palestine',
+            'instructions' => "Account name: Northline School\nAccount 123456",
+            'requires_reference' => true,
+            'requires_receipt' => true,
+            'is_active' => true,
+            'sort_order' => -1,
+        ]);
     }
+
+    private PaymentMethod $bank;
 
     private function paidCourse(): Course
     {
@@ -57,7 +71,7 @@ class PaymentTest extends TestCase
     private function submitPayment(Student $student, Course $course, array $overrides = []): \Illuminate\Testing\TestResponse
     {
         return $this->actingAs($student, 'student')->post("/api/student/courses/{$course->id}/payments", array_merge([
-            'method' => 'bank_transfer',
+            'payment_method_id' => $this->bank->id,
             'reference' => 'TRX-998877',
             'receipt' => UploadedFile::fake()->image('receipt.jpg'),
         ], $overrides), ['Accept' => 'application/json']);
@@ -75,12 +89,27 @@ class PaymentTest extends TestCase
         $this->assertDatabaseCount('enrollments', 0);
     }
 
-    public function test_only_configured_methods_are_offered(): void
+    public function test_only_active_methods_are_offered_in_the_admins_order(): void
     {
-        $keys = collect($this->getJson('/api/payment-methods')->assertOk()->json('data'))->pluck('key')->all();
+        $this->getJson('/api/payment-methods')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.name', 'Bank of Palestine')
+            ->assertJsonPath('data.0.instructions', "Account name: Northline School\nAccount 123456")
+            ->assertJsonPath('data.0.requires_reference', true)
+            ->assertJsonPath('data.1.name', 'Cash at the school office')
+            ->assertJsonPath('data.1.requires_receipt', false);
+    }
 
-        // PalPay / Jawwal Pay have no account details configured in this test.
-        $this->assertSame(['bank_transfer', 'cash'], $keys);
+    public function test_cash_needs_no_reference_or_receipt(): void
+    {
+        $cash = PaymentMethod::query()->where('name', 'Cash at the school office')->sole();
+
+        $this->submitPayment(Student::factory()->create(), $this->paidCourse(), [
+            'payment_method_id' => $cash->id,
+            'reference' => '',
+            'receipt' => null,
+        ])->assertCreated()->assertJsonPath('data.method_label', 'Cash at the school office');
     }
 
     public function test_student_sends_proof_and_it_waits_for_review(): void
@@ -119,7 +148,9 @@ class PaymentTest extends TestCase
             ->assertStatus(422)
             ->assertJsonPath('message', 'Please enter the transfer reference number.');
 
-        $this->submitPayment($student, $course, ['method' => 'palpay'])
+        $inactive = PaymentMethod::query()->where('name', 'PalPay')->sole();
+
+        $this->submitPayment($student, $course, ['payment_method_id' => $inactive->id])
             ->assertStatus(422)
             ->assertJsonPath('message', 'Please choose one of the listed payment methods.');
     }
@@ -195,13 +226,54 @@ class PaymentTest extends TestCase
                 'student_id' => $student->id,
                 'course_id' => $course->id,
                 'amount' => 120,
-                'method' => 'cash',
+                'payment_method_id' => PaymentMethod::query()->where('name', 'Cash at the school office')->value('id'),
                 'reference' => 'Office receipt 41',
             ])
             ->assertHasNoActionErrors();
 
-        $this->assertDatabaseHas('payments', ['student_id' => $student->id, 'status' => 'approved', 'method' => 'cash']);
+        $this->assertDatabaseHas('payments', ['student_id' => $student->id, 'status' => 'approved', 'method' => 'Cash at the school office']);
         $this->assertDatabaseHas('enrollments', ['student_id' => $student->id, 'course_id' => $course->id]);
+    }
+
+    public function test_admin_adds_a_payment_method_and_students_see_it(): void
+    {
+        $this->actingAs($this->admin(), 'admin');
+        Filament::setCurrentPanel('admin');
+
+        Livewire::test(CreatePaymentMethod::class)
+            ->fillForm([
+                'name' => 'Jawwal Pay',
+                'instructions' => 'Wallet number: 0599 000 000',
+                'requires_reference' => true,
+                'requires_receipt' => true,
+                'is_active' => true,
+                'sort_order' => 5,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->get('/admin/payment-methods')->assertOk()->assertSee('Wallet number');
+
+        $names = collect($this->getJson('/api/payment-methods')->json('data'))->pluck('name');
+        $this->assertContains('Jawwal Pay', $names->all());
+    }
+
+    public function test_deleting_a_method_keeps_its_name_on_past_payments(): void
+    {
+        $this->submitPayment(Student::factory()->create(), $this->paidCourse())->assertCreated();
+
+        $this->bank->delete();
+
+        $payment = Payment::query()->sole();
+        $this->assertNull($payment->payment_method_id);
+        $this->assertSame('Bank of Palestine', $payment->methodLabel());
+    }
+
+    public function test_teachers_cannot_manage_payment_methods(): void
+    {
+        $this->actingAs(Teacher::factory()->create(['is_active' => true]), 'teacher')
+            ->get('/admin/payment-methods')
+            ->assertRedirect('/admin/login');
     }
 
     public function test_teachers_cannot_see_payments(): void

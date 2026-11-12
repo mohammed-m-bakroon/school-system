@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PaymentResource;
 use App\Models\Course;
+use App\Models\PaymentMethod;
 use App\Services\PaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,14 +13,17 @@ use Illuminate\Support\Facades\Gate;
 
 class StudentPaymentController extends Controller
 {
-    /** Public: the methods and account details shown on a paid course. */
+    /** Public: the active methods and their account details. */
     public function methods(PaymentService $payments): JsonResponse
     {
-        $data = collect($payments->availableMethods())
-            ->map(fn (array $method, string $key): array => ['key' => $key] + $method)
-            ->values();
-
-        return response()->json(['data' => $data]);
+        return response()->json(['data' => $payments->availableMethods()->map(fn (PaymentMethod $method): array => [
+            'id' => $method->id,
+            'name' => $method->name,
+            'instructions' => $method->instructions,
+            'logo_url' => $method->logoUrl(),
+            'requires_reference' => $method->requires_reference,
+            'requires_receipt' => $method->requires_receipt,
+        ])->values()]);
     }
 
     public function index(Request $request): JsonResponse
@@ -36,7 +40,7 @@ class StudentPaymentController extends Controller
         Gate::forUser($student)->authorize('pay', $course);
 
         $data = $request->validate([
-            'method' => ['required', 'string', 'max:40'],
+            'payment_method_id' => ['required', 'integer'],
             'reference' => ['nullable', 'string', 'max:120'],
             'note' => ['nullable', 'string', 'max:1000'],
             // Raster images or PDF only: no SVG/HTML that could run script.
@@ -46,7 +50,7 @@ class StudentPaymentController extends Controller
         $payment = $payments->submit(
             $student,
             $course,
-            $data['method'],
+            (int) $data['payment_method_id'],
             $data['reference'] ?? null,
             $data['note'] ?? null,
             $request->file('receipt'),

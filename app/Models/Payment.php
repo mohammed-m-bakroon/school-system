@@ -19,6 +19,7 @@ class Payment extends Model
         'student_id',
         'course_id',
         'amount',
+        'payment_method_id',
         'method',
         'reference',
         'receipt',
@@ -62,8 +63,14 @@ class Payment extends Model
         return $this->belongsTo(Admin::class, 'reviewed_by');
     }
 
+    public function paymentMethod(): BelongsTo
+    {
+        return $this->belongsTo(PaymentMethod::class);
+    }
+
+    /** The method's name when the student paid (kept even if the method is later renamed or deleted). */
     public function methodLabel(): string
     {
-        return config("school.payment_methods.{$this->method}.label", $this->method);
+        return (string) $this->method;
     }
 }

@@ -9,9 +9,11 @@ use App\Exceptions\SchoolException;
 use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Payment;
+use App\Models\PaymentMethod;
 use App\Models\Student;
 use App\Notifications\PaymentReviewed;
 use App\Services\Contracts\EnrollmentServiceInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -26,36 +28,28 @@ class PaymentService
     public function __construct(private readonly EnrollmentServiceInterface $enrollments) {}
 
     /**
-     * Methods a student can choose. A transfer method is hidden until its
-     * account details are filled in, so students never see empty instructions.
+     * Methods a student can choose: the active ones, in the admin's order.
      *
-     * @return array<string, array{label: string, instructions: ?string, requires_reference: bool}>
+     * @return Collection<int, PaymentMethod>
      */
-    public function availableMethods(): array
+    public function availableMethods(): Collection
     {
-        return collect(config('school.payment_methods', []))
-            ->filter(fn (array $method, string $key): bool => $key === 'cash' || filled($method['instructions'] ?? null))
-            ->map(fn (array $method): array => [
-                'label' => (string) $method['label'],
-                'instructions' => $method['instructions'] ?? null,
-                'requires_reference' => (bool) ($method['requires_reference'] ?? false),
-            ])
-            ->all();
+        return PaymentMethod::query()->active()->get();
     }
 
-    public function submit(Student $student, Course $course, string $method, ?string $reference, ?string $note, ?UploadedFile $receipt): Payment
+    public function submit(Student $student, Course $course, int $methodId, ?string $reference, ?string $note, ?UploadedFile $receipt): Payment
     {
-        $methods = $this->availableMethods();
+        $method = PaymentMethod::query()->active()->find($methodId);
 
-        if (! isset($methods[$method])) {
+        if (! $method) {
             throw new SchoolException('Please choose one of the listed payment methods.');
         }
 
-        if ($methods[$method]['requires_reference'] && blank($reference)) {
+        if ($method->requires_reference && blank($reference)) {
             throw new SchoolException('Please enter the transfer reference number.');
         }
 
-        if ($method !== 'cash' && ! $receipt) {
+        if ($method->requires_receipt && ! $receipt) {
             throw new SchoolException('Please attach a photo or PDF of the payment receipt.');
         }
 
@@ -69,7 +63,8 @@ class PaymentService
                 'student_id' => $student->id,
                 'course_id' => $course->id,
                 'amount' => $course->price,
-                'method' => $method,
+                'payment_method_id' => $method->id,
+                'method' => $method->name,
                 'reference' => filled($reference) ? trim($reference) : null,
                 'receipt' => $path ?: null,
                 'note' => filled($note) ? trim($note) : null,
@@ -136,14 +131,15 @@ class PaymentService
     }
 
     /** An admin records money received in person; the student is enrolled at once. */
-    public function recordReceived(Admin $admin, Student $student, Course $course, int $amount, string $method, ?string $reference, ?string $note): Payment
+    public function recordReceived(Admin $admin, Student $student, Course $course, int $amount, PaymentMethod $method, ?string $reference, ?string $note): Payment
     {
         return DB::transaction(function () use ($admin, $student, $course, $amount, $method, $reference, $note) {
             $payment = Payment::query()->create([
                 'student_id' => $student->id,
                 'course_id' => $course->id,
                 'amount' => $amount,
-                'method' => $method,
+                'payment_method_id' => $method->id,
+                'method' => $method->name,
                 'reference' => $reference,
                 'note' => $note,
                 'status' => PaymentStatus::Approved,
