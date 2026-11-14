@@ -6,6 +6,8 @@ import { useAuth } from './auth';
 import { CourseQuizzes } from './quiz';
 import { PaidEnrollAction } from './enroll';
 import { PhotoCropper } from './photo-crop';
+import BlurText from './bits/BlurText';
+import CountUp from './bits/CountUp';
 import {
     Alert,
     Avatar,
@@ -87,7 +89,14 @@ export function HomePage() {
                 <div className="container hero-inner">
                     <div className="hero-copy">
                         <p className="eyebrow eyebrow-light">{t("Admissions open for the current term")}</p>
-                        <h1>{t("Build a strong future with")} <span className="text-gold">{SCHOOL.shortName}</span>.</h1>
+                        <BlurText
+                            as="h1"
+                            parts={[
+                                { text: `${t("Build a strong future with")} ` },
+                                { text: SCHOOL.shortName, className: 'text-gold' },
+                                { text: '.' },
+                            ]}
+                        />
                         <p className="hero-lead">
                             {t("Explore our courses, meet our teachers, and follow every lecture from your own student portal.")}
                         </p>
@@ -109,7 +118,7 @@ export function HomePage() {
                             {stats.map(([value, label]) => (
                                 <div key={label}>
                                     <dt>{label}</dt>
-                                    <dd>{courses.loading ? '–' : value}</dd>
+                                    <dd>{courses.loading ? '–' : <CountUp to={value} />}</dd>
                                 </div>
                             ))}
                         </dl>
@@ -120,9 +129,9 @@ export function HomePage() {
             <section className="section">
                 <div className="container">
                     <div className="feature-grid">
-                        {features.map(([icon, title, text]) => (
+                        {features.map(([, title, text], index) => (
                             <article className="feature" key={title}>
-                                <span className="feature-icon"><Icon name={icon} size={24} /></span>
+                                <span className="feature-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                                 <h3>{title}</h3>
                                 <p>{text}</p>
                             </article>

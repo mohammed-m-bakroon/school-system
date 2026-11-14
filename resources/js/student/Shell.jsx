@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { lang, setLang, t } from './i18n';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ensureCsrf, errorText, http } from './api';
 import { useAuth } from './auth';
 import { Alert, Avatar, Crest, Icon, SCHOOL } from './ui';
+import { scrollToTop, useSectionReveal, useSmoothScroll } from './motion';
 
 export { Status } from './ui';
 
@@ -84,10 +85,18 @@ export function Shell() {
     const navigate = useNavigate();
     const [menuOpen, setMenuOpen] = useState(false);
 
-    // Close the mobile menu and go back to the top whenever the page changes.
+    useSmoothScroll();
+
+    // Go back to the top whenever the page changes, before the new page's
+    // scroll animations measure where they start.
+    useLayoutEffect(() => {
+        scrollToTop();
+    }, [location.pathname]);
+    useSectionReveal(location.pathname);
+
+    // Close the mobile menu whenever the page changes.
     useEffect(() => {
         setMenuOpen(false);
-        window.scrollTo({ top: 0 });
     }, [location.pathname]);
 
     async function signOut() {
