@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Teacher\Widgets\LectureEngagement;
 use App\Filament\Teacher\Widgets\TeacherOverview;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
@@ -48,6 +49,7 @@ class TeacherPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Teacher/Widgets'), for: 'App\Filament\Teacher\Widgets')
             ->widgets([
                 TeacherOverview::class,
+                LectureEngagement::class,
                 AccountWidget::class,
             ])
             ->middleware([

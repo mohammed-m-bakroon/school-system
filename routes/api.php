@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\LearningProgressController;
 use App\Http\Controllers\Api\LecturePlaybackController;
 use App\Http\Controllers\Api\StudentAnnouncementController;
 use App\Http\Controllers\Api\StudentAuthController;
@@ -51,5 +52,10 @@ Route::prefix('student')->group(function () {
             ->middleware('throttle:lecture-playback');
         Route::post('/lectures/{lecture}/progress', [LecturePlaybackController::class, 'progress'])
             ->middleware('throttle:lecture-playback');
+        Route::post('/lectures/{lecture}/watch', [LearningProgressController::class, 'watch'])
+            ->middleware('throttle:lecture-watch');
+        Route::get('/continue-watching', [LearningProgressController::class, 'continueWatching']);
+        Route::post('/courses/{course}/certificate', [LearningProgressController::class, 'certificate'])
+            ->middleware('throttle:enroll');
     });
 });

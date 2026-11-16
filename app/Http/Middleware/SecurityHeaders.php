@@ -49,7 +49,9 @@ class SecurityHeaders
 
         return implode('; ', [
             "default-src 'self'",
-            "script-src {$self}",
+            // Player APIs, loaded only when a lecture video opens, so watch
+            // progress can be read from the player.
+            "script-src {$self} https://player.vdocipher.com https://www.youtube.com https://player.vimeo.com",
             "style-src {$self} https://fonts.googleapis.com",
             "font-src {$self} https://fonts.gstatic.com",
             "img-src {$self} data: blob:",

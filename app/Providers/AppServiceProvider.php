@@ -81,6 +81,11 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(20)->by('student:'.($request->user('student')?->id ?? $request->ip()));
         });
 
+        RateLimiter::for('lecture-watch', function (Request $request) {
+            // The player reports every 15 seconds and on pause.
+            return Limit::perMinute(30)->by('student:'.($request->user('student')?->id ?? $request->ip()));
+        });
+
         RateLimiter::for('student-verification', function (Request $request) {
             return Limit::perMinute(6)->by('student:'.($request->user('student')?->id ?? $request->ip()));
         });

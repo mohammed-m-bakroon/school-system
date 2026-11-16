@@ -55,7 +55,7 @@ class LectureVideoTest extends TestCase
             ->getJson("/api/student/lectures/{$lecture->id}/playback")
             ->assertOk()
             ->assertHeader('Cache-Control', 'no-store, private')
-            ->assertExactJson(['data' => ['type' => 'vdocipher', 'otp' => 'otp-123', 'playback_info' => 'info-456']]);
+            ->assertExactJson(['data' => ['type' => 'vdocipher', 'otp' => 'otp-123', 'playback_info' => 'info-456', 'resume_at' => 0]]);
 
         Http::assertSent(function (HttpRequest $request) use ($student) {
             return $request->url() === 'https://dev.vdocipher.com/api/videos/'.self::VIDEO_ID.'/otp'
@@ -114,7 +114,7 @@ class LectureVideoTest extends TestCase
         $this->actingAs($student, 'student')
             ->getJson("/api/student/lectures/{$lecture->id}/playback")
             ->assertOk()
-            ->assertExactJson(['data' => ['type' => 'url', 'embed_url' => 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ']]);
+            ->assertExactJson(['data' => ['type' => 'url', 'embed_url' => 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', 'resume_at' => 0]]);
     }
 
     public function test_lecture_list_never_exposes_the_video_id(): void

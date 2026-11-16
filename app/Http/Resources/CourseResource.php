@@ -23,6 +23,11 @@ class CourseResource extends JsonResource
                 isset($this->resource->completed_lectures_count),
                 fn () => (int) $this->resource->completed_lectures_count,
             ),
+            // Present on the student's own course list once it is issued.
+            'certificate_url' => $this->when(
+                $this->relationLoaded('certificates'),
+                fn () => $this->certificates->first()?->url(),
+            ),
             'teachers' => TeacherResource::collection($this->whenLoaded('teachers')),
         ];
     }

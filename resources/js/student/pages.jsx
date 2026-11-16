@@ -6,6 +6,7 @@ import { useAuth } from './auth';
 import { CourseQuizzes } from './quiz';
 import { PaidEnrollAction } from './enroll';
 import { PhotoCropper } from './photo-crop';
+import { formatClock, playerSrc, trackPlayer } from './watch';
 import BlurText from './bits/BlurText';
 import CountUp from './bits/CountUp';
 import {
@@ -304,6 +305,7 @@ export function CoursePage() {
     const { id } = useParams();
     const { data, loading, error } = useResource(`/api/courses/${id}`);
     const { student } = useAuth();
+    const [searchParams] = useSearchParams();
     const [lectures, setLectures] = useState(null);
     const [message, setMessage] = useState({ type: 'info', text: '' });
     const [enrolled, setEnrolled] = useState(false);
@@ -393,7 +395,7 @@ export function CoursePage() {
                             {enrolled ? (
                                 (lectures ?? []).length === 0
                                     ? <EmptyState icon="calendar" title={t("No lectures yet")}>{t("Your teacher will publish lectures soon.")}</EmptyState>
-                                    : <LectureTimeline lectures={lectures} />
+                                    : <LectureTimeline lectures={lectures} courseId={data.id} openLectureId={Number(searchParams.get('lecture')) || null} />
                             ) : (
                                 <div className="locked">
                                     <Icon name="lock" size={22} />
@@ -462,39 +464,71 @@ export function CoursePage() {
     );
 }
 
-function LectureTimeline({ lectures }) {
-    const [playing, setPlaying] = useState(null);
-    const [done, setDone] = useState(() => Object.fromEntries(lectures.map((lecture) => [lecture.id, Boolean(lecture.completed)])));
+function LectureTimeline({ lectures, courseId, openLectureId }) {
+    const [playing, setPlaying] = useState(() => (lectures.some((lecture) => lecture.id === openLectureId && lecture.has_video) ? openLectureId : null));
+    const [state, setState] = useState(() => Object.fromEntries(lectures.map((lecture) => [lecture.id, {
+        done: Boolean(lecture.completed),
+        percent: lecture.watched_percent ?? 0,
+        resumeAt: lecture.resume_at ?? 0,
+    }])));
     const [saving, setSaving] = useState(null);
-    const completedCount = Object.values(done).filter(Boolean).length;
+    const completedCount = Object.values(state).filter((entry) => entry.done).length;
+
+    useEffect(() => {
+        // Only when the page opens on a lecture (the "continue" link).
+        if (playing) document.getElementById(`lecture-${playing}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    function update(lectureId, changes) {
+        setState((current) => ({ ...current, [lectureId]: { ...current[lectureId], ...changes } }));
+    }
 
     async function toggleDone(lectureId) {
         setSaving(lectureId);
         try {
             await ensureCsrf();
-            const response = await http.post(`/api/student/lectures/${lectureId}/progress`, { completed: !done[lectureId] });
-            setDone((current) => ({ ...current, [lectureId]: response.data.data.completed }));
+            const response = await http.post(`/api/student/lectures/${lectureId}/progress`, { completed: !state[lectureId].done });
+            update(lectureId, { done: response.data.data.completed });
         } finally {
             setSaving(null);
         }
     }
 
+    function onReport(lectureId, report) {
+        if (!report) return;
+        update(lectureId, {
+            percent: report.watched_percent,
+            resumeAt: report.position_seconds,
+            // Watching only ever completes a lecture.
+            ...(report.completed ? { done: true } : {}),
+        });
+    }
+
     return (
         <>
         <ProgressBar done={completedCount} total={lectures.length} />
+        {completedCount === lectures.length && <CertificateAction courseId={courseId} />}
         <ol className="timeline">
             {lectures.map((lecture, index) => {
                 const when = formatDateTime(lecture.starts_at);
                 const isPlaying = playing === lecture.id;
+                const entry = state[lecture.id];
                 return (
-                    <li key={lecture.id} className={`timeline-item${done[lecture.id] ? " is-done" : ""}`}>
+                    <li key={lecture.id} id={`lecture-${lecture.id}`} className={`timeline-item${entry.done ? " is-done" : ""}`}>
                         <div className="date-tile">
                             {when ? (<><strong>{when.day}</strong><span>{when.month}</span></>) : <strong>{index + 1}</strong>}
                         </div>
                         <div className="timeline-body">
-                            <h3>{lecture.title} {done[lecture.id] && <span className="done-badge"><Icon name="check" size={14} /> {t("Completed")}</span>}</h3>
+                            <h3>{lecture.title} {entry.done && <span className="done-badge"><Icon name="check" size={14} /> {t("Completed")}</span>}</h3>
                             {lecture.summary && <p>{lecture.summary}</p>}
                             {when && <p className="muted small"><Icon name="clock" size={14} /> {when.weekday}, {when.time}</p>}
+                            {lecture.has_video && entry.percent > 0 && (
+                                <div className="watch-meter" aria-label={t("{percent}% of the video watched", { percent: entry.percent })}>
+                                    <div className="progress-track"><div className="progress-fill" style={{ width: `${entry.percent}%` }} /></div>
+                                    <span>{t("{percent}% watched", { percent: entry.percent })}</span>
+                                </div>
+                            )}
                             <div className="lecture-actions">
                             {lecture.has_video && (
                                 <button
@@ -503,26 +537,69 @@ function LectureTimeline({ lectures }) {
                                     onClick={() => setPlaying(isPlaying ? null : lecture.id)}
                                     aria-expanded={isPlaying}
                                 >
-                                    {isPlaying ? t("Close video") : t("Watch lecture")}
+                                    {isPlaying
+                                        ? t("Close video")
+                                        : entry.resumeAt > 0
+                                            ? t("Resume from {time}", { time: formatClock(entry.resumeAt) })
+                                            : t("Watch lecture")}
                                 </button>
                             )}
-                            <button
-                                type="button"
-                                className="btn btn-sm btn-ghost lecture-watch"
-                                onClick={() => toggleDone(lecture.id)}
-                                disabled={saving === lecture.id}
-                                aria-pressed={done[lecture.id]}
-                            >
-                                {done[lecture.id] ? t("Mark as not completed") : t("Mark as completed")}
-                            </button>
+                            {!lecture.has_video && (
+                                <button
+                                    type="button"
+                                    className="btn btn-sm btn-ghost lecture-watch"
+                                    onClick={() => toggleDone(lecture.id)}
+                                    disabled={saving === lecture.id}
+                                    aria-pressed={entry.done}
+                                >
+                                    {entry.done ? t("Mark as not completed") : t("Mark as completed")}
+                                </button>
+                            )}
                             </div>
-                            {isPlaying && <LecturePlayer lectureId={lecture.id} />}
+                            {lecture.has_video && !entry.done && !isPlaying && (
+                                <p className="muted small">{t("Watch at least 90% of the video to complete this lecture.")}</p>
+                            )}
+                            {isPlaying && <LecturePlayer lectureId={lecture.id} onReport={(report) => onReport(lecture.id, report)} />}
                         </div>
                     </li>
                 );
             })}
         </ol>
         </>
+    );
+}
+
+/** Shown once every lecture is completed: issues the certificate, then links to it. */
+function CertificateAction({ courseId }) {
+    const [state, setState] = useState({ loading: false, url: '', error: '' });
+
+    async function issue() {
+        setState({ loading: true, url: '', error: '' });
+        try {
+            await ensureCsrf();
+            const response = await http.post(`/api/student/courses/${courseId}/certificate`);
+            setState({ loading: false, url: response.data.data.url, error: '' });
+        } catch (error) {
+            setState({ loading: false, url: '', error: errorText(error) });
+        }
+    }
+
+    return (
+        <div className="certificate-cta">
+            <Icon name="check" size={22} />
+            <div>
+                <strong>{t("You completed this course")}</strong>
+                <p className="muted small">{t("Your certificate of completion is ready. You can print it or save it as a PDF.")}</p>
+                <Alert type="error">{state.error}</Alert>
+            </div>
+            {state.url ? (
+                <a className="btn btn-primary" href={state.url} target="_blank" rel="noopener">{t("Open certificate")}</a>
+            ) : (
+                <button type="button" className="btn btn-primary" onClick={issue} disabled={state.loading}>
+                    {state.loading ? t("Preparing…") : t("Get your certificate")}
+                </button>
+            )}
+        </div>
     );
 }
 
@@ -540,10 +617,15 @@ export function ProgressBar({ done, total }) {
 /**
  * Asks the API for fresh playback credentials every time it opens. The
  * server checks enrollment first, and a protected video gets a one-time OTP
- * that is watermarked with this student's name and email.
+ * that is watermarked with this student's name and email. While it plays,
+ * the watched parts are reported (see watch.js), and it starts where the
+ * student stopped last time.
  */
-function LecturePlayer({ lectureId }) {
-    const [state, setState] = useState({ loading: true, src: "", protectedVideo: false, error: "" });
+function LecturePlayer({ lectureId, onReport }) {
+    const [state, setState] = useState({ loading: true, src: "", type: "", startAt: 0, error: "" });
+    const frameRef = useRef(null);
+    const reportRef = useRef(onReport);
+    reportRef.current = onReport;
 
     useEffect(() => {
         let active = true;
@@ -551,19 +633,32 @@ function LecturePlayer({ lectureId }) {
             .then((response) => {
                 if (!active) return;
                 const data = response.data.data;
+                const startAt = data.resume_at ?? 0;
                 const src = data.type === "vdocipher"
                     ? `https://player.vdocipher.com/v2/?otp=${encodeURIComponent(data.otp)}&playbackInfo=${encodeURIComponent(data.playback_info)}`
-                    : data.embed_url;
-                setState({ loading: false, src, protectedVideo: data.type === "vdocipher", error: "" });
+                    : playerSrc(data.type, data.embed_url, startAt);
+                setState({ loading: false, src, type: data.type, startAt, error: "" });
             })
             .catch((error) => {
-                if (active) setState({ loading: false, src: "", protectedVideo: false, error: errorText(error, t("This video cannot be played right now.")) });
+                if (active) setState({ loading: false, src: "", type: "", startAt: 0, error: errorText(error, t("This video cannot be played right now.")) });
             });
 
         return () => {
             active = false;
         };
     }, [lectureId]);
+
+    useEffect(() => {
+        if (!state.src || !frameRef.current) return undefined;
+        return trackPlayer({
+            iframe: frameRef.current,
+            type: state.type,
+            src: state.src,
+            lectureId,
+            startAt: state.startAt,
+            onReport: (report) => reportRef.current?.(report),
+        });
+    }, [state.src, state.type, state.startAt, lectureId]);
 
     if (state.loading) return <Loader label={t("Loading video…")} />;
     if (state.error) return <Alert type="error">{state.error}</Alert>;
@@ -572,6 +667,7 @@ function LecturePlayer({ lectureId }) {
         <div className="lecture-player" onContextMenu={(event) => event.preventDefault()}>
             <div className="video-frame">
                 <iframe
+                    ref={frameRef}
                     src={state.src}
                     title={t("Lecture video")}
                     allow="encrypted-media; fullscreen; autoplay; picture-in-picture"
@@ -579,7 +675,10 @@ function LecturePlayer({ lectureId }) {
                     referrerPolicy="strict-origin-when-cross-origin"
                 />
             </div>
-            {state.protectedVideo && (
+            {state.startAt > 0 && (
+                <p className="muted small"><Icon name="clock" size={14} /> {t("Continuing from {time}, where you stopped last time.", { time: formatClock(state.startAt) })}</p>
+            )}
+            {state.type === "vdocipher" && (
                 <p className="muted small"><Icon name="shield" size={14} /> {t("This video is protected and watermarked with your account. Please do not record or share it.")}</p>
             )}
         </div>
@@ -1020,6 +1119,7 @@ export function MyCoursesPage() {
 
             <section className="section">
                 <div className="container">
+                    <ContinueWatching />
                     <div className="section-head">
                         <h2>{t("My courses")}</h2>
                         <Link className="link-arrow" to="/courses">{t("Find more courses")} <Icon name="arrow" size={16} /></Link>
@@ -1036,9 +1136,55 @@ export function MyCoursesPage() {
                             )}
                         />
                     )}
+                    <MyCertificates courses={courses} />
                 </div>
             </section>
         </>
+    );
+}
+
+/** The lecture the student was last watching, with a button back to the same second. */
+function ContinueWatching() {
+    const { data } = useResource('/api/student/continue-watching');
+
+    if (!data) return null;
+
+    return (
+        <Link className="continue-card" to={`/courses/${data.course.id}?lecture=${data.lecture.id}`}>
+            <span className="continue-icon" aria-hidden="true"><Icon name="clock" size={22} /></span>
+            <div className="continue-body">
+                <span className="eyebrow">{t("Continue where you left off")}</span>
+                <strong>{data.lecture.title}</strong>
+                <span className="muted small">{data.course.title}</span>
+                <div className="progress-track"><div className="progress-fill" style={{ width: `${data.watched_percent}%` }} /></div>
+            </div>
+            <span className="btn btn-primary">
+                {data.position_seconds > 0 ? t("Resume from {time}", { time: formatClock(data.position_seconds) }) : t("Watch lecture")}
+            </span>
+        </Link>
+    );
+}
+
+function MyCertificates({ courses }) {
+    const earned = courses.filter((course) => course.certificate_url);
+
+    if (earned.length === 0) return null;
+
+    return (
+        <div className="certificates">
+            <div className="section-head">
+                <h2>{t("My certificates")}</h2>
+            </div>
+            <ul className="certificate-list">
+                {earned.map((course) => (
+                    <li key={course.id}>
+                        <Icon name="check" size={18} />
+                        <span>{course.title}</span>
+                        <a className="btn btn-sm btn-ghost" href={course.certificate_url} target="_blank" rel="noopener">{t("Open certificate")}</a>
+                    </li>
+                ))}
+            </ul>
+        </div>
     );
 }
 

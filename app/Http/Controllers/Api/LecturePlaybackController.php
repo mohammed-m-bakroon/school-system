@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\LectureVideoType;
+use App\Exceptions\SchoolException;
 use App\Http\Controllers\Controller;
 use App\Models\Lecture;
 use App\Models\LectureProgress;
@@ -34,20 +35,32 @@ class LecturePlaybackController extends Controller
 
         $progress = LectureProgress::for($student, $lecture);
 
-        if ($progress->started_at === null) {
-            $progress->update(['started_at' => now()]);
-        }
+        // last_watched_at starts the clock that limits how much a watch
+        // report can add (see LectureProgress::recordWatch).
+        $progress->update([
+            'started_at' => $progress->started_at ?? now(),
+            'last_watched_at' => now(),
+        ]);
+
+        $data['resume_at'] = $progress->resumeAt();
 
         return response()->json(['data' => $data])->header('Cache-Control', 'no-store');
     }
 
-    /** The student ticks a lecture as done (or un-ticks it). */
+    /**
+     * The student ticks a lecture without a video as done (or un-ticks it).
+     * A lecture with a video is completed by watching it.
+     */
     public function progress(Request $request, Lecture $lecture): JsonResponse
     {
         /** @var Student $student */
         $student = $request->user('student');
 
         Gate::forUser($student)->authorize('viewLectures', $lecture->course);
+
+        if ($lecture->hasVideo()) {
+            throw new SchoolException('This lecture is completed by watching its video.');
+        }
 
         $completed = $request->validate(['completed' => ['required', 'boolean']])['completed'];
 

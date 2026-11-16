@@ -45,7 +45,10 @@ class CourseCatalogService implements CourseCatalogServiceInterface
     {
         return Course::query()
             ->whereHas('enrollments', fn ($query) => $query->where('student_id', $studentId))
-            ->with(['teachers' => fn ($query) => $query->where('is_active', true)->select(['id', 'course_id', 'name', 'photo'])])
+            ->with([
+                'teachers' => fn ($query) => $query->where('is_active', true)->select(['id', 'course_id', 'name', 'photo']),
+                'certificates' => fn ($query) => $query->where('student_id', $studentId),
+            ])
             ->withCount([
                 'lectures',
                 'lectures as completed_lectures_count' => fn ($query) => $query->whereHas(

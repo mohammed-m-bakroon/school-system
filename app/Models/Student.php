@@ -72,6 +72,11 @@ class Student extends Authenticatable implements CanResetPasswordContract, MustV
         return $this->hasMany(LectureProgress::class);
     }
 
+    public function certificates(): HasMany
+    {
+        return $this->hasMany(Certificate::class);
+    }
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);

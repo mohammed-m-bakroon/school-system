@@ -23,6 +23,8 @@ class LectureResource extends JsonResource
             $this->mergeWhen($this->relationLoaded('progress'), fn () => [
                 'started' => $this->progress->first()?->started_at !== null,
                 'completed' => $this->progress->first()?->completed_at !== null,
+                'watched_percent' => (int) $this->progress->first()?->watched_percent,
+                'resume_at' => (int) $this->progress->first()?->resumeAt(),
             ]),
         ];
     }
