@@ -44,6 +44,20 @@ return [
             'after_commit' => false,
         ],
 
+        // Sending a lecture video to VdoCipher can take hours on a slow
+        // connection. Its own connection lets the queue wait that long before
+        // assuming the job died (the default above gives up after 90 seconds
+        // and would start a second copy). Run a worker for it with:
+        //   php artisan queue:work video-uploads --queue=video-uploads --timeout=21000
+        'video-uploads' => [
+            'driver' => 'database',
+            'connection' => env('DB_QUEUE_CONNECTION'),
+            'table' => env('DB_QUEUE_TABLE', 'jobs'),
+            'queue' => 'video-uploads',
+            'retry_after' => (int) env('VIDEO_UPLOAD_RETRY_AFTER', 21600),
+            'after_commit' => true,
+        ],
+
         'beanstalkd' => [
             'driver' => 'beanstalkd',
             'host' => env('BEANSTALKD_QUEUE_HOST', 'localhost'),

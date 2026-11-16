@@ -239,51 +239,6 @@ class LectureVideoTest extends TestCase
             ->assertSee('Protected video (VdoCipher)');
     }
 
-    public function test_teacher_gets_a_direct_upload_form_without_seeing_the_api_secret(): void
-    {
-        Http::fake(['dev.vdocipher.com/api/videos*' => Http::response([
-            'videoId' => 'newvideo123',
-            'clientPayload' => [
-                'policy' => 'pol', 'key' => 'orig/newvideo123', 'x-amz-signature' => 'sig',
-                'x-amz-algorithm' => 'AWS4-HMAC-SHA256', 'x-amz-date' => '20261112T000000Z',
-                'x-amz-credential' => 'cred', 'uploadLink' => 'https://upload.example-s3.test/',
-            ],
-        ])]);
-
-        $teacher = Teacher::factory()->create(['is_active' => true]);
-        $this->actingAs($teacher, 'teacher');
-        Filament::setCurrentPanel('teacher');
-
-        $page = Livewire::test(CreateLecture::class)
-            ->assertSee('Video source')
-            ->fillForm(['title' => 'Week 2', 'video_type' => 'vdocipher'])
-            ->assertSee('Upload video to VdoCipher');
-
-        $result = $page->instance()->callSchemaComponentMethod('form.vdocipher-video-upload', 'createUploadCredentials', ['title' => 'Week 2']);
-
-        $this->assertSame('newvideo123', $result['video_id']);
-        $this->assertSame('https://upload.example-s3.test/', $result['upload_url']);
-        $this->assertSame('201', $result['fields']['success_action_status']);
-        $this->assertStringNotContainsString('test-secret', json_encode($result));
-
-        Http::assertSent(fn (HttpRequest $request) => $request->method() === 'PUT'
-            && str_contains($request->url(), 'title=Week+2'));
-    }
-
-    public function test_upload_shows_vdocipher_refusal_reason(): void
-    {
-        Http::fake(['dev.vdocipher.com/*' => Http::response(['message' => 'Validity Expired, Please purchase a plan again'], 403)]);
-
-        $teacher = Teacher::factory()->create(['is_active' => true]);
-        $this->actingAs($teacher, 'teacher');
-        Filament::setCurrentPanel('teacher');
-
-        $page = Livewire::test(CreateLecture::class)->fillForm(['video_type' => 'vdocipher']);
-        $result = $page->instance()->callSchemaComponentMethod('form.vdocipher-video-upload', 'createUploadCredentials', ['title' => 'x']);
-
-        $this->assertSame('VdoCipher did not accept the upload: Validity Expired, Please purchase a plan again', $result['error']);
-    }
-
     public function test_teacher_can_attach_a_vdocipher_video_and_a_wrong_id_is_rejected(): void
     {
         Http::fake([

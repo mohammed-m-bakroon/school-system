@@ -516,21 +516,21 @@
     "semantic_hash": "1479ce947085a8c6bd2dd26db1fea29b"
   },
   "app/Providers/AppServiceProvider.php": {
-    "mtime": 1794814578.9835052,
-    "seen": 1794814890.2515402,
-    "ast_hash": "d3b90818641bdb6b78afcbe3a990ca5f",
+    "mtime": 1794817041.1767352,
+    "seen": 1794817354.1058624,
+    "ast_hash": "314bdf41f8d895b8c69e24330a7df507",
     "semantic_hash": ""
   },
   "app/Providers/Filament/AdminPanelProvider.php": {
-    "mtime": 1794307494.5979202,
-    "seen": 1794311002.8495407,
-    "ast_hash": "94176f2b5348944b6cb3da9ff4b9c7b0",
-    "semantic_hash": "94176f2b5348944b6cb3da9ff4b9c7b0"
+    "mtime": 1794817041.146225,
+    "seen": 1794817354.1058624,
+    "ast_hash": "e86882fa5253f80c02fd6c1c28d84630",
+    "semantic_hash": ""
   },
   "app/Providers/Filament/TeacherPanelProvider.php": {
-    "mtime": 1794812656.494753,
-    "seen": 1794813011.937656,
-    "ast_hash": "82679043ba189e2a4f7e2cde528a6c87",
+    "mtime": 1794817041.175731,
+    "seen": 1794817354.1058624,
+    "ast_hash": "27a2be6ae0d2b943a9812423f5d2e3db",
     "semantic_hash": ""
   },
   "app/Rules/UniqueAccountEmail.php": {
@@ -618,10 +618,10 @@
     "semantic_hash": "57888fb48005cb521e0707272b6ccd35"
   },
   "composer.json": {
-    "mtime": 1794140196.66461,
-    "seen": 1794311002.8495407,
-    "ast_hash": "70e5bb408d5ff677b6ed599ccdd3abac",
-    "semantic_hash": "70e5bb408d5ff677b6ed599ccdd3abac"
+    "mtime": 1794817292.1455398,
+    "seen": 1794817354.1068614,
+    "ast_hash": "4afb8443295895772132b9337fc46450",
+    "semantic_hash": ""
   },
   "config/app.php": {
     "mtime": 1773507240.0,
@@ -666,10 +666,10 @@
     "semantic_hash": "18601a927b48d38337ba2077426a7d60"
   },
   "config/queue.php": {
-    "mtime": 1773507240.0,
-    "seen": 1794311002.8495407,
-    "ast_hash": "f98ce92e7bf51db1fabaf8a30e12fc5a",
-    "semantic_hash": "f98ce92e7bf51db1fabaf8a30e12fc5a"
+    "mtime": 1794816943.7086535,
+    "seen": 1794817354.1068614,
+    "ast_hash": "e6dc9a2efbea4af88a979d04085804cf",
+    "semantic_hash": ""
   },
   "config/school.php": {
     "mtime": 1794479505.1337774,
@@ -822,10 +822,10 @@
     "semantic_hash": ""
   },
   "routes/console.php": {
-    "mtime": 1773507240.0,
-    "seen": 1794311002.8495407,
-    "ast_hash": "3c6ce2e6d16444282b24a9aa63885563",
-    "semantic_hash": "3c6ce2e6d16444282b24a9aa63885563"
+    "mtime": 1794817056.0549543,
+    "seen": 1794817354.1068614,
+    "ast_hash": "d7bfda3ef84eeb5c69d3265ac4f29298",
+    "semantic_hash": ""
   },
   "routes/web.php": {
     "mtime": 1794812564.5424244,
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "app/Filament/Forms/LectureVideoFields.php": {
-    "mtime": 1794471876.2470574,
-    "seen": 1794472012.5544925,
-    "ast_hash": "a82578f9264ce0f8cef253dc5e84d18d",
+    "mtime": 1794817130.8316343,
+    "seen": 1794817354.1058624,
+    "ast_hash": "1b41bb5da0381b43c1f6b4f85aa81661",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/LecturePlaybackController.php": {
@@ -960,27 +960,27 @@
     "semantic_hash": ""
   },
   "tests/Feature/LectureVideoTest.php": {
-    "mtime": 1794812932.701089,
-    "seen": 1794813011.937656,
-    "ast_hash": "60ea9e7aa7e4aeafd92a57a08e8bbafc",
+    "mtime": 1794817150.8209126,
+    "seen": 1794817354.1068614,
+    "ast_hash": "fac832a9088417dd746b0afff0ffaa63",
     "semantic_hash": ""
   },
   "app/Filament/Forms/VdoCipherUpload.php": {
-    "mtime": 1794471894.245803,
-    "seen": 1794472012.5544925,
-    "ast_hash": "2ed4e3a9cf91f7fddf6d4a5c23ccd339",
+    "mtime": 1794817071.030131,
+    "seen": 1794817354.1058624,
+    "ast_hash": "8b1f03bc9f2e9688793f838838bbe29c",
     "semantic_hash": ""
   },
   "resources/views/filament/forms/vdocipher-upload.blade.php": {
-    "mtime": 1794471981.9640658,
-    "seen": 1794472012.555478,
-    "ast_hash": "04571a158cba8800b448d40b0211af55",
+    "mtime": 1794817125.9668646,
+    "seen": 1794817354.1068614,
+    "ast_hash": "14af8583208dd95854ce1356787a8329",
     "semantic_hash": ""
   },
   "app/Jobs/DeleteVdoCipherVideo.php": {
-    "mtime": 1794472636.4299233,
-    "seen": 1794472745.4166207,
-    "ast_hash": "b10f2d880b54e03529bc81b7394be3df",
+    "mtime": 1794817056.7055604,
+    "seen": 1794817354.1058624,
+    "ast_hash": "9187d1b3ea095c793903c99850fbb17d",
     "semantic_hash": ""
   },
   "app/Enums/PaymentStatus.php": {
@@ -1563,6 +1563,60 @@
     "mtime": 1794814821.3436499,
     "seen": 1794814890.2525392,
     "ast_hash": "3f72f2b818c18482567457ec0b818534",
+    "semantic_hash": ""
+  },
+  "app/Console/Commands/CleanVideoUploads.php": {
+    "mtime": 1794817055.8937495,
+    "seen": 1794817354.1058624,
+    "ast_hash": "a1ebe3c2d7c4e3998a32ef5abce70238",
+    "semantic_hash": ""
+  },
+  "app/Enums/VideoUploadStatus.php": {
+    "mtime": 1794816954.9205644,
+    "seen": 1794817354.1058624,
+    "ast_hash": "ec89a2a748a2d2015bc0b792663b21fb",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/VideoUploadController.php": {
+    "mtime": 1794817029.749506,
+    "seen": 1794817354.1058624,
+    "ast_hash": "83f0fd2f7c5496eb6fca7b824619ac88",
+    "semantic_hash": ""
+  },
+  "app/Jobs/ForwardVideoToVdoCipher.php": {
+    "mtime": 1794817029.6354983,
+    "seen": 1794817354.1058624,
+    "ast_hash": "cad6ed4b97c26434297ea9309d974df5",
+    "semantic_hash": ""
+  },
+  "app/Models/VideoUpload.php": {
+    "mtime": 1794816955.0335736,
+    "seen": 1794817354.1058624,
+    "ast_hash": "498b7ad3314325165eec232b70d4fe24",
+    "semantic_hash": ""
+  },
+  "app/Services/OffsetMismatch.php": {
+    "mtime": 1794817011.6244621,
+    "seen": 1794817354.1068614,
+    "ast_hash": "f3cb71a1d6936509b7cf936cd329898a",
+    "semantic_hash": ""
+  },
+  "app/Services/VideoUploadService.php": {
+    "mtime": 1794817267.838073,
+    "seen": 1794817354.1068614,
+    "ast_hash": "eea73d2b85fb31efcd90e8f3d7feb3ad",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_11_17_200000_create_video_uploads_table.php": {
+    "mtime": 1794816943.8446634,
+    "seen": 1794817354.1068614,
+    "ast_hash": "d51ac0fbd5f606c98466cb1efd156ddc",
+    "semantic_hash": ""
+  },
+  "tests/Feature/VideoUploadTest.php": {
+    "mtime": 1794817297.632297,
+    "seen": 1794817354.1068614,
+    "ast_hash": "34341f163a93ab802dc2682da8b978b5",
     "semantic_hash": ""
   },
   "package-lock.json": {

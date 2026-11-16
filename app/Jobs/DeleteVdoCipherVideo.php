@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\Lecture;
+use App\Models\VideoUpload;
 use App\Services\VdoCipher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -36,6 +37,12 @@ class DeleteVdoCipherVideo implements ShouldQueue
         }
 
         if ($vdo->deleteVideo($this->videoId)) {
+            // Picking the same file again must not reuse a deleted video.
+            VideoUpload::query()->where('video_id', $this->videoId)->get()->each(function (VideoUpload $upload): void {
+                $upload->deleteFile();
+                $upload->delete();
+            });
+
             return;
         }
 

@@ -96,6 +96,20 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(20)->by('student:'.($request->user('student')?->id ?? $request->ip()));
         });
 
+        RateLimiter::for('video-upload-chunks', function (Request $request) {
+            // 5 MB pieces: 240 a minute is far more than any connection sends.
+            $user = $request->user('admin') ?? $request->user('teacher');
+
+            return Limit::perMinute(240)->by($user ? $user::class.':'.$user->getKey() : $request->ip());
+        });
+
+        RateLimiter::for('video-upload-start', function (Request $request) {
+            // Starting or finishing an upload creates a video on VdoCipher.
+            $user = $request->user('admin') ?? $request->user('teacher');
+
+            return Limit::perMinute(10)->by($user ? $user::class.':'.$user->getKey() : $request->ip());
+        });
+
         RateLimiter::for('student-verification', function (Request $request) {
             return Limit::perMinute(6)->by('student:'.($request->user('student')?->id ?? $request->ip()));
         });

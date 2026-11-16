@@ -2,59 +2,46 @@
 
 namespace App\Filament\Forms;
 
-use App\Exceptions\SchoolException;
-use App\Models\Lecture;
-use App\Services\VdoCipher;
+use App\Enums\VideoUploadStatus;
+use App\Models\VideoUpload;
+use App\Services\VideoUploadService;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Field;
-use Filament\Support\Components\Attributes\ExposedLivewireMethod;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
-use Livewire\Attributes\Renderless;
 
 /**
  * The lecture form's "VdoCipher video ID" field, with an upload button.
  *
- * Picking a file asks the server (through Livewire, so the panel's login and
- * two-factor checks apply) for a single-use upload form, then the browser
- * sends the file straight to VdoCipher and fills in the new video ID.
+ * The file is sent to the school server in small pieces that survive a
+ * dropped connection (see VideoUploadService), then the server forwards it
+ * to VdoCipher in the background and the new video ID fills this field.
  */
 class VdoCipherUpload extends Field
 {
     protected string $view = 'filament.forms.vdocipher-upload';
 
     /** Largest file the upload button accepts, in megabytes. */
-    public const MAX_MB = 4096;
+    public const MAX_MB = VideoUploadService::MAX_BYTES / 1024 / 1024;
 
-    /**
-     * @return array{video_id?: string, upload_url?: string, fields?: array<string, string>, error?: string}
-     */
-    #[ExposedLivewireMethod]
-    #[Renderless]
-    public function createUploadCredentials(string $title = ''): array
+    /** Base URL of the upload endpoints in the current panel. */
+    public function uploadUrl(): string
     {
-        $user = Filament::auth()->user();
+        return route('filament.'.Filament::getCurrentPanel()->getId().'.video-uploads.store');
+    }
 
-        if (! $user || ! Gate::forUser($user)->allows('create', Lecture::class)) {
-            return ['error' => 'You are not allowed to upload lecture videos.'];
+    /** An upload of the current video that is still being sent to VdoCipher (or failed). */
+    public function pendingUpload(): ?array
+    {
+        $videoId = $this->getState();
+
+        if (! is_string($videoId) || $videoId === '') {
+            return null;
         }
 
-        // Each call creates a video entry on VdoCipher, so keep it to a human pace.
-        $limiterKey = 'vdocipher-upload:'.$user::class.':'.$user->getAuthIdentifier();
-
-        if (RateLimiter::tooManyAttempts($limiterKey, 10)) {
-            return ['error' => 'Too many uploads started. Please wait a minute and try again.'];
-        }
-
-        RateLimiter::hit($limiterKey, 60);
-
-        $title = Str::limit(trim(strip_tags($title)), 150, '') ?: 'Lecture video '.now()->format('Y-m-d H:i');
-
-        try {
-            return app(VdoCipher::class)->createUpload($title);
-        } catch (SchoolException $exception) {
-            return ['error' => $exception->getMessage()];
-        }
+        return VideoUpload::query()
+            ->where('video_id', $videoId)
+            ->whereIn('status', [VideoUploadStatus::Sending, VideoUploadStatus::Failed])
+            ->latest()
+            ->first()
+            ?->toStatus();
     }
 }

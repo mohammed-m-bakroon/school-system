@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Teacher\Widgets\LectureEngagement;
 use App\Filament\Teacher\Widgets\TeacherOverview;
+use App\Http\Controllers\VideoUploadController;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -65,6 +66,8 @@ class TeacherPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            // Resumable lecture video uploads (behind this panel's login).
+            ->authenticatedRoutes(fn () => VideoUploadController::routes());
     }
 }

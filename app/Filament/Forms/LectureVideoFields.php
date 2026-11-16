@@ -31,7 +31,7 @@ class LectureVideoFields
                 VdoCipherUpload::make('video_id')
                     ->key('vdocipher-video-upload')
                     ->label('VdoCipher video')
-                    ->helperText('The file goes straight from your browser to VdoCipher. You can also paste the ID of a video already in your VdoCipher account.')
+                    ->helperText('The file is uploaded in small pieces, so a weak connection only slows it down; the school server then sends it to VdoCipher. You can also paste the ID of a video already in your VdoCipher account.')
                     ->rules(['string', 'max:64', 'regex:/^[A-Za-z0-9]+$/'])
                     ->visible(fn (Get $get): bool => self::is($get, LectureVideoType::VdoCipher))
                     ->required(fn (Get $get): bool => self::is($get, LectureVideoType::VdoCipher))
