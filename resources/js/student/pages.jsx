@@ -310,6 +310,19 @@ export function CoursePage() {
     const [message, setMessage] = useState({ type: 'info', text: '' });
     const [enrolled, setEnrolled] = useState(false);
     const [enrolling, setEnrolling] = useState(false);
+    const [materials, setMaterials] = useState([]);
+    const courseFiles = materials.filter((material) => material.lecture_id === null);
+
+    // Files of the course and of its lectures, once the student is enrolled.
+    useEffect(() => {
+        if (!enrolled) {
+            setMaterials([]);
+            return;
+        }
+        http.get(`/api/student/courses/${id}/materials`)
+            .then((response) => setMaterials(response.data.data))
+            .catch(() => setMaterials([]));
+    }, [id, enrolled]);
 
     useEffect(() => {
         if (!student) {
@@ -390,12 +403,21 @@ export function CoursePage() {
                             </article>
                         )}
 
+                        {enrolled && <CourseNews courseId={data.id} />}
+
+                        {enrolled && courseFiles.length > 0 && (
+                            <article className="panel">
+                                <h2>{t("Course files")}</h2>
+                                <MaterialList items={courseFiles} />
+                            </article>
+                        )}
+
                         <article className="panel">
                             <h2>{t("Lecture schedule")}</h2>
                             {enrolled ? (
                                 (lectures ?? []).length === 0
                                     ? <EmptyState icon="calendar" title={t("No lectures yet")}>{t("Your teacher will publish lectures soon.")}</EmptyState>
-                                    : <LectureTimeline lectures={lectures} courseId={data.id} openLectureId={Number(searchParams.get('lecture')) || null} />
+                                    : <LectureTimeline lectures={lectures} courseId={data.id} materials={materials} openLectureId={Number(searchParams.get('lecture')) || null} />
                             ) : (
                                 <div className="locked">
                                     <Icon name="lock" size={22} />
@@ -464,7 +486,61 @@ export function CoursePage() {
     );
 }
 
-function LectureTimeline({ lectures, courseId, openLectureId }) {
+/** The latest news the teacher posted to this course. */
+function CourseNews({ courseId }) {
+    const { data } = useResource(`/api/student/courses/${courseId}/announcements`);
+    const items = data ?? [];
+
+    if (items.length === 0) return null;
+
+    return (
+        <article className="panel">
+            <div className="section-head section-head-tight">
+                <h2>{t("Course news")}</h2>
+                <Link className="link-arrow" to="/announcements">{t("All news")} <Icon name="arrow" size={16} /></Link>
+            </div>
+            <ul className="course-news">
+                {items.map((item) => (
+                    <li key={item.id}>
+                        <strong>{item.title}</strong>
+                        <p>{item.body}</p>
+                        <span className="muted small">
+                            {item.author_name ? `${item.author_name} · ` : ''}{formatDateTime(item.created_at)?.full}
+                        </span>
+                    </li>
+                ))}
+            </ul>
+        </article>
+    );
+}
+
+function formatSize(bytes) {
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+/** Files to open or download: the course book, lecture slides, worksheets. */
+function MaterialList({ items, compact = false }) {
+    return (
+        <ul className={`material-list${compact ? ' is-compact' : ''}`}>
+            {items.map((item) => (
+                <li key={item.id}>
+                    <span className="material-type" aria-hidden="true">{(item.extension || 'file').slice(0, 4).toUpperCase()}</span>
+                    <div className="material-text">
+                        <a href={item.url} target="_blank" rel="noopener">{item.title}</a>
+                        {!compact && item.description && <p className="muted small">{item.description}</p>}
+                        <span className="muted small"><bdi dir="ltr">{item.file_name}</bdi> · {formatSize(item.size)}</span>
+                    </div>
+                    <a className="btn btn-sm btn-ghost" href={`${item.url}?download=1`} aria-label={t("Download {name}", { name: item.title })}>
+                        <Icon name="download" size={16} /> <span className="hide-sm">{t("Download")}</span>
+                    </a>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function LectureTimeline({ lectures, courseId, materials = [], openLectureId }) {
     const [playing, setPlaying] = useState(() => (lectures.some((lecture) => lecture.id === openLectureId && lecture.has_video) ? openLectureId : null));
     const [state, setState] = useState(() => Object.fromEntries(lectures.map((lecture) => [lecture.id, {
         done: Boolean(lecture.completed),
@@ -556,6 +632,9 @@ function LectureTimeline({ lectures, courseId, openLectureId }) {
                                 </button>
                             )}
                             </div>
+                            {materials.some((material) => material.lecture_id === lecture.id) && (
+                                <MaterialList compact items={materials.filter((material) => material.lecture_id === lecture.id)} />
+                            )}
                             {lecture.has_video && !entry.done && !isPlaying && (
                                 <p className="muted small">{t("Watch at least 90% of the video to complete this lecture.")}</p>
                             )}

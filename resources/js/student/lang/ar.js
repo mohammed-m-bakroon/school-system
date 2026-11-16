@@ -379,6 +379,13 @@ export const AR = {
     'Whole school': 'كل المدرسة',
     'New': 'جديد',
 
+    // ---- Course news and files ----
+    'Course news': 'أخبار الدورة',
+    'All news': 'كل الأخبار',
+    'Course files': 'ملفات الدورة',
+    'Download': 'تنزيل',
+    'Download {name}': 'تنزيل {name}',
+
     // ---- Messages ----
     'Messages': 'الرسائل',
     'Loading messages…': 'جارٍ تحميل الرسائل…',

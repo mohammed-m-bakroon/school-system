@@ -63,6 +63,7 @@ const paths = {
     send: 'M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z',
     globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20',
     chevron: 'm6 9 6 6 6-6',
+    download: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
 };
 
 export function Icon({ name, size = 20, className = '' }) {

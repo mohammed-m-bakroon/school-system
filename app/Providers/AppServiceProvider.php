@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Admin;
+use App\Models\CourseMaterial;
 use App\Services\ContactService;
 use App\Services\Contracts\ContactServiceInterface;
 use App\Services\Contracts\CourseCatalogServiceInterface;
@@ -35,6 +36,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Panel file uploads go through Livewire, which allows 12 MB and 5 minutes
+        // by default: too little for a course book on a slow connection.
+        config([
+            'livewire.temporary_file_upload.rules' => ['required', 'file', 'max:'.CourseMaterial::maxKilobytes()],
+            'livewire.temporary_file_upload.max_upload_time' => 30,
+        ]);
+
         // In production every generated link (password reset, email verification,
         // Filament's signed URLs) uses APP_URL, whatever Host the request sent.
         if ($this->app->isProduction()) {
