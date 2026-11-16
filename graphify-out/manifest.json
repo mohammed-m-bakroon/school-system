@@ -300,15 +300,15 @@
     "semantic_hash": "902914de137248669dd090052ffa073d"
   },
   "app/Filament/Teacher/Resources/Students/StudentResource.php": {
-    "mtime": 1794477043.0572855,
-    "seen": 1794477207.0389109,
-    "ast_hash": "95aadd2c71e36868edca699ad1eb5caa",
+    "mtime": 1794814066.039266,
+    "seen": 1794814174.976846,
+    "ast_hash": "b99316cb343cb8d4de8b84d36a9595c1",
     "semantic_hash": ""
   },
   "app/Filament/Teacher/Resources/Students/Tables/StudentsTable.php": {
-    "mtime": 1794477043.5973258,
-    "seen": 1794477207.0389109,
-    "ast_hash": "1625dbe3fe34692bbebd26e27559c8a3",
+    "mtime": 1794814065.8372447,
+    "seen": 1794814174.976846,
+    "ast_hash": "9db71c427761216de7b017e3af551d11",
     "semantic_hash": ""
   },
   "app/Filament/Teacher/Widgets/TeacherOverview.php": {
@@ -798,9 +798,9 @@
     "semantic_hash": "6fc0120b590a50df8380d89750bb1ba2"
   },
   "resources/js/student/pages.jsx": {
-    "mtime": 1794812800.4910178,
-    "seen": 1794813011.937656,
-    "ast_hash": "82d176693e0beb2e127673aec36f624d",
+    "mtime": 1794814083.597031,
+    "seen": 1794814174.9773562,
+    "ast_hash": "05f7131cfdd77421d3d729677d2c611d",
     "semantic_hash": ""
   },
   "resources/js/student/ui.jsx": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1794812564.5424244,
-    "seen": 1794813011.937656,
-    "ast_hash": "a111b68d204e1e6b0d86c30917666b6c",
+    "mtime": 1794814047.3289113,
+    "seen": 1794814174.9773562,
+    "ast_hash": "dddb2db35d22a272c9f354c76d5f061a",
     "semantic_hash": ""
   },
   "routes/console.php": {
@@ -1320,9 +1320,9 @@
     "semantic_hash": ""
   },
   "lang/ar.json": {
-    "mtime": 1794812598.030362,
-    "seen": 1794813011.937656,
-    "ast_hash": "9f4a9b92e87282a4f54a526446540112",
+    "mtime": 1794814047.3649151,
+    "seen": 1794814174.976846,
+    "ast_hash": "e6c4ab461f26392b7abdb77633d64329",
     "semantic_hash": ""
   },
   "lang/ar/validation.php": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "resources/js/student/lang/ar.js": {
-    "mtime": 1794812827.872012,
-    "seen": 1794813011.937656,
-    "ast_hash": "8a86cd0333509cbf39dc7f8c6c665aee",
+    "mtime": 1794814089.5980878,
+    "seen": 1794814174.9773562,
+    "ast_hash": "cf378ac82130e15e33711ee1051f6c3d",
     "semantic_hash": ""
   },
   "tests/Feature/ArabicApiTest.php": {
@@ -1452,9 +1452,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/LearningProgressController.php": {
-    "mtime": 1794812551.331669,
-    "seen": 1794813011.937656,
-    "ast_hash": "b316836d07e7f905503cf8920fcace36",
+    "mtime": 1794814047.3639123,
+    "seen": 1794814174.976846,
+    "ast_hash": "4ee77054e43e0f0a9f5da11a5188449b",
     "semantic_hash": ""
   },
   "app/Http/Controllers/CertificateController.php": {
@@ -1464,15 +1464,15 @@
     "semantic_hash": ""
   },
   "app/Models/Certificate.php": {
-    "mtime": 1794812474.4899664,
-    "seen": 1794813011.937656,
-    "ast_hash": "c3e61de0518e0f3df04f1ddaefa936e1",
+    "mtime": 1794814047.3279097,
+    "seen": 1794814174.976846,
+    "ast_hash": "b9e24ba23929daa303a09dbce1efd4f1",
     "semantic_hash": ""
   },
   "app/Services/CertificateService.php": {
-    "mtime": 1794812551.2496634,
-    "seen": 1794813011.937656,
-    "ast_hash": "7e479ff8dcb4229c392f2c81646bab88",
+    "mtime": 1794814037.5400505,
+    "seen": 1794814174.976846,
+    "ast_hash": "dad6890b9b8dfcdfa21d4395975aba30",
     "semantic_hash": ""
   },
   "database/migrations/2026_11_16_100000_add_watch_tracking_to_lecture_progress.php": {
@@ -1494,9 +1494,21 @@
     "semantic_hash": ""
   },
   "tests/Feature/WatchProgressTest.php": {
-    "mtime": 1794812864.4781754,
-    "seen": 1794813011.937656,
-    "ast_hash": "1ec11700717b7b1993a068b7a194da90",
+    "mtime": 1794814118.1655498,
+    "seen": 1794814174.9773562,
+    "ast_hash": "7b67d9d6c1e9c6553619813e33deb0d3",
+    "semantic_hash": ""
+  },
+  "app/Notifications/CertificateIssued.php": {
+    "mtime": 1794814037.679046,
+    "seen": 1794814174.976846,
+    "ast_hash": "32e5be2be4b3687942c06e34acba882b",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_11_16_200000_add_issued_by_to_certificates.php": {
+    "mtime": 1794814037.3845367,
+    "seen": 1794814174.976846,
+    "ast_hash": "92f2e8fd8753a26bee221ec3738bd7bc",
     "semantic_hash": ""
   },
   "package-lock.json": {

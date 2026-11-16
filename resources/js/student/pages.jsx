@@ -508,7 +508,7 @@ function LectureTimeline({ lectures, courseId, openLectureId }) {
     return (
         <>
         <ProgressBar done={completedCount} total={lectures.length} />
-        {completedCount === lectures.length && <CertificateAction courseId={courseId} />}
+        <CourseCertificate courseId={courseId} />
         <ol className="timeline">
             {lectures.map((lecture, index) => {
                 const when = formatDateTime(lecture.starts_at);
@@ -569,36 +569,20 @@ function LectureTimeline({ lectures, courseId, openLectureId }) {
     );
 }
 
-/** Shown once every lecture is completed: issues the certificate, then links to it. */
-function CertificateAction({ courseId }) {
-    const [state, setState] = useState({ loading: false, url: '', error: '' });
+/** Shown only after the teacher has given the student a certificate. */
+function CourseCertificate({ courseId }) {
+    const { data } = useResource(`/api/student/courses/${courseId}/certificate`);
 
-    async function issue() {
-        setState({ loading: true, url: '', error: '' });
-        try {
-            await ensureCsrf();
-            const response = await http.post(`/api/student/courses/${courseId}/certificate`);
-            setState({ loading: false, url: response.data.data.url, error: '' });
-        } catch (error) {
-            setState({ loading: false, url: '', error: errorText(error) });
-        }
-    }
+    if (!data) return null;
 
     return (
         <div className="certificate-cta">
             <Icon name="check" size={22} />
             <div>
-                <strong>{t("You completed this course")}</strong>
+                <strong>{t("Your teacher gave you a certificate")}</strong>
                 <p className="muted small">{t("Your certificate of completion is ready. You can print it or save it as a PDF.")}</p>
-                <Alert type="error">{state.error}</Alert>
             </div>
-            {state.url ? (
-                <a className="btn btn-primary" href={state.url} target="_blank" rel="noopener">{t("Open certificate")}</a>
-            ) : (
-                <button type="button" className="btn btn-primary" onClick={issue} disabled={state.loading}>
-                    {state.loading ? t("Preparing…") : t("Get your certificate")}
-                </button>
-            )}
+            <a className="btn btn-primary" href={data.url} target="_blank" rel="noopener">{t("Open certificate")}</a>
         </div>
     );
 }

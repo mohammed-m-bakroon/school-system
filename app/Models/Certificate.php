@@ -10,6 +10,7 @@ class Certificate extends Model
     protected $fillable = [
         'student_id',
         'course_id',
+        'issued_by_teacher_id',
         'code',
         'student_name',
         'course_title',
@@ -31,6 +32,11 @@ class Certificate extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    public function issuedBy(): BelongsTo
+    {
+        return $this->belongsTo(Teacher::class, 'issued_by_teacher_id');
     }
 
     /** Public page that shows (and prints) the certificate. */

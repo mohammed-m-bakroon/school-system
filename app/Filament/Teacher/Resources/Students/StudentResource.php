@@ -56,6 +56,8 @@ class StudentResource extends Resource
 
         return parent::getEloquentQuery()
             ->whereHas('enrollments', fn (Builder $query) => $query->where('course_id', $courseId))
+            // Only the certificate for this teacher's course.
+            ->with(['certificates' => fn ($query) => $query->where('course_id', $courseId)])
             // Progress in this teacher's course only.
             ->withCount(['lectureProgress as completed_lectures_count' => fn (Builder $query) => $query
                 ->whereNotNull('completed_at')

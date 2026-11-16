@@ -1,17 +1,17 @@
 # Graph Report - school-system  (2026-11-16)
 
 ## Corpus Check
-- 249 files · ~47,862 words
+- 251 files · ~48,377 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 22 file(s) not represented in the graph (top: (none) 17, .example 2, .xml 1)
 
 ## Summary
-- 1662 nodes · 4035 edges · 102 communities (59 shown, 43 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 61 edges (avg confidence: 0.85)
+- 1692 nodes · 4111 edges · 111 communities (56 shown, 55 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 64 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9c6f6733`
+- Built from commit: `53dc897c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,10 +24,10 @@
 - Lecture
 - Filament\Tables\Table
 - Illuminate\Database\Schema\Blueprint
-- Contact
+- Illuminate\Database\Eloquent\Model
 - package.json
 - Filament\Tables\Table
-- TeacherResource
+- PaymentMethodResource
 - CourseStatus
 - Filament List Pages
 - Filament Edit Pages
@@ -37,15 +37,15 @@
 - Illuminate\Foundation\Http\FormRequest
 - Laravel README Concepts
 - Filament\Resources\Pages\CreateRecord
-- web.php
+- Lecture
 - CoursePolicy
-- Illuminate\Database\Eloquent\Model
+- Illuminate\Database\Eloquent\Relations\BelongsTo
 - Composer Metadata
 - Composer Scripts
 - Composer Dev Dependencies
 - Teacher
 - AuditFixesTest
-- Illuminate\Support\Str
+- AuditFixesTest.php
 - Composer Config
 - PaymentTest
 - QuizQuestion
@@ -55,34 +55,34 @@
 - PSR-4 Autoload
 - Test Autoload
 - Laravel Package Discovery
+- AdminPanelProvider.php
 - QuizForm.php
-- LectureVideoFields.php
-- Announcement
-- QuizTest
+- PaymentReviewed
+- WatchProgressTest
 - LectureProgress
 - SecurityFixesTest
 - LectureVideoTest
 - CreateSuperAdmin.php
 - AdminResource
-- Filament/Resources/Students/Schemas/StudentForm.php
-- AdminForm.php
+- Certificate
+- Announcement
 - CourseCatalogServiceInterface
 - api.php
-- bootstrap/app.php
+- Teacher/Resources/Students/Tables/StudentsTable.php
 - PaymentResource
 - StudentAuthController
 - DatabaseSeeder
 - AdminPolicy
 - CLAUDE.md
-- Filament\Forms\Components\TextInput
-- UniqueAccountEmail
-- ListPayments.php
+- Filament\Schemas\Schema
+- QuizTest
+- PaymentService
 - Course
-- PaymentPolicy
+- App\Filament\Teacher\Widgets\TeacherOverview
 - Quiz
-- StudentAuthController.php
+- Controller
 - QuizPolicy
-- QuizAttempt
+- Illuminate\Http\JsonResponse
 - QuizResource
 - AnnouncementTest
 - TestCase
@@ -93,40 +93,49 @@
 - 2026_11_16_100000_add_watch_tracking_to_lecture_progress.php
 - PaymentMethod
 - Illuminate\Database\Migrations\Migration
+- AnnouncementPolicy
 - 2026_11_10_100000_add_roles_and_two_factor_to_accounts.php
+- StudentResource
 - 0001_01_01_000000_create_users_table.php
 - 0001_01_01_000002_create_jobs_table.php
 - 2026_11_13_300000_create_quizzes_tables.php
 - 2026_11_13_400000_create_announcements_table.php
 - 2026_11_14_100000_create_payment_methods_table.php
+- ContactServiceInterface
 - 0001_01_01_000001_create_cache_table.php
 - 2026_11_12_100000_add_email_verified_at_to_students.php
 - 2026_11_12_200000_add_video_to_lectures.php
 - CourseStatusTest.php
+- .enrollments
+- QuizAttemptPolicy
+- LectureProgressTest
+- 2026_11_16_200000_add_issued_by_to_certificates.php
+- Announcement.php
+- StudentsTable
 
 ## God Nodes (most connected - your core abstractions)
-1. `Student` - 87 edges
-2. `Course` - 73 edges
-3. `Teacher` - 72 edges
-4. `Admin` - 66 edges
+1. `Student` - 79 edges
+2. `Teacher` - 70 edges
+3. `Admin` - 66 edges
+4. `Course` - 65 edges
 5. `t()` - 57 edges
 6. `Payment` - 42 edges
-7. `Lecture` - 39 edges
-8. `errorText()` - 32 edges
+7. `Lecture` - 38 edges
+8. `errorText()` - 30 edges
 9. `Announcement` - 29 edges
-10. `SchoolException` - 27 edges
+10. `SchoolException` - 28 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `robots.txt Allow-All Crawler Policy` --conceptually_related_to--> `Laravel Framework`  [INFERRED]
   public/robots.txt → README.md
-- `LectureProgressTest` --references--> `Course`  [EXTRACTED]
-  tests/Feature/LectureProgressTest.php → app/Models/Course.php
-- `QuizTest` --references--> `Course`  [EXTRACTED]
-  tests/Feature/QuizTest.php → app/Models/Course.php
-- `WatchProgressTest` --references--> `Course`  [EXTRACTED]
-  tests/Feature/WatchProgressTest.php → app/Models/Course.php
 - `LectureProgressTest` --references--> `Student`  [EXTRACTED]
   tests/Feature/LectureProgressTest.php → app/Models/Student.php
+- `QuizTest` --references--> `Student`  [EXTRACTED]
+  tests/Feature/QuizTest.php → app/Models/Student.php
+- `PaymentTest` --references--> `PaymentMethod`  [EXTRACTED]
+  tests/Feature/PaymentTest.php → app/Models/PaymentMethod.php
+- `{closure#1}()` --references--> `StudentResetPassword`  [EXTRACTED]
+  tests/Feature/AuditFixesTest.php → app/Notifications/StudentResetPassword.php
 
 ## Import Cycles
 - None detected.
@@ -134,63 +143,59 @@
 ## Hyperedges (group relationships)
 - **Laravel Core Framework Features** — readme_routing_engine, readme_dependency_injection_container, readme_session_storage, readme_cache_storage, readme_eloquent_orm, readme_schema_migrations, readme_queues, readme_event_broadcasting [EXTRACTED 1.00]
 
-## Communities (102 total, 43 thin omitted)
+## Communities (111 total, 55 thin omitted)
 
 ### Community 0 - "Student"
-Cohesion: 0.13
-Nodes (3): {closure#1}(), Student, StudentAccountService
+Cohesion: 0.09
+Nodes (6): CreateSuperAdmin, {closure#2}(), Student, UniqueAccountEmail, StudentAccountServiceInterface, StudentAccountService
 
 ### Community 1 - "React Student Portal"
 Cohesion: 0.06
-Nodes (112): react, react-router-dom, AnnouncementsPage(), ensureCsrf(), errorText(), http, App(), AuthContext (+104 more)
+Nodes (111): react, react-router-dom, AnnouncementsPage(), ensureCsrf(), errorText(), http, App(), AuthContext (+103 more)
 
 ### Community 2 - "AdminRole"
-Cohesion: 0.05
-Nodes (12): AdminRole, Staff, SuperAdmin, PaymentStatus, Approved, Pending, Rejected, TeacherOverview (+4 more)
+Cohesion: 0.12
+Nodes (8): AdminRole, Staff, SuperAdmin, PaymentStatus, Approved, Pending, Rejected, RolesAndTwoFactorTest
 
 ### Community 3 - "Payment"
 Cohesion: 0.13
 Nodes (14): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#10}(), {closure#2}(), {closure#3}(), {closure#4}() (+6 more)
 
 ### Community 4 - "Illuminate\Contracts\Auth\Authenticatable"
-Cohesion: 0.16
-Nodes (3): PaymentMethodPolicy, StudentPolicy, TeacherPolicy
+Cohesion: 0.15
+Nodes (3): ContactPolicy, PaymentPolicy, TeacherPolicy
 
 ### Community 5 - "Lecture"
-Cohesion: 0.05
-Nodes (19): AlreadyEnrolledException, CourseNotEnrollableException, SchoolException, VdoCipherUpload, DeleteVdoCipherVideo, {closure#1}(), {closure#2}(), {closure#3}() (+11 more)
+Cohesion: 0.06
+Nodes (17): AlreadyEnrolledException, CourseNotEnrollableException, SchoolException, VdoCipherUpload, EnrollmentService, {closure#1}(), {closure#2}(), {closure#3}() (+9 more)
 
 ### Community 6 - "Filament\Tables\Table"
-Cohesion: 0.10
-Nodes (12): ResetTwoFactorAction, {closure#1}(), LecturesTable, StudentsTable, {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}() (+4 more)
+Cohesion: 0.15
+Nodes (8): {closure#1}(), CoursesTable, LecturesTable, StudentsTable, {closure#1}(), {closure#2}(), {closure#3}(), LecturesTable
 
 ### Community 7 - "Illuminate\Database\Schema\Blueprint"
 Cohesion: 0.31
 Nodes (7): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}()
 
-### Community 8 - "Contact"
-Cohesion: 0.14
-Nodes (6): {closure#1}(), {closure#2}(), Contact, ContactPolicy, ContactService, ContactServiceInterface
+### Community 8 - "Illuminate\Database\Eloquent\Model"
+Cohesion: 0.17
+Nodes (6): {closure#1}(), {closure#2}(), ResetTwoFactorAction, {closure#1}(), {closure#2}(), Contact
 
 ### Community 9 - "package.json"
 Cohesion: 0.09
 Nodes (30): dependencies, gsap@^3.15.1, lenis@^1.3.27, react@^19.3.1, react-dom@^19.3.1, react-router-dom@^7.18.5, @vitejs/plugin-react@^5.2.0, devDependencies (+22 more)
 
 ### Community 10 - "Filament\Tables\Table"
-Cohesion: 0.12
-Nodes (7): AnnouncementForm, AnnouncementResource, CourseResource, CourseForm, CoursesTable, AnnouncementsTable, AnnouncementResource
-
-### Community 11 - "TeacherResource"
 Cohesion: 0.10
-Nodes (6): PaymentMethodResource, StudentForm, TeacherForm, TeachersTable, TeacherResource, LectureForm
+Nodes (10): AnnouncementForm, AdminsTable, AnnouncementResource, ContactsTable, CourseResource, TeachersTable, TeacherResource, AnnouncementsTable (+2 more)
 
 ### Community 12 - "CourseStatus"
-Cohesion: 0.10
-Nodes (8): CourseStatus, Active, Expired, Soon, CourseFactory, StudentFactory, TeacherFactory, UserFactory
+Cohesion: 0.15
+Nodes (4): CourseFactory, StudentFactory, TeacherFactory, UserFactory
 
 ### Community 13 - "Filament List Pages"
-Cohesion: 0.07
-Nodes (14): ListAdmins, ListAnnouncements, ListContacts, ListCourses, ListLectures, ListPaymentMethods, ListPayments, ListQuizzes (+6 more)
+Cohesion: 0.08
+Nodes (13): ListAdmins, ListAnnouncements, ListContacts, ListCourses, ListLectures, ListPaymentMethods, ListQuizzes, ListStudents (+5 more)
 
 ### Community 14 - "Filament Edit Pages"
 Cohesion: 0.08
@@ -209,16 +214,12 @@ Cohesion: 0.14
 Nodes (15): robots.txt Allow-All Crawler Policy, Cache Storage, Code of Conduct, Dependency Injection Container, Eloquent ORM, Real-time Event Broadcasting, Laracasts, Laravel Framework (+7 more)
 
 ### Community 20 - "Filament\Resources\Pages\CreateRecord"
-Cohesion: 0.10
-Nodes (10): CreateAdmin, CreateAnnouncement, CreateCourse, CreateLecture, CreatePaymentMethod, CreateQuiz, CreateStudent, CreateTeacher (+2 more)
+Cohesion: 0.12
+Nodes (9): CreateAdmin, CreateAnnouncement, CreateCourse, CreateLecture, CreatePaymentMethod, CreateQuiz, CreateStudent, CreateTeacher (+1 more)
 
-### Community 21 - "web.php"
-Cohesion: 0.15
-Nodes (4): CertificateController, SecurityHeaders, SetLocaleFromHeader, {closure#1}()
-
-### Community 23 - "Illuminate\Database\Eloquent\Model"
-Cohesion: 0.10
-Nodes (4): {closure#1}(), {closure#2}(), Certificate, Enrollment
+### Community 21 - "Lecture"
+Cohesion: 0.13
+Nodes (7): DeleteVdoCipherVideo, {closure#1}(), {closure#2}(), {closure#3}(), Lecture, LectureServiceInterface, LectureService
 
 ### Community 24 - "Composer Metadata"
 Cohesion: 0.22
@@ -233,12 +234,12 @@ Cohesion: 0.25
 Nodes (8): require-dev, fakerphp/faker, laravel/pail, laravel/pint, laravel/sail, mockery/mockery, nunomaduro/collision, phpunit/phpunit
 
 ### Community 27 - "Teacher"
-Cohesion: 0.13
-Nodes (8): {closure#2}(), Admin, {closure#1}(), {closure#2}(), HasPublicPhoto, LowercasesEmail, Teacher, User
+Cohesion: 0.10
+Nodes (10): {closure#2}(), {closure#1}(), Admin, {closure#1}(), {closure#2}(), HasPublicPhoto, {closure#1}(), LowercasesEmail (+2 more)
 
-### Community 29 - "Illuminate\Support\Str"
-Cohesion: 0.18
-Nodes (3): Gender, Female, Male
+### Community 29 - "AuditFixesTest.php"
+Cohesion: 0.09
+Nodes (9): CourseStatus, Active, Expired, Soon, CreateLecture, StudentResetPassword, {closure#1}(), {closure#1}() (+1 more)
 
 ### Community 30 - "Composer Config"
 Cohesion: 0.29
@@ -249,8 +250,8 @@ Cohesion: 0.43
 Nodes (3): {closure#3}(), {closure#4}(), QuizQuestion
 
 ### Community 33 - "Teacher/Resources/Students/StudentResource.php"
-Cohesion: 0.10
-Nodes (13): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), StudentResource, StudentsTable, {closure#1}() (+5 more)
+Cohesion: 0.13
+Nodes (14): {closure#1}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#3}(), {closure#4}(), {closure#6}() (+6 more)
 
 ### Community 35 - "Composer Requirements"
 Cohesion: 0.33
@@ -268,85 +269,81 @@ Nodes (3): autoload-dev, psr-4, Tests\\
 Cohesion: 0.67
 Nodes (3): extra, laravel, dont-discover
 
-### Community 50 - "QuizForm.php"
-Cohesion: 0.22
-Nodes (6): {closure#3}(), {closure#4}(), {closure#7}(), {closure#1}(), {closure#3}(), {closure#4}()
+### Community 51 - "QuizForm.php"
+Cohesion: 0.08
+Nodes (19): {closure#1}(), LectureVideoType, Url, VdoCipher, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}() (+11 more)
 
-### Community 51 - "LectureVideoFields.php"
-Cohesion: 0.21
-Nodes (9): {closure#1}(), LectureVideoType, Url, VdoCipher, {closure#1}(), {closure#2}(), {closure#5}(), {closure#6}() (+1 more)
+### Community 52 - "PaymentReviewed"
+Cohesion: 0.15
+Nodes (5): {closure#1}(), QueuedEmail, NewAnnouncement, PaymentReviewed, StudentVerifyEmail
 
-### Community 52 - "Announcement"
-Cohesion: 0.06
-Nodes (15): {closure#1}(), SendAnnouncementEmails, Announcement, {closure#1}(), QueuedEmail, NewAnnouncement, PaymentReviewed, StudentResetPassword (+7 more)
+### Community 59 - "Certificate"
+Cohesion: 0.16
+Nodes (3): Certificate, CertificateIssued, CertificateService
 
-### Community 58 - "AdminResource"
+### Community 60 - "Announcement"
 Cohesion: 0.20
-Nodes (3): AdminResource, AdminForm, AdminsTable
-
-### Community 60 - "AdminForm.php"
-Cohesion: 0.25
-Nodes (3): {closure#1}(), {closure#7}(), {closure#8}()
+Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), SendAnnouncementEmails, Announcement, AnnouncementService, {closure#1}(), {closure#2}()
 
 ### Community 61 - "CourseCatalogServiceInterface"
 Cohesion: 0.18
 Nodes (4): CatalogController, CourseResource, TeacherResource, CourseCatalogServiceInterface
 
 ### Community 62 - "api.php"
-Cohesion: 0.15
+Cohesion: 0.18
 Nodes (3): {closure#8}(), LearningProgressController, LecturePlaybackController
 
-### Community 63 - "bootstrap/app.php"
-Cohesion: 0.23
-Nodes (5): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}()
+### Community 63 - "Teacher/Resources/Students/Tables/StudentsTable.php"
+Cohesion: 0.18
+Nodes (10): {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#5}(), {closure#7}() (+2 more)
 
 ### Community 64 - "PaymentResource"
-Cohesion: 0.14
-Nodes (3): PaymentResource, PaymentInfolist, PaymentsTable
+Cohesion: 0.09
+Nodes (6): {closure#2}(), {closure#4}(), ListPayments, PaymentResource, PaymentInfolist, PaymentsTable
 
 ### Community 65 - "StudentAuthController"
-Cohesion: 0.15
-Nodes (5): StudentAuthController, {closure#1}(), StudentProfileUpdateRequest, StudentResource, StudentAccountServiceInterface
+Cohesion: 0.13
+Nodes (5): StudentAuthController, {closure#1}(), StudentProfileUpdateRequest, StudentRegisterRequest, StudentResource
 
-### Community 70 - "Filament\Forms\Components\TextInput"
-Cohesion: 0.18
-Nodes (3): ContactForm, LectureForm, StudentForm
+### Community 70 - "Filament\Schemas\Schema"
+Cohesion: 0.06
+Nodes (16): Gender, Female, Male, PhotoUpload, {closure#1}(), {closure#7}(), {closure#8}(), ContactForm (+8 more)
 
-### Community 71 - "UniqueAccountEmail"
-Cohesion: 0.11
-Nodes (5): CreateSuperAdmin, {closure#2}(), {closure#1}(), StudentRegisterRequest, UniqueAccountEmail
+### Community 72 - "PaymentService"
+Cohesion: 0.20
+Nodes (4): {closure#1}(), StudentPaymentController, EnrollmentServiceInterface, PaymentService
 
 ### Community 73 - "Course"
-Cohesion: 0.09
-Nodes (4): {closure#1}(), {closure#2}(), Course, CertificateService
+Cohesion: 0.14
+Nodes (3): {closure#1}(), {closure#2}(), Course
 
 ### Community 75 - "Quiz"
-Cohesion: 0.23
+Cohesion: 0.29
 Nodes (3): {closure#2}(), {closure#1}(), Quiz
 
-### Community 76 - "StudentAuthController.php"
+### Community 76 - "Controller"
 Cohesion: 0.17
-Nodes (6): {closure#1}(), StudentAnnouncementController, StudentPaymentController, StudentQuizController, StudentVerificationController, Controller
+Nodes (4): {closure#1}(), StudentAnnouncementController, StudentVerificationController, Controller
 
-### Community 78 - "QuizAttempt"
-Cohesion: 0.13
-Nodes (7): {closure#3}(), QuizAttempt, QuizAttemptPolicy, {closure#1}(), {closure#2}(), {closure#3}(), QuizService
+### Community 78 - "Illuminate\Http\JsonResponse"
+Cohesion: 0.17
+Nodes (5): {closure#3}(), StudentQuizController, QuizAttempt, {closure#3}(), QuizService
 
 ### Community 79 - "QuizResource"
 Cohesion: 0.12
-Nodes (5): QuizForm, QuizResource, QuizzesTable, CreateQuiz, QuizResource
+Nodes (4): QuizForm, QuizResource, CreateQuiz, QuizResource
 
 ### Community 81 - "TestCase"
-Cohesion: 0.07
-Nodes (8): ArabicApiTest, LectureProgressTest, {closure#1}(), {closure#2}(), {closure#3}(), PanelAccessTest, StudentApiTest, TestCase
+Cohesion: 0.11
+Nodes (6): ArabicApiTest, {closure#1}(), {closure#2}(), {closure#3}(), PanelAccessTest, TestCase
 
 ### Community 86 - "2026_11_16_100000_add_watch_tracking_to_lecture_progress.php"
 Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 87 - "PaymentMethod"
-Cohesion: 0.27
-Nodes (4): {closure#1}(), {closure#1}(), {closure#1}(), PaymentMethod
+Cohesion: 0.17
+Nodes (4): {closure#1}(), {closure#1}(), PaymentMethod, PaymentMethodPolicy
 
 ### Community 93 - "2026_11_10_100000_add_roles_and_two_factor_to_accounts.php"
 Cohesion: 0.29
@@ -373,24 +370,24 @@ Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ## Knowledge Gaps
-- **22 isolated node(s):** `Staff`, `SuperAdmin`, `Approved`, `Pending`, `Rejected` (+17 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 423 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **43 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **22 isolated node(s):** `Active`, `Expired`, `Soon`, `Staff`, `SuperAdmin` (+17 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 427 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **55 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Student` connect `Student` to `AdminRole`, `Illuminate\Contracts\Auth\Authenticatable`, `Lecture`, `Filament\Tables\Table`, `CourseStatus`, `Illuminate\Foundation\Http\FormRequest`, `Teacher`, `AuditFixesTest`, `Illuminate\Support\Str`, `PaymentTest`, `Teacher/Resources/Students/StudentResource.php`, `Announcement`, `QuizTest`, `LectureProgress`, `Filament/Resources/Students/Schemas/StudentForm.php`, `api.php`, `StudentAuthController`, `ListPayments.php`, `Course`, `Quiz`, `StudentAuthController.php`, `QuizAttempt`, `TestCase`?**
-  _High betweenness centrality (0.115) - this node is a cross-community bridge._
-- **What connects `Staff`, `SuperAdmin`, `Approved` to the rest of the system?**
+- **Why does `Student` connect `Student` to `Lecture`, `Filament\Tables\Table`, `CourseStatus`, `Illuminate\Foundation\Http\FormRequest`, `Teacher`, `AuditFixesTest`, `AuditFixesTest.php`, `PaymentTest`, `WatchProgressTest`, `LectureProgress`, `Announcement`, `api.php`, `Teacher/Resources/Students/Tables/StudentsTable.php`, `PaymentResource`, `StudentAuthController`, `Filament\Schemas\Schema`, `QuizTest`, `PaymentService`, `Course`, `App\Filament\Teacher\Widgets\TeacherOverview`, `Quiz`, `Controller`, `Illuminate\Http\JsonResponse`, `TestCase`, `.enrollments`, `LectureProgressTest`?**
+  _High betweenness centrality (0.103) - this node is a cross-community bridge._
+- **What connects `Active`, `Expired`, `Soon` to the rest of the system?**
   _22 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Student` be split into smaller, more focused modules?**
-  _Cohesion score 0.12535612535612536 - nodes in this community are weakly interconnected._
-- **Why does `Course` connect `Course` to `Student`, `StudentAuthController`, `AdminRole`, `Lecture`, `ListPayments.php`, `Filament\Tables\Table`, `StudentAuthController.php`, `CourseStatus`, `Contact`, `TestCase`, `Illuminate\Database\Eloquent\Model`, `QuizTest`, `CoursePolicy`, `PaymentMethod`, `Teacher`, `CourseCatalogServiceInterface`, `api.php`, `PaymentTest`?**
-  _High betweenness centrality (0.105) - this node is a cross-community bridge._
+  _Cohesion score 0.09206349206349207 - nodes in this community are weakly interconnected._
+- **Why does `Teacher` connect `Teacher` to `Student`, `Illuminate\Contracts\Auth\Authenticatable`, `Filament\Tables\Table`, `Filament\Tables\Table`, `CourseStatus`, `Contact`, `Lecture`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `AuditFixesTest.php`, `Teacher/Resources/Students/StudentResource.php`, `AdminPanelProvider.php`, `QuizForm.php`, `Announcement`, `CourseCatalogServiceInterface`, `Filament\Schemas\Schema`, `App\Filament\Teacher\Widgets\TeacherOverview`, `Quiz`, `QuizResource`, `TestCase`, `LectureResource`?**
+  _High betweenness centrality (0.075) - this node is a cross-community bridge._
 - **Should `React Student Portal` be split into smaller, more focused modules?**
-  _Cohesion score 0.05815602836879433 - nodes in this community are weakly interconnected._
-- **Why does `Teacher` connect `Teacher` to `Student`, `AdminRole`, `Illuminate\Contracts\Auth\Authenticatable`, `Lecture`, `Filament\Tables\Table`, `Filament\Tables\Table`, `CourseStatus`, `Illuminate\Database\Eloquent\Model`, `Illuminate\Support\Str`, `Teacher/Resources/Students/StudentResource.php`, `QuizForm.php`, `Announcement`, `CourseCatalogServiceInterface`, `UniqueAccountEmail`, `Course`, `Quiz`, `QuizResource`, `TestCase`, `LectureResource`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+  _Cohesion score 0.058478931140801646 - nodes in this community are weakly interconnected._
+- **Why does `Course` connect `Course` to `Student`, `Lecture`, `Illuminate\Database\Eloquent\Model`, `Filament\Tables\Table`, `CourseStatus`, `Contact`, `CoursePolicy`, `Teacher`, `AuditFixesTest.php`, `PaymentTest`, `CourseCatalogServiceInterface`, `PaymentResource`, `StudentAuthController`, `QuizTest`, `PaymentService`, `App\Filament\Teacher\Widgets\TeacherOverview`, `Illuminate\Http\JsonResponse`, `TestCase`, `LectureProgressTest`?**
+  _High betweenness centrality (0.071) - this node is a cross-community bridge._
 - **Should `AdminRole` be split into smaller, more focused modules?**
-  _Cohesion score 0.051560379918588875 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12043010752688173 - nodes in this community are weakly interconnected._

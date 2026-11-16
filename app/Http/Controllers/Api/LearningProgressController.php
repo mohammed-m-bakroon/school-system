@@ -72,7 +72,7 @@ class LearningProgressController extends Controller
         ]]);
     }
 
-    /** Issues (or returns) the certificate once every lecture is completed. */
+    /** The certificate the teacher gave for this course, or null. */
     public function certificate(Request $request, Course $course, CertificateService $certificates): JsonResponse
     {
         /** @var Student $student */
@@ -80,9 +80,9 @@ class LearningProgressController extends Controller
 
         Gate::forUser($student)->authorize('viewLectures', $course);
 
-        $certificate = $certificates->issue($student, $course);
+        $certificate = $certificates->find($student, $course);
 
-        return response()->json(['data' => [
+        return response()->json(['data' => $certificate === null ? null : [
             'code' => $certificate->code,
             'url' => $certificate->url(),
             'issued_at' => $certificate->issued_at->toIso8601String(),

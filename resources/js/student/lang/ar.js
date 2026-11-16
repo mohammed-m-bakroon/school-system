@@ -218,11 +218,9 @@ export const AR = {
     'Continuing from {time}, where you stopped last time.': 'نتابع من {time}، حيث توقفت آخر مرة.',
     'Watch at least 90% of the video to complete this lecture.': 'شاهد 90% على الأقل من الفيديو لإكمال هذه المحاضرة.',
     'Continue where you left off': 'تابع من حيث توقفت',
-    'You completed this course': 'لقد أكملت هذه الدورة',
+    'Your teacher gave you a certificate': 'منحك معلمك شهادة إتمام',
     'Your certificate of completion is ready. You can print it or save it as a PDF.': 'شهادة الإتمام جاهزة. يمكنك طباعتها أو حفظها كملف PDF.',
-    'Get your certificate': 'احصل على شهادتك',
     'Open certificate': 'عرض الشهادة',
-    'Preparing…': 'جارٍ التجهيز…',
     'My certificates': 'شهاداتي',
     'This video is protected and watermarked with your account. Please do not record or share it.': 'هذا الفيديو محمي ويحمل علامة مائية باسم حسابك. يرجى عدم تسجيله أو مشاركته.',
 

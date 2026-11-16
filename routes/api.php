@@ -55,7 +55,6 @@ Route::prefix('student')->group(function () {
         Route::post('/lectures/{lecture}/watch', [LearningProgressController::class, 'watch'])
             ->middleware('throttle:lecture-watch');
         Route::get('/continue-watching', [LearningProgressController::class, 'continueWatching']);
-        Route::post('/courses/{course}/certificate', [LearningProgressController::class, 'certificate'])
-            ->middleware('throttle:enroll');
+        Route::get('/courses/{course}/certificate', [LearningProgressController::class, 'certificate']);
     });
 });

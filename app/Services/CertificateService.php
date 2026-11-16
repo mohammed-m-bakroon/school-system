@@ -5,70 +5,72 @@ namespace App\Services;
 use App\Exceptions\SchoolException;
 use App\Models\Certificate;
 use App\Models\Course;
-use App\Models\LectureProgress;
 use App\Models\Student;
+use App\Models\Teacher;
+use App\Notifications\CertificateIssued;
 use Illuminate\Database\UniqueConstraintViolationException;
 
+/**
+ * Certificates are given by the course's teacher, who decides when a
+ * student has earned one. Watch progress is shown to help them decide but
+ * does not issue anything by itself.
+ */
 class CertificateService
 {
     /** Letters and digits that cannot be misread (no 0/O, 1/I/L). */
     private const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-    public function hasCompleted(Student $student, Course $course): bool
+    public function find(Student $student, Course $course): ?Certificate
     {
-        $total = $course->lectures()->count();
-
-        if ($total === 0) {
-            return false;
-        }
-
-        $completed = LectureProgress::query()
+        return Certificate::query()
             ->where('student_id', $student->id)
-            ->whereNotNull('completed_at')
-            ->whereHas('lecture', fn ($query) => $query->where('course_id', $course->id))
-            ->count();
-
-        return $completed >= $total;
+            ->where('course_id', $course->id)
+            ->first();
     }
 
-    /**
-     * The student's certificate for the course, issued the first time they
-     * ask after completing every lecture. Once issued it is kept, even if
-     * the teacher adds lectures later.
-     */
-    public function issue(Student $student, Course $course): Certificate
+    /** Gives the student a certificate for the course and emails them the link. */
+    public function issue(Student $student, Course $course, ?Teacher $teacher = null): Certificate
     {
-        $existing = $this->find($student, $course);
-
-        if ($existing) {
-            return $existing;
+        if ($teacher && $teacher->course_id !== $course->id) {
+            throw new SchoolException('You can only give certificates for your own course.', 403);
         }
 
-        if (! $this->hasCompleted($student, $course)) {
-            throw new SchoolException('Complete every lecture in the course to get your certificate.');
+        if (! $student->enrollments()->where('course_id', $course->id)->exists()) {
+            throw new SchoolException('This student is not enrolled in this course.');
+        }
+
+        if ($this->find($student, $course)) {
+            throw new SchoolException('This student already has a certificate for this course.');
         }
 
         try {
-            return Certificate::query()->create([
+            $certificate = Certificate::query()->create([
                 'student_id' => $student->id,
                 'course_id' => $course->id,
+                'issued_by_teacher_id' => $teacher?->id,
                 'code' => $this->newCode(),
                 'student_name' => $student->name,
                 'course_title' => $course->title,
                 'issued_at' => now(),
             ]);
         } catch (UniqueConstraintViolationException) {
-            // Two requests at once: the other one issued it.
-            return $this->find($student, $course) ?? throw new SchoolException('Please try again.');
+            // Clicked twice: the other request issued it.
+            throw new SchoolException('This student already has a certificate for this course.');
         }
+
+        $student->notify(new CertificateIssued($certificate));
+
+        return $certificate;
     }
 
-    private function find(Student $student, Course $course): ?Certificate
+    /** Takes a certificate back. Its link stops working. */
+    public function revoke(Certificate $certificate, ?Teacher $teacher = null): void
     {
-        return Certificate::query()
-            ->where('student_id', $student->id)
-            ->where('course_id', $course->id)
-            ->first();
+        if ($teacher && $teacher->course_id !== $certificate->course_id) {
+            throw new SchoolException('You can only give certificates for your own course.', 403);
+        }
+
+        $certificate->delete();
     }
 
     /** For example "K7QM-4XPA-9RTD". */

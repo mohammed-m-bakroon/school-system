@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Enums\Gender;
 use App\Enums\LectureVideoType;
+use App\Exceptions\SchoolException;
+use App\Filament\Teacher\Resources\Students\Pages\ListStudents;
 use App\Filament\Teacher\Widgets\LectureEngagement;
 use App\Filament\Teacher\Widgets\TeacherOverview;
 use App\Models\Certificate;
@@ -12,8 +14,11 @@ use App\Models\Lecture;
 use App\Models\LectureProgress;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Notifications\CertificateIssued;
+use App\Services\CertificateService;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -180,50 +185,100 @@ class WatchProgressTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_certificate_needs_every_lecture_completed(): void
+    private function teacher(): Teacher
     {
-        $this->actingAs($this->student, 'student')
-            ->withHeader('Accept-Language', 'ar')
-            ->postJson("/api/student/courses/{$this->course->id}/certificate")
-            ->assertStatus(422)
-            ->assertJsonPath('message', 'أكمل جميع محاضرات الدورة لتحصل على شهادتك.');
+        $teacher = Teacher::factory()->create(['course_id' => $this->course->id, 'is_active' => true]);
+        $this->actingAs($teacher, 'teacher');
+        Filament::setCurrentPanel('teacher');
 
+        return $teacher;
+    }
+
+    public function test_students_cannot_issue_their_own_certificate(): void
+    {
+        foreach ([$this->video, $this->reading] as $lecture) {
+            LectureProgress::query()->create(['student_id' => $this->student->id, 'lecture_id' => $lecture->id, 'completed_at' => now()]);
+        }
+
+        // Finishing every lecture does not issue anything by itself.
+        $this->actingAs($this->student, 'student')
+            ->getJson("/api/student/courses/{$this->course->id}/certificate")
+            ->assertOk()
+            ->assertJsonPath('data', null);
+
+        $this->postJson("/api/student/courses/{$this->course->id}/certificate")->assertStatus(405);
         $this->assertDatabaseCount('certificates', 0);
     }
 
-    public function test_completed_course_issues_one_certificate_with_a_public_page(): void
+    public function test_teacher_gives_a_certificate_and_the_student_is_emailed(): void
     {
-        foreach ([$this->video, $this->reading] as $lecture) {
-            LectureProgress::query()->create([
-                'student_id' => $this->student->id,
-                'lecture_id' => $lecture->id,
-                'completed_at' => now(),
-            ]);
-        }
+        Notification::fake();
+        $teacher = $this->teacher();
 
-        $first = $this->actingAs($this->student, 'student')
-            ->postJson("/api/student/courses/{$this->course->id}/certificate")
-            ->assertOk()
-            ->json('data');
-        $second = $this->postJson("/api/student/courses/{$this->course->id}/certificate")->json('data');
+        // The teacher decides: progress is not required.
+        Livewire::test(ListStudents::class)
+            ->assertTableActionVisible('giveCertificate', $this->student)
+            ->callTableAction('giveCertificate', $this->student)
+            ->assertNotified('Certificate given. The student was emailed the link.');
 
-        $this->assertSame($first['code'], $second['code']);
-        $this->assertMatchesRegularExpression('/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/', $first['code']);
-        $this->assertDatabaseCount('certificates', 1);
+        $certificate = Certificate::query()->sole();
+        $this->assertSame($teacher->id, $certificate->issued_by_teacher_id);
+        $this->assertMatchesRegularExpression('/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/', $certificate->code);
+        Notification::assertSentTo($this->student, CertificateIssued::class);
 
-        $this->getJson('/api/student/courses')->assertJsonPath('data.0.certificate_url', $first['url']);
+        $this->actingAs($this->student, 'student')
+            ->getJson("/api/student/courses/{$this->course->id}/certificate")
+            ->assertJsonPath('data.code', $certificate->code);
+        $this->getJson('/api/student/courses')->assertJsonPath('data.0.certificate_url', $certificate->url());
 
         // Anyone with the link can see it, without signing in.
         auth('student')->logout();
-        $this->get('/certificates/'.$first['code'])
+        $this->get('/certificates/'.$certificate->code)
             ->assertOk()
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
             ->assertSee('سارة أحمد')
             ->assertSee('Physics')
             ->assertSee('الطالبة')
-            ->assertSee($first['code']);
+            ->assertSee($certificate->code);
 
         $this->get('/certificates/AAAA-BBBB-CCCC')->assertNotFound();
+    }
+
+    public function test_teacher_can_take_a_certificate_back(): void
+    {
+        $teacher = $this->teacher();
+        $certificate = app(CertificateService::class)->issue($this->student, $this->course, $teacher);
+
+        Livewire::test(ListStudents::class)
+            ->assertTableActionHidden('giveCertificate', $this->student)
+            ->callTableAction('revokeCertificate', $this->student);
+
+        $this->assertDatabaseCount('certificates', 0);
+        $this->get('/certificates/'.$certificate->code)->assertNotFound();
+    }
+
+    public function test_a_student_gets_one_certificate_per_course(): void
+    {
+        $teacher = $this->teacher();
+        app(CertificateService::class)->issue($this->student, $this->course, $teacher);
+
+        $this->expectException(SchoolException::class);
+        app(CertificateService::class)->issue($this->student, $this->course, $teacher);
+    }
+
+    public function test_teachers_cannot_certify_other_courses_or_unenrolled_students(): void
+    {
+        $other = Teacher::factory()->create(['course_id' => Course::factory()->create()->id]);
+
+        try {
+            app(CertificateService::class)->issue($this->student, $this->course, $other);
+            $this->fail('Issued for another teacher\'s course.');
+        } catch (SchoolException $exception) {
+            $this->assertSame(403, $exception->status);
+        }
+
+        $this->expectException(SchoolException::class);
+        app(CertificateService::class)->issue(Student::factory()->create(), $this->course, $this->teacher());
     }
 
     public function test_certificate_keeps_the_name_it_was_issued_with(): void
