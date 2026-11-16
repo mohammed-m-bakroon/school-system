@@ -379,6 +379,24 @@ export const AR = {
     'Whole school': 'كل المدرسة',
     'New': 'جديد',
 
+    // ---- Messages ----
+    'Messages': 'الرسائل',
+    'Loading messages…': 'جارٍ تحميل الرسائل…',
+    'No teachers to message yet': 'لا يوجد معلمون لمراسلتهم بعد',
+    'Once you are enrolled in a course, you can message its teacher here.': 'بعد تسجيلك في دورة، يمكنك مراسلة معلمها من هنا.',
+    'Your teachers': 'معلموك',
+    'You: ': 'أنت: ',
+    'This teacher is not available to message.': 'لا يمكن مراسلة هذا المعلم.',
+    'Choose a teacher to start chatting.': 'اختر معلماً لبدء المحادثة.',
+    'Back to conversations': 'العودة إلى المحادثات',
+    'Connection lost. Reconnecting…': 'انقطع الاتصال. جارٍ إعادة الاتصال…',
+    'No messages yet. Ask {name} anything about the course.': 'لا توجد رسائل بعد. اسأل {name} عن أي شيء يخص الدورة.',
+    'Seen': 'تمت المشاهدة',
+    'Not sent. Tap to retry': 'لم تُرسل. اضغط لإعادة المحاولة',
+    'Your message was not sent. Check your connection and try again.': 'لم تُرسل رسالتك. تحقق من اتصالك وحاول مرة أخرى.',
+    'Write a message…': 'اكتب رسالة…',
+    'Send': 'إرسال',
+
     // ---- 404 ----
     'Page not found': 'الصفحة غير موجودة',
     'The page you are looking for does not exist or has moved.': 'الصفحة التي تبحث عنها غير موجودة أو تم نقلها.',

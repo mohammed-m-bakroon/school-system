@@ -402,9 +402,9 @@
     "semantic_hash": ""
   },
   "app/Http/Resources/StudentResource.php": {
-    "mtime": 1794477776.5862775,
-    "seen": 1794477929.021542,
-    "ast_hash": "4889bf6ccc474f108b3448afc1266cfc",
+    "mtime": 1794814872.7151773,
+    "seen": 1794814890.2515402,
+    "ast_hash": "1daa06bb2c5a3f2fae98f90e134376e1",
     "semantic_hash": ""
   },
   "app/Http/Resources/TeacherResource.php": {
@@ -516,9 +516,9 @@
     "semantic_hash": "1479ce947085a8c6bd2dd26db1fea29b"
   },
   "app/Providers/AppServiceProvider.php": {
-    "mtime": 1794812564.543424,
-    "seen": 1794813011.937656,
-    "ast_hash": "3a4ca032028e4b2fda7972e9de08c81f",
+    "mtime": 1794814578.9835052,
+    "seen": 1794814890.2515402,
+    "ast_hash": "d3b90818641bdb6b78afcbe3a990ca5f",
     "semantic_hash": ""
   },
   "app/Providers/Filament/AdminPanelProvider.php": {
@@ -762,9 +762,9 @@
     "semantic_hash": "d8eda274115af5fd2aaa8230af329ef7"
   },
   "resources/js/student/App.jsx": {
-    "mtime": 1794479619.8544412,
-    "seen": 1794479766.6932726,
-    "ast_hash": "96bed008475c9841271a323cc160581e",
+    "mtime": 1794814712.196761,
+    "seen": 1794814890.2525392,
+    "ast_hash": "e780c720258f5caa73f76071efc70d56",
     "semantic_hash": ""
   },
   "resources/js/student/RequireAuth.jsx": {
@@ -774,9 +774,9 @@
     "semantic_hash": "5961aa100459ebfeb845a4832f7a1ecf"
   },
   "resources/js/student/Shell.jsx": {
-    "mtime": 1794657840.6633646,
-    "seen": 1794658207.371043,
-    "ast_hash": "c576f5488d04c255e518ab3855df7de7",
+    "mtime": 1794814726.9302752,
+    "seen": 1794814890.2525392,
+    "ast_hash": "6afcc1997d33d99e0833e88311fbf79c",
     "semantic_hash": ""
   },
   "resources/js/student/api.js": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "resources/js/student/ui.jsx": {
-    "mtime": 1794484879.6465034,
-    "seen": 1794658207.371043,
-    "ast_hash": "fb7a494996eb6118129b3500b3396969",
+    "mtime": 1794814667.685089,
+    "seen": 1794814890.2525392,
+    "ast_hash": "ce34631f7ad0a6018d54204062aed07e",
     "semantic_hash": ""
   },
   "resources/views/student.blade.php": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1794814047.3289113,
-    "seen": 1794814174.9773562,
-    "ast_hash": "dddb2db35d22a272c9f354c76d5f061a",
+    "mtime": 1794814572.3511426,
+    "seen": 1794814890.2525392,
+    "ast_hash": "22f759d9cb44f019d451bc4b25b19d75",
     "semantic_hash": ""
   },
   "routes/console.php": {
@@ -1320,9 +1320,9 @@
     "semantic_hash": ""
   },
   "lang/ar.json": {
-    "mtime": 1794814047.3649151,
-    "seen": 1794814174.976846,
-    "ast_hash": "e6c4ab461f26392b7abdb77633d64329",
+    "mtime": 1794814651.1051252,
+    "seen": 1794814890.2515402,
+    "ast_hash": "a979a73c238194f55e5547848de60be9",
     "semantic_hash": ""
   },
   "lang/ar/validation.php": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "resources/js/student/lang/ar.js": {
-    "mtime": 1794814089.5980878,
-    "seen": 1794814174.9773562,
-    "ast_hash": "cf378ac82130e15e33711ee1051f6c3d",
+    "mtime": 1794814782.3205822,
+    "seen": 1794814890.2525392,
+    "ast_hash": "ca1aba6b3dab4bd105fed1181ff86971",
     "semantic_hash": ""
   },
   "tests/Feature/ArabicApiTest.php": {
@@ -1509,6 +1509,60 @@
     "mtime": 1794814037.3845367,
     "seen": 1794814174.976846,
     "ast_hash": "92f2e8fd8753a26bee221ec3738bd7bc",
+    "semantic_hash": ""
+  },
+  "app/Filament/Teacher/Pages/Messages.php": {
+    "mtime": 1794814614.8580763,
+    "seen": 1794814890.2515402,
+    "ast_hash": "aaef6bafe284bb4c5b512a5ee082a410",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/StudentChatController.php": {
+    "mtime": 1794814571.6730938,
+    "seen": 1794814890.2515402,
+    "ast_hash": "9d8c1c4cabe629bb74d58435558feac2",
+    "semantic_hash": ""
+  },
+  "app/Models/ChatMessage.php": {
+    "mtime": 1794814534.8214457,
+    "seen": 1794814890.2515402,
+    "ast_hash": "33e31ea9d4196c16192048e698a4a680",
+    "semantic_hash": ""
+  },
+  "app/Models/Conversation.php": {
+    "mtime": 1794814534.70344,
+    "seen": 1794814890.2515402,
+    "ast_hash": "014f2c05ca4e66f83096e3c1d988c96e",
+    "semantic_hash": ""
+  },
+  "app/Services/ChatService.php": {
+    "mtime": 1794814555.1824698,
+    "seen": 1794814890.2515402,
+    "ast_hash": "c47eef494a14ada64ed35eceb4e13e69",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_11_17_100000_create_chat_tables.php": {
+    "mtime": 1794814534.5734277,
+    "seen": 1794814890.2515402,
+    "ast_hash": "45516f1e4820b20b18261380d1d33d6f",
+    "semantic_hash": ""
+  },
+  "resources/js/student/chat.jsx": {
+    "mtime": 1794814741.100856,
+    "seen": 1794814890.2525392,
+    "ast_hash": "84d10b5e5466ce6ac97b6019db2b14cb",
+    "semantic_hash": ""
+  },
+  "resources/views/filament/teacher/pages/messages.blade.php": {
+    "mtime": 1794814643.6308217,
+    "seen": 1794814890.2525392,
+    "ast_hash": "9e890a7f5b09808fbb3f1e4aec426b56",
+    "semantic_hash": ""
+  },
+  "tests/Feature/ChatTest.php": {
+    "mtime": 1794814821.3436499,
+    "seen": 1794814890.2525392,
+    "ast_hash": "3f72f2b818c18482567457ec0b818534",
     "semantic_hash": ""
   },
   "package-lock.json": {

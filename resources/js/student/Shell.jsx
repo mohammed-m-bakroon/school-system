@@ -5,6 +5,7 @@ import { ensureCsrf, errorText, http } from './api';
 import { useAuth } from './auth';
 import { Alert, Avatar, Crest, Icon, SCHOOL } from './ui';
 import { scrollToTop, useSectionReveal, useSmoothScroll } from './motion';
+import { useUnreadMessages } from './chat';
 
 export { Status } from './ui';
 
@@ -86,6 +87,7 @@ export function Shell() {
     const [menuOpen, setMenuOpen] = useState(false);
 
     useSmoothScroll();
+    useUnreadMessages();
 
     // Go back to the top whenever the page changes, before the new page's
     // scroll animations measure where they start.
@@ -171,6 +173,14 @@ export function Shell() {
                                         {student.unread_announcements > 0 && (
                                             <span className="nav-badge" aria-label={t("{count} unread", { count: student.unread_announcements })}>
                                                 {student.unread_announcements > 9 ? '9+' : student.unread_announcements}
+                                            </span>
+                                        )}
+                                    </NavLink>
+                                    <NavLink className="btn btn-ghost btn-sm nav-news" to="/messages">
+                                        <Icon name="chat" size={16} /> {t("Messages")}
+                                        {student.unread_messages > 0 && (
+                                            <span className="nav-badge" aria-label={t("{count} unread", { count: student.unread_messages })}>
+                                                {student.unread_messages > 9 ? '9+' : student.unread_messages}
                                             </span>
                                         )}
                                     </NavLink>

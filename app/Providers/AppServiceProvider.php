@@ -86,6 +86,16 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(30)->by('student:'.($request->user('student')?->id ?? $request->ip()));
         });
 
+        RateLimiter::for('chat-read', function (Request $request) {
+            // An open chat polls every 3 seconds (20 a minute); leave room for
+            // switching between conversations.
+            return Limit::perMinute(60)->by('student:'.($request->user('student')?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('chat-send', function (Request $request) {
+            return Limit::perMinute(20)->by('student:'.($request->user('student')?->id ?? $request->ip()));
+        });
+
         RateLimiter::for('student-verification', function (Request $request) {
             return Limit::perMinute(6)->by('student:'.($request->user('student')?->id ?? $request->ip()));
         });

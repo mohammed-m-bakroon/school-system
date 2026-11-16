@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\LearningProgressController;
 use App\Http\Controllers\Api\LecturePlaybackController;
 use App\Http\Controllers\Api\StudentAnnouncementController;
 use App\Http\Controllers\Api\StudentAuthController;
+use App\Http\Controllers\Api\StudentChatController;
 use App\Http\Controllers\Api\StudentPasswordController;
 use App\Http\Controllers\Api\StudentPaymentController;
 use App\Http\Controllers\Api\StudentQuizController;
@@ -42,6 +43,11 @@ Route::prefix('student')->group(function () {
         Route::post('/courses/{course}/enroll', [StudentAuthController::class, 'enroll'])->middleware('throttle:enroll');
         Route::get('/courses/{course}/lectures', [StudentAuthController::class, 'lectures']);
         Route::get('/announcements', [StudentAnnouncementController::class, 'index']);
+        // Private chat with teachers. The open chat polls every few seconds.
+        Route::get('/chats', [StudentChatController::class, 'index']);
+        Route::get('/chats/unread', [StudentChatController::class, 'unread']);
+        Route::get('/chats/{teacher}', [StudentChatController::class, 'show'])->middleware('throttle:chat-read');
+        Route::post('/chats/{teacher}', [StudentChatController::class, 'store'])->middleware('throttle:chat-send');
         Route::get('/courses/{course}/quizzes', [StudentQuizController::class, 'index']);
         Route::post('/quizzes/{quiz}/attempts', [StudentQuizController::class, 'start'])->middleware('throttle:quiz');
         Route::get('/quiz-attempts/{attempt}', [StudentQuizController::class, 'show']);

@@ -59,6 +59,8 @@ const paths = {
     user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
     logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
     chart: 'M3 3v18h18M7 15l4-4 3 3 5-6',
+    chat: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z',
+    send: 'M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z',
 };
 
 export function Icon({ name, size = 20, className = '' }) {
