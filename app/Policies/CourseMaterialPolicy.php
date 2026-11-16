@@ -18,7 +18,7 @@ class CourseMaterialPolicy
     public function view(Authenticatable $user, CourseMaterial $material): bool
     {
         return $user instanceof Admin
-            || ($this->isAssignedTeacher($user) && $material->course_id === $user->course_id);
+            || ($this->isAssignedTeacher($user) && $user->teaches($material->course_id));
     }
 
     public function create(Authenticatable $user): bool
@@ -43,6 +43,6 @@ class CourseMaterialPolicy
 
     private function isAssignedTeacher(Authenticatable $user): bool
     {
-        return $user instanceof Teacher && $user->is_active && $user->course_id !== null;
+        return $user instanceof Teacher && $user->is_active && $user->courses()->exists();
     }
 }

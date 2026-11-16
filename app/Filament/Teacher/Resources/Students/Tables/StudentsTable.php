@@ -3,11 +3,13 @@
 namespace App\Filament\Teacher\Resources\Students\Tables;
 
 use App\Exceptions\SchoolException;
+use App\Filament\Forms\QuizForm;
 use App\Models\Lecture;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Services\CertificateService;
 use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -22,7 +24,9 @@ class StudentsTable
     {
         /** @var Teacher|null $teacher */
         $teacher = Auth::guard('teacher')->user();
-        $total = Lecture::query()->where('course_id', $teacher?->course_id ?? 0)->count();
+        $course = Filament::getTenant();
+        $courseId = QuizForm::teacherCourseId();
+        $total = Lecture::query()->where('course_id', $courseId)->count();
 
         return $table
             ->columns([
@@ -56,8 +60,8 @@ class StudentsTable
                     ->trueLabel('Given')
                     ->falseLabel('Not given')
                     ->queries(
-                        true: fn (Builder $query) => $query->whereHas('certificates', fn (Builder $c) => $c->where('course_id', $teacher?->course_id ?? 0)),
-                        false: fn (Builder $query) => $query->whereDoesntHave('certificates', fn (Builder $c) => $c->where('course_id', $teacher?->course_id ?? 0)),
+                        true: fn (Builder $query) => $query->whereHas('certificates', fn (Builder $c) => $c->where('course_id', $courseId)),
+                        false: fn (Builder $query) => $query->whereDoesntHave('certificates', fn (Builder $c) => $c->where('course_id', $courseId)),
                     ),
             ])
             ->recordActions([
@@ -73,12 +77,12 @@ class StudentsTable
                         $record->name,
                         $record->completed_lectures_count ?? 0,
                         $total,
-                        $teacher?->course?->title ?? 'your course',
+                        $course?->title ?? 'this course',
                     ))
                     ->modalSubmitActionLabel('Give certificate')
-                    ->action(function (Student $record) use ($teacher): void {
+                    ->action(function (Student $record) use ($teacher, $course): void {
                         self::run(
-                            fn () => app(CertificateService::class)->issue($record, $teacher->course, $teacher),
+                            fn () => app(CertificateService::class)->issue($record, $course, $teacher),
                             'Certificate given. The student was emailed the link.',
                         );
                     }),

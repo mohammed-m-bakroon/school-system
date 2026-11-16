@@ -3,25 +3,25 @@
 namespace App\Services;
 
 use App\Exceptions\SchoolException;
+use App\Models\Course;
 use App\Models\Lecture;
 use App\Models\Teacher;
 use App\Services\Contracts\LectureServiceInterface;
 
 class LectureService implements LectureServiceInterface
 {
-    public function createForTeacher(Teacher $teacher, array $data): Lecture
+    public function createForTeacher(Teacher $teacher, Course $course, array $data): Lecture
     {
-        $this->guardTeacher($teacher);
+        $this->guardTeacher($teacher, $course->id);
 
-        $data['course_id'] = $teacher->course_id;
+        $data['course_id'] = $course->id;
 
         return Lecture::query()->create($data);
     }
 
     public function updateForTeacher(Teacher $teacher, Lecture $lecture, array $data): Lecture
     {
-        $this->guardTeacher($teacher);
-        $this->guardLecture($teacher, $lecture);
+        $this->guardTeacher($teacher, $lecture->course_id);
 
         unset($data['course_id']);
 
@@ -32,23 +32,19 @@ class LectureService implements LectureServiceInterface
 
     public function deleteForTeacher(Teacher $teacher, Lecture $lecture): void
     {
-        $this->guardTeacher($teacher);
-        $this->guardLecture($teacher, $lecture);
+        $this->guardTeacher($teacher, $lecture->course_id);
 
         $lecture->delete();
     }
 
-    private function guardTeacher(Teacher $teacher): void
+    private function guardTeacher(Teacher $teacher, ?int $courseId): void
     {
-        if (! $teacher->is_active || $teacher->course_id === null) {
-            throw new SchoolException('Your account is not assigned to a course.');
+        if (! $teacher->is_active) {
+            throw new SchoolException('Your account is not active.');
         }
-    }
 
-    private function guardLecture(Teacher $teacher, Lecture $lecture): void
-    {
-        if ($lecture->course_id !== $teacher->course_id) {
-            throw new SchoolException('You can only change lectures in your own course.', 403);
+        if (! $teacher->teaches($courseId)) {
+            throw new SchoolException('You can only change lectures in your own courses.', 403);
         }
     }
 }

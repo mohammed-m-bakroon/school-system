@@ -15,7 +15,7 @@ class StudentPolicy
             return true;
         }
 
-        return $user instanceof Teacher && $user->course_id !== null;
+        return $user instanceof Teacher && $user->courses()->exists();
     }
 
     public function view(Authenticatable $user, Student $student): bool
@@ -25,7 +25,7 @@ class StudentPolicy
         }
 
         return $user instanceof Teacher
-            && $student->enrollments()->where('course_id', $user->course_id)->exists();
+            && $student->enrollments()->whereIn('course_id', $user->courses()->select('courses.id'))->exists();
     }
 
     public function create(Authenticatable $user): bool

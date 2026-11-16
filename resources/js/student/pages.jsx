@@ -757,7 +757,9 @@ function TeacherCard({ teacher }) {
         <Link className="teacher-card" to={`/teachers/${teacher.id}`}>
             <Avatar name={teacher.name} src={teacher.photo_url} size="xl" />
             <h3>{teacher.name}</h3>
-            <p className="teacher-subject">{teacher.course?.title || t("Course not assigned")}</p>
+            <p className="teacher-subject">
+                {(teacher.courses ?? []).length > 0 ? teacher.courses.map((course) => course.title).join('، ') : t("Course not assigned")}
+            </p>
             {teacher.bio && <p className="muted small clamp-3">{teacher.bio}</p>}
         </Link>
     );
@@ -791,6 +793,7 @@ export function TeachersPage() {
 export function TeacherPage() {
     const { id } = useParams();
     const { data, loading, error } = useResource(`/api/teachers/${id}`);
+    const courses = data?.courses ?? [];
 
     if (loading) {
         return <div className="container section"><Loader label={t("Loading teacher…")} /></div>;
@@ -816,7 +819,9 @@ export function TeacherPage() {
                             <Avatar name={data.name} src={data.photo_url} size="xxl" />
                             <div>
                                 <h2>{data.name}</h2>
-                                <p className="teacher-subject">{data.course?.title ? t("{title} teacher", { title: data.course.title }) : t("Teacher")}</p>
+                                <p className="teacher-subject">
+                                    {courses.length === 1 ? t("{title} teacher", { title: courses[0].title }) : t("Teacher")}
+                                </p>
                             </div>
                         </article>
                         <article className="panel">
@@ -824,15 +829,17 @@ export function TeacherPage() {
                             <p className="lead">{data.bio || t("Biography coming soon.")}</p>
                         </article>
                     </div>
-                    {data.course && (
+                    {courses.length > 0 && (
                         <aside className="detail-side">
-                            <div className="enroll-card">
-                                <p className="eyebrow">{t("Teaches")}</p>
-                                <h3>{data.course.title}</h3>
-                                <Status value={data.course.status} />
-                                {data.course.summary && <p className="muted">{data.course.summary}</p>}
-                                <Link className="btn btn-primary btn-block" to={`/courses/${data.course.id}`}>{t("View course")}</Link>
-                            </div>
+                            <p className="eyebrow">{t("Teaches")}</p>
+                            {courses.map((course) => (
+                                <div className="enroll-card teaches-card" key={course.id}>
+                                    <h3>{course.title}</h3>
+                                    <Status value={course.status} />
+                                    {course.summary && <p className="muted clamp-3">{course.summary}</p>}
+                                    <Link className="btn btn-primary btn-block" to={`/courses/${course.id}`}>{t("View course")}</Link>
+                                </div>
+                            ))}
                         </aside>
                     )}
                 </div>

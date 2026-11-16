@@ -6,9 +6,9 @@ use App\Models\Certificate;
 use App\Models\Lecture;
 use App\Models\LectureProgress;
 use App\Models\Student;
+use Filament\Facades\Filament;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
-use Illuminate\Support\Facades\Auth;
 
 class TeacherOverview extends StatsOverviewWidget
 {
@@ -16,8 +16,9 @@ class TeacherOverview extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $teacher = Auth::guard('teacher')->user();
-        $courseId = $teacher?->course_id ?? 0;
+        // The course chosen in the panel's course switcher.
+        $course = Filament::getTenant();
+        $courseId = (int) ($course?->getKey() ?? 0);
 
         $lectures = Lecture::query()->where('course_id', $courseId)->count();
         $students = Student::query()->whereHas('enrollments', fn ($query) => $query->where('course_id', $courseId))->count();
@@ -38,7 +39,7 @@ class TeacherOverview extends StatsOverviewWidget
             ->count('student_id');
 
         return [
-            Stat::make('Course', $teacher?->course?->title ?? 'Not assigned'),
+            Stat::make('Course', $course?->title ?? '—'),
             Stat::make('Lectures', (string) $lectures),
             Stat::make('Students', (string) $students),
             Stat::make('Average progress', $average.'%')->description('Lectures completed across the class'),

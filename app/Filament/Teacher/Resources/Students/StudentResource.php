@@ -2,18 +2,17 @@
 
 namespace App\Filament\Teacher\Resources\Students;
 
+use App\Filament\Forms\QuizForm;
 use App\Filament\Teacher\Resources\Students\Pages\ListStudents;
 use App\Filament\Teacher\Resources\Students\Schemas\StudentForm;
 use App\Filament\Teacher\Resources\Students\Tables\StudentsTable;
 use App\Models\Student;
-use App\Models\Teacher;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 
 class StudentResource extends Resource
 {
@@ -24,6 +23,9 @@ class StudentResource extends Resource
     protected static ?string $navigationLabel = 'My students';
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    /** Students belong to the selected course through their enrollment. */
+    protected static ?string $tenantOwnershipRelationshipName = 'courses';
 
     public static function form(Schema $schema): Schema
     {
@@ -49,10 +51,7 @@ class StudentResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        /** @var Teacher|null $teacher */
-        $teacher = Auth::guard('teacher')->user();
-
-        $courseId = $teacher?->course_id ?? 0;
+        $courseId = QuizForm::teacherCourseId();
 
         return parent::getEloquentQuery()
             ->whereHas('enrollments', fn (Builder $query) => $query->where('course_id', $courseId))

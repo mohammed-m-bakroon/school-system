@@ -3,9 +3,9 @@
 namespace App\Filament\Resources\Teachers\Schemas;
 
 use App\Enums\Gender;
+use App\Filament\Forms\PhotoUpload;
 use App\Models\Teacher;
 use App\Rules\UniqueAccountEmail;
-use App\Filament\Forms\PhotoUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -19,7 +19,13 @@ class TeacherForm
     {
         return $schema
             ->components([
-                Select::make('course_id')->relationship('course', 'title')->searchable()->preload(),
+                Select::make('courses')
+                    ->label('Courses')
+                    ->relationship('courses', 'title')
+                    ->multiple()
+                    ->searchable()
+                    ->preload()
+                    ->helperText('A teacher can teach several courses. Without a course they cannot sign in to the teacher portal.'),
                 TextInput::make('name')->required()->maxLength(120),
                 TextInput::make('email')
                     ->label('Email address')

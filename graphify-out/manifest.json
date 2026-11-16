@@ -234,16 +234,16 @@
     "semantic_hash": "529816a90e768758e6fe35b473999e2b"
   },
   "app/Filament/Resources/Teachers/Schemas/TeacherForm.php": {
-    "mtime": 1794468786.8831248,
-    "seen": 1794469243.1758723,
-    "ast_hash": "2fcff9340d318d740c82b551843d9c4e",
+    "mtime": 1794825683.7378213,
+    "seen": 1794825766.8437016,
+    "ast_hash": "d73002f434e6d5262ee00c9746944ef8",
     "semantic_hash": ""
   },
   "app/Filament/Resources/Teachers/Tables/TeachersTable.php": {
-    "mtime": 1794307355.0092545,
-    "seen": 1794311002.8495407,
-    "ast_hash": "eb8dcebcc6fe47ee7fd51117359fb515",
-    "semantic_hash": "eb8dcebcc6fe47ee7fd51117359fb515"
+    "mtime": 1794825384.2785895,
+    "seen": 1794825766.8437016,
+    "ast_hash": "bbd9f9b7b651c8e51a577090688b3248",
+    "semantic_hash": ""
   },
   "app/Filament/Resources/Teachers/TeacherResource.php": {
     "mtime": 1794140397.936807,
@@ -258,10 +258,10 @@
     "semantic_hash": "ae4ab94de4970fa4726d45430a76760f"
   },
   "app/Filament/Teacher/Resources/Lectures/Pages/CreateLecture.php": {
-    "mtime": 1794140416.1282263,
-    "seen": 1794311002.8495407,
-    "ast_hash": "4cb73d5b1fdd160f7444dc5abe0190e3",
-    "semantic_hash": "4cb73d5b1fdd160f7444dc5abe0190e3"
+    "mtime": 1794825314.4160879,
+    "seen": 1794825766.8437016,
+    "ast_hash": "ae6c5c2bcf389021ec47e6823cba7e6e",
+    "semantic_hash": ""
   },
   "app/Filament/Teacher/Resources/Lectures/Pages/EditLecture.php": {
     "mtime": 1794140416.5720513,
@@ -300,21 +300,21 @@
     "semantic_hash": "902914de137248669dd090052ffa073d"
   },
   "app/Filament/Teacher/Resources/Students/StudentResource.php": {
-    "mtime": 1794814066.039266,
-    "seen": 1794814174.976846,
-    "ast_hash": "b99316cb343cb8d4de8b84d36a9595c1",
+    "mtime": 1794825684.0985389,
+    "seen": 1794825766.8437016,
+    "ast_hash": "62fd175695f99b37f63a7991367a20fc",
     "semantic_hash": ""
   },
   "app/Filament/Teacher/Resources/Students/Tables/StudentsTable.php": {
-    "mtime": 1794814065.8372447,
-    "seen": 1794814174.976846,
-    "ast_hash": "9db71c427761216de7b017e3af551d11",
+    "mtime": 1794825326.3820055,
+    "seen": 1794825766.8437016,
+    "ast_hash": "1b79ae8a45846e1d8c7d773afea2d883",
     "semantic_hash": ""
   },
   "app/Filament/Teacher/Widgets/TeacherOverview.php": {
-    "mtime": 1794812649.0539186,
-    "seen": 1794813011.937656,
-    "ast_hash": "fa2aa4f884d81bc81cc641d6c0b6f9e2",
+    "mtime": 1794825335.170846,
+    "seen": 1794825766.8437016,
+    "ast_hash": "1467642ad4c98ec052217e66a985ced8",
     "semantic_hash": ""
   },
   "app/Filament/Widgets/SchoolOverview.php": {
@@ -408,10 +408,10 @@
     "semantic_hash": ""
   },
   "app/Http/Resources/TeacherResource.php": {
-    "mtime": 1794133935.8703897,
-    "seen": 1794311002.8495407,
-    "ast_hash": "d9870223dd3722d7777280d00b264ba2",
-    "semantic_hash": "d9870223dd3722d7777280d00b264ba2"
+    "mtime": 1794825363.5684803,
+    "seen": 1794825766.8437016,
+    "ast_hash": "c749210db6cee71740b94b0596d5cdc6",
+    "semantic_hash": ""
   },
   "app/Models/Admin.php": {
     "mtime": 1794307307.852294,
@@ -438,21 +438,21 @@
     "semantic_hash": "552d2b64f1748c54a0632e7d0145d1d1"
   },
   "app/Models/Course.php": {
-    "mtime": 1794812485.4086678,
-    "seen": 1794813011.937656,
-    "ast_hash": "d11348a3ea6efc7078d69db490478819",
+    "mtime": 1794825245.860682,
+    "seen": 1794825766.8437016,
+    "ast_hash": "ef5149f7eeb744ce9573176955b14bd6",
     "semantic_hash": ""
   },
   "app/Models/Enrollment.php": {
-    "mtime": 1794133894.9352272,
-    "seen": 1794311002.8495407,
-    "ast_hash": "709857373460e5fefbd3b1e990af19b6",
-    "semantic_hash": "709857373460e5fefbd3b1e990af19b6"
+    "mtime": 1794825257.247438,
+    "seen": 1794825766.8437016,
+    "ast_hash": "87653c8eae4851b1cae9b011efe65ac8",
+    "semantic_hash": ""
   },
   "app/Models/Lecture.php": {
-    "mtime": 1794477016.2059247,
-    "seen": 1794477207.0389109,
-    "ast_hash": "929e4d15a757c2fe0ead49d9cf43c1ae",
+    "mtime": 1794825257.3768628,
+    "seen": 1794825766.8437016,
+    "ast_hash": "62ce5aaa207d4a6fea4616544c985bdf",
     "semantic_hash": ""
   },
   "app/Models/Student.php": {
@@ -462,10 +462,10 @@
     "semantic_hash": ""
   },
   "app/Models/Teacher.php": {
-    "mtime": 1794307323.6152225,
-    "seen": 1794311002.8495407,
-    "ast_hash": "a406402e8c986276c85f959c61eb8f65",
-    "semantic_hash": "a406402e8c986276c85f959c61eb8f65"
+    "mtime": 1794825247.6380417,
+    "seen": 1794825766.8437016,
+    "ast_hash": "6e036fb581d3dc18f6b9092c9e79e7f0",
+    "semantic_hash": ""
   },
   "app/Models/User.php": {
     "mtime": 1773507240.0,
@@ -480,38 +480,38 @@
     "semantic_hash": ""
   },
   "app/Policies/AdminPolicy.php": {
-    "mtime": 1794307324.0031495,
-    "seen": 1794311002.8495407,
+    "mtime": 1794825271.643427,
+    "seen": 1794825766.8437016,
     "ast_hash": "a1b9fe29f231205708a8917cec038edc",
     "semantic_hash": "a1b9fe29f231205708a8917cec038edc"
   },
   "app/Policies/ContactPolicy.php": {
-    "mtime": 1794133923.1901894,
-    "seen": 1794311002.8495407,
+    "mtime": 1794825271.6494284,
+    "seen": 1794825766.8437016,
     "ast_hash": "9df99b2b0e63c1b11316c81d9f19c460",
     "semantic_hash": "9df99b2b0e63c1b11316c81d9f19c460"
   },
   "app/Policies/CoursePolicy.php": {
-    "mtime": 1794476603.65596,
-    "seen": 1794476933.604625,
+    "mtime": 1794825271.6524284,
+    "seen": 1794825766.8437016,
     "ast_hash": "282b29b8b089f4950904ca4049a06d94",
     "semantic_hash": ""
   },
   "app/Policies/LecturePolicy.php": {
-    "mtime": 1794133921.0154445,
-    "seen": 1794311002.8495407,
-    "ast_hash": "7577c9cedcb2aa7e6ab5da9970d347e6",
-    "semantic_hash": "7577c9cedcb2aa7e6ab5da9970d347e6"
+    "mtime": 1794825282.5854247,
+    "seen": 1794825766.8437016,
+    "ast_hash": "9bd05e85e393b779630fd3a4eabcf878",
+    "semantic_hash": ""
   },
   "app/Policies/StudentPolicy.php": {
-    "mtime": 1794133921.7718763,
-    "seen": 1794311002.8495407,
-    "ast_hash": "b0d337c172ae6660ed142870e66097b0",
-    "semantic_hash": "b0d337c172ae6660ed142870e66097b0"
+    "mtime": 1794825287.8295808,
+    "seen": 1794825766.8437016,
+    "ast_hash": "4f95ce99c9a9175a878ad57bec7847a6",
+    "semantic_hash": ""
   },
   "app/Policies/TeacherPolicy.php": {
-    "mtime": 1794307330.0980206,
-    "seen": 1794311002.8495407,
+    "mtime": 1794825271.6584284,
+    "seen": 1794825766.8447008,
     "ast_hash": "1479ce947085a8c6bd2dd26db1fea29b",
     "semantic_hash": "1479ce947085a8c6bd2dd26db1fea29b"
   },
@@ -528,9 +528,9 @@
     "semantic_hash": ""
   },
   "app/Providers/Filament/TeacherPanelProvider.php": {
-    "mtime": 1794817041.175731,
-    "seen": 1794817354.1058624,
-    "ast_hash": "27a2be6ae0d2b943a9812423f5d2e3db",
+    "mtime": 1794825312.759875,
+    "seen": 1794825766.8447008,
+    "ast_hash": "912d4119ff720ef5ccd1d77939ef37d7",
     "semantic_hash": ""
   },
   "app/Rules/UniqueAccountEmail.php": {
@@ -564,10 +564,10 @@
     "semantic_hash": "225aa75ed97f2c4d217c311a3d1bbcb6"
   },
   "app/Services/Contracts/LectureServiceInterface.php": {
-    "mtime": 1794133911.0520551,
-    "seen": 1794311002.8495407,
-    "ast_hash": "94d83830a7fd9683b2fb650a315ac405",
-    "semantic_hash": "94d83830a7fd9683b2fb650a315ac405"
+    "mtime": 1794825314.3860872,
+    "seen": 1794825766.8447008,
+    "ast_hash": "d9cdd5058a9d759bf43e466189cbdb7e",
+    "semantic_hash": ""
   },
   "app/Services/Contracts/StudentAccountServiceInterface.php": {
     "mtime": 1794133906.7578216,
@@ -576,9 +576,9 @@
     "semantic_hash": "f830bf017c9d60588093eb3921778fdd"
   },
   "app/Services/CourseCatalogService.php": {
-    "mtime": 1794812579.6663558,
-    "seen": 1794813011.937656,
-    "ast_hash": "a1d387988ff1c326d2ffd5e02a12490d",
+    "mtime": 1794825362.934175,
+    "seen": 1794825766.8447008,
+    "ast_hash": "1d8ed0f5bdcc5bcebc628f7607736ee2",
     "semantic_hash": ""
   },
   "app/Services/EnrollmentService.php": {
@@ -588,10 +588,10 @@
     "semantic_hash": "558214073c913ebec11bced7097b3643"
   },
   "app/Services/LectureService.php": {
-    "mtime": 1794133911.7568142,
-    "seen": 1794311002.8495407,
-    "ast_hash": "0b977b32fd694fbe28814220138bc05d",
-    "semantic_hash": "0b977b32fd694fbe28814220138bc05d"
+    "mtime": 1794825313.3149114,
+    "seen": 1794825766.8447008,
+    "ast_hash": "2addc180172b05e13b2b76b3a7c73dc7",
+    "semantic_hash": ""
   },
   "app/Services/StudentAccountService.php": {
     "mtime": 1794478815.5564537,
@@ -702,10 +702,10 @@
     "semantic_hash": ""
   },
   "database/factories/TeacherFactory.php": {
-    "mtime": 1794140072.6776707,
-    "seen": 1794311002.8495407,
-    "ast_hash": "66b24caac8057cd078c6ecd8a7c21e9a",
-    "semantic_hash": "66b24caac8057cd078c6ecd8a7c21e9a"
+    "mtime": 1794825384.8922231,
+    "seen": 1794825766.8447008,
+    "ast_hash": "c07a06a00d9f042b85cd3bcba187f47b",
+    "semantic_hash": ""
   },
   "database/factories/UserFactory.php": {
     "mtime": 1773507240.0,
@@ -798,9 +798,9 @@
     "semantic_hash": "6fc0120b590a50df8380d89750bb1ba2"
   },
   "resources/js/student/pages.jsx": {
-    "mtime": 1794823461.1465275,
-    "seen": 1794823595.7387717,
-    "ast_hash": "a559f694ebbea0fcddd6358a60d91efb",
+    "mtime": 1794825669.8741646,
+    "seen": 1794825766.8447008,
+    "ast_hash": "7f3e574c51a43d77c80f7ba9049e1cd0",
     "semantic_hash": ""
   },
   "resources/js/student/ui.jsx": {
@@ -834,16 +834,16 @@
     "semantic_hash": ""
   },
   "tests/Feature/PanelAccessTest.php": {
-    "mtime": 1794307429.9476657,
-    "seen": 1794311002.8495407,
-    "ast_hash": "c50d2069cb71a013dd4bd54f0efad6ca",
-    "semantic_hash": "c50d2069cb71a013dd4bd54f0efad6ca"
+    "mtime": 1794825473.2310016,
+    "seen": 1794825766.8447008,
+    "ast_hash": "c131420329bd25707eb235165f95a2dc",
+    "semantic_hash": ""
   },
   "tests/Feature/RolesAndTwoFactorTest.php": {
-    "mtime": 1794310506.4245634,
-    "seen": 1794311002.8495407,
-    "ast_hash": "7f0d072c687a16b83ed769c6891a0118",
-    "semantic_hash": "7f0d072c687a16b83ed769c6891a0118"
+    "mtime": 1794825473.2310016,
+    "seen": 1794825766.8447008,
+    "ast_hash": "9cefcdad39f636576f9ceb4fc6763a6e",
+    "semantic_hash": ""
   },
   "tests/Feature/SecurityFixesTest.php": {
     "mtime": 1794476670.3399909,
@@ -858,10 +858,10 @@
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
-    "mtime": 1773507240.0,
-    "seen": 1794311002.8495407,
-    "ast_hash": "7e567dc27e68d5b57bae16af07f68907",
-    "semantic_hash": "7e567dc27e68d5b57bae16af07f68907"
+    "mtime": 1794825603.928823,
+    "seen": 1794825766.8447008,
+    "ast_hash": "43394f8b0c6434ff61b5020d21f93cdb",
+    "semantic_hash": ""
   },
   "tests/Unit/CourseStatusTest.php": {
     "mtime": 1794140074.6625924,
@@ -918,9 +918,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/AuditFixesTest.php": {
-    "mtime": 1794480726.5059373,
-    "seen": 1794480834.4987514,
-    "ast_hash": "dd2c65fc040f1960ba715e31afaf83b2",
+    "mtime": 1794825686.4136872,
+    "seen": 1794825766.8447008,
+    "ast_hash": "4d6152bb5a41b084daa8b808b8a4a1fd",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/LectureVideoTest.php": {
-    "mtime": 1794817150.8209126,
-    "seen": 1794817354.1068614,
-    "ast_hash": "fac832a9088417dd746b0afff0ffaa63",
+    "mtime": 1794825687.339208,
+    "seen": 1794825766.8447008,
+    "ast_hash": "523914c35db91adf055606a81203a211",
     "semantic_hash": ""
   },
   "app/Filament/Forms/VdoCipherUpload.php": {
@@ -1038,8 +1038,8 @@
     "semantic_hash": ""
   },
   "app/Policies/PaymentPolicy.php": {
-    "mtime": 1794476728.8727596,
-    "seen": 1794476933.604625,
+    "mtime": 1794825271.6554303,
+    "seen": 1794825766.8437016,
     "ast_hash": "eed1055483d34ccca185433a72c6bc25",
     "semantic_hash": ""
   },
@@ -1074,15 +1074,15 @@
     "semantic_hash": ""
   },
   "tests/Feature/LectureProgressTest.php": {
-    "mtime": 1794477162.4244645,
-    "seen": 1794477207.0389109,
-    "ast_hash": "e4bbb4ad0f18354732b1f767591de2e4",
+    "mtime": 1794825687.008133,
+    "seen": 1794825766.8447008,
+    "ast_hash": "06f278621aa4b059569135a28585e7ca",
     "semantic_hash": ""
   },
   "app/Filament/Forms/QuizForm.php": {
-    "mtime": 1794477361.1245146,
-    "seen": 1794477712.641553,
-    "ast_hash": "de8bb8c154a59921844f5080d5de985c",
+    "mtime": 1794825299.2164989,
+    "seen": 1794825766.8437016,
+    "ast_hash": "c6242f2a1ba288b3acc1366034b6f67e",
     "semantic_hash": ""
   },
   "app/Filament/RelationManagers/QuizAttemptsRelationManager.php": {
@@ -1152,9 +1152,9 @@
     "semantic_hash": ""
   },
   "app/Models/Quiz.php": {
-    "mtime": 1794477361.2902422,
-    "seen": 1794477712.641553,
-    "ast_hash": "41c425284a2ac3e28c43283c23e909dc",
+    "mtime": 1794825257.481786,
+    "seen": 1794825766.8437016,
+    "ast_hash": "d05e7cf8d18c6661ca2fc76c084f85fa",
     "semantic_hash": ""
   },
   "app/Models/QuizAttempt.php": {
@@ -1170,15 +1170,15 @@
     "semantic_hash": ""
   },
   "app/Policies/QuizAttemptPolicy.php": {
-    "mtime": 1794477345.3417983,
-    "seen": 1794477712.641553,
-    "ast_hash": "a0ad138fc550e05602982a18d4c3d253",
+    "mtime": 1794825282.5864244,
+    "seen": 1794825766.8437016,
+    "ast_hash": "2b3cc55696cb16a79cfc5d0dc65c64d5",
     "semantic_hash": ""
   },
   "app/Policies/QuizPolicy.php": {
-    "mtime": 1794477345.1617844,
-    "seen": 1794477712.641553,
-    "ast_hash": "5b141fc42f532b4f3d167078debc294a",
+    "mtime": 1794825282.5874243,
+    "seen": 1794825766.8437016,
+    "ast_hash": "1c11cc9620040dee94906bf14f72abbc",
     "semantic_hash": ""
   },
   "app/Services/QuizService.php": {
@@ -1200,9 +1200,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/QuizTest.php": {
-    "mtime": 1794477651.5542338,
-    "seen": 1794477712.6425529,
-    "ast_hash": "a2edaa4c9c99dad61ed0e1c379cfd537",
+    "mtime": 1794825687.8038738,
+    "seen": 1794825766.8447008,
+    "ast_hash": "b09169385849d42a0762fcc63af1aaf8",
     "semantic_hash": ""
   },
   "app/Filament/Forms/AnnouncementForm.php": {
@@ -1272,9 +1272,9 @@
     "semantic_hash": ""
   },
   "app/Models/Announcement.php": {
-    "mtime": 1794477759.7600398,
-    "seen": 1794477929.021542,
-    "ast_hash": "1ea1463e4f97639ebd3d0ed6b337f690",
+    "mtime": 1794825257.0318682,
+    "seen": 1794825766.8437016,
+    "ast_hash": "57cc3bc773df730d8f10e3c9ae38e51e",
     "semantic_hash": ""
   },
   "app/Notifications/NewAnnouncement.php": {
@@ -1284,9 +1284,9 @@
     "semantic_hash": ""
   },
   "app/Policies/AnnouncementPolicy.php": {
-    "mtime": 1794477760.834656,
-    "seen": 1794477929.021542,
-    "ast_hash": "2eb6f1220f63f87f2b5273340d62b5ac",
+    "mtime": 1794825282.5844228,
+    "seen": 1794825766.8437016,
+    "ast_hash": "3f5f4467a1c9e32de91df4e8ddaa8fbe",
     "semantic_hash": ""
   },
   "app/Services/AnnouncementService.php": {
@@ -1308,9 +1308,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/AnnouncementTest.php": {
-    "mtime": 1794480726.6394236,
-    "seen": 1794480834.4987514,
-    "ast_hash": "8700b0fe041011e6bc6990819ed97331",
+    "mtime": 1794825686.0706115,
+    "seen": 1794825766.8447008,
+    "ast_hash": "1acfdde45c981b56b03d0ee81a2ac2fb",
     "semantic_hash": ""
   },
   "app/Http/Middleware/SetLocaleFromHeader.php": {
@@ -1380,8 +1380,8 @@
     "semantic_hash": ""
   },
   "app/Policies/PaymentMethodPolicy.php": {
-    "mtime": 1794479548.2095895,
-    "seen": 1794479766.6932726,
+    "mtime": 1794825271.654429,
+    "seen": 1794825766.8437016,
     "ast_hash": "179e3b247870066941ab5110e59a9e65",
     "semantic_hash": ""
   },
@@ -1446,9 +1446,9 @@
     "semantic_hash": ""
   },
   "app/Filament/Teacher/Widgets/LectureEngagement.php": {
-    "mtime": 1794812649.1516922,
-    "seen": 1794813011.937656,
-    "ast_hash": "bdafa6780799b61ef6e0a13281574099",
+    "mtime": 1794825335.2388492,
+    "seen": 1794825766.8437016,
+    "ast_hash": "dea5e51f1d2887eb49c59cbd270f07e5",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/LearningProgressController.php": {
@@ -1470,9 +1470,9 @@
     "semantic_hash": ""
   },
   "app/Services/CertificateService.php": {
-    "mtime": 1794814037.5400505,
-    "seen": 1794814174.976846,
-    "ast_hash": "dad6890b9b8dfcdfa21d4395975aba30",
+    "mtime": 1794825347.891784,
+    "seen": 1794825766.8447008,
+    "ast_hash": "51f960166c1490fe40a5dfa8b2b4a761",
     "semantic_hash": ""
   },
   "database/migrations/2026_11_16_100000_add_watch_tracking_to_lecture_progress.php": {
@@ -1494,9 +1494,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/WatchProgressTest.php": {
-    "mtime": 1794814118.1655498,
-    "seen": 1794814174.9773562,
-    "ast_hash": "7b67d9d6c1e9c6553619813e33deb0d3",
+    "mtime": 1794825688.9562135,
+    "seen": 1794825766.8447008,
+    "ast_hash": "96e463d3aa1959443041bfb53d31e14d",
     "semantic_hash": ""
   },
   "app/Notifications/CertificateIssued.php": {
@@ -1512,15 +1512,15 @@
     "semantic_hash": ""
   },
   "app/Filament/Teacher/Pages/Messages.php": {
-    "mtime": 1794814614.8580763,
-    "seen": 1794814890.2515402,
-    "ast_hash": "aaef6bafe284bb4c5b512a5ee082a410",
+    "mtime": 1794825347.891784,
+    "seen": 1794825766.8437016,
+    "ast_hash": "9a7f9299f259557e9e8bfdb437c6184e",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/StudentChatController.php": {
-    "mtime": 1794814571.6730938,
-    "seen": 1794814890.2515402,
-    "ast_hash": "9d8c1c4cabe629bb74d58435558feac2",
+    "mtime": 1794825372.2360067,
+    "seen": 1794825766.8437016,
+    "ast_hash": "93249434ac3c0d9cd668e56adca1b291",
     "semantic_hash": ""
   },
   "app/Models/ChatMessage.php": {
@@ -1536,9 +1536,9 @@
     "semantic_hash": ""
   },
   "app/Services/ChatService.php": {
-    "mtime": 1794814555.1824698,
-    "seen": 1794814890.2515402,
-    "ast_hash": "c47eef494a14ada64ed35eceb4e13e69",
+    "mtime": 1794825347.8907835,
+    "seen": 1794825766.8447008,
+    "ast_hash": "233264e1f608def36792dafccbc43c39",
     "semantic_hash": ""
   },
   "database/migrations/2026_11_17_100000_create_chat_tables.php": {
@@ -1560,9 +1560,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/ChatTest.php": {
-    "mtime": 1794814821.3436499,
-    "seen": 1794814890.2525392,
-    "ast_hash": "3f72f2b818c18482567457ec0b818534",
+    "mtime": 1794825686.621731,
+    "seen": 1794825766.8447008,
+    "ast_hash": "9754aad6914c9b8a5531c9b8364ce341",
     "semantic_hash": ""
   },
   "app/Console/Commands/CleanVideoUploads.php": {
@@ -1614,9 +1614,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/VideoUploadTest.php": {
-    "mtime": 1794817297.632297,
-    "seen": 1794817354.1068614,
-    "ast_hash": "34341f163a93ab802dc2682da8b978b5",
+    "mtime": 1794825688.5676181,
+    "seen": 1794825766.8447008,
+    "ast_hash": "6ce3e324528950a06dc8a2330c058e70",
     "semantic_hash": ""
   },
   "app/Filament/Forms/CourseMaterialForm.php": {
@@ -1686,15 +1686,15 @@
     "semantic_hash": ""
   },
   "app/Models/CourseMaterial.php": {
-    "mtime": 1794823336.7062962,
-    "seen": 1794823595.7377717,
-    "ast_hash": "f5e43339af0e790ecd37f7c4e04cd371",
+    "mtime": 1794825257.1439207,
+    "seen": 1794825766.8437016,
+    "ast_hash": "78bb1a0ae67ebb3c014b2758e28b7d90",
     "semantic_hash": ""
   },
   "app/Policies/CourseMaterialPolicy.php": {
-    "mtime": 1794823336.9406548,
-    "seen": 1794823595.7377717,
-    "ast_hash": "7c2ccc3660ae5fd0a18f7dce3d11dcac",
+    "mtime": 1794825282.5854247,
+    "seen": 1794825766.8437016,
+    "ast_hash": "9b0dbd1c1e657b708bbcf0e8409161d1",
     "semantic_hash": ""
   },
   "app/Services/CourseMaterialService.php": {
@@ -1710,9 +1710,21 @@
     "semantic_hash": ""
   },
   "tests/Feature/CourseMaterialTest.php": {
-    "mtime": 1794823514.805574,
-    "seen": 1794823595.7387717,
-    "ast_hash": "6f93cee4f2ad5f0d2b578ad7a1f66a44",
+    "mtime": 1794825686.8640885,
+    "seen": 1794825766.8447008,
+    "ast_hash": "b0e2b9f6933c4b4b0348b847727a7e93",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_11_18_200000_create_course_teacher_table.php": {
+    "mtime": 1794825230.955431,
+    "seen": 1794825766.8447008,
+    "ast_hash": "910a05b4716f2d5a6d6389f45cd6cff1",
+    "semantic_hash": ""
+  },
+  "tests/Feature/TeacherCoursesTest.php": {
+    "mtime": 1794825688.232217,
+    "seen": 1794825766.8447008,
+    "ast_hash": "4e8d8442467ad5e0c127032272de9836",
     "semantic_hash": ""
   },
   "package-lock.json": {

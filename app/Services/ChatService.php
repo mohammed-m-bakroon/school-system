@@ -18,13 +18,18 @@ use Illuminate\Support\Facades\DB;
  */
 class ChatService
 {
-    /** Active teachers of the courses the student is enrolled in. */
+    /**
+     * Active teachers of the courses the student is enrolled in, each with
+     * only the courses they share with this student loaded.
+     */
     public function teachersFor(Student $student): Collection
     {
+        $enrolled = $student->enrollments()->select('course_id');
+
         return Teacher::query()
             ->where('is_active', true)
-            ->whereIn('course_id', $student->enrollments()->select('course_id'))
-            ->with('course:id,title')
+            ->whereHas('courses', fn (Builder $query) => $query->whereIn('courses.id', $enrolled))
+            ->with(['courses' => fn ($query) => $query->whereIn('courses.id', $enrolled)->select(['courses.id', 'courses.title'])])
             ->orderBy('name')
             ->get();
     }
@@ -32,16 +37,15 @@ class ChatService
     public function canChat(Student $student, Teacher $teacher): bool
     {
         return $teacher->is_active
-            && $teacher->course_id !== null
-            && $student->enrollments()->where('course_id', $teacher->course_id)->exists();
+            && $student->enrollments()->whereIn('course_id', $teacher->courses()->select('courses.id'))->exists();
     }
 
-    /** Students the teacher can chat with: everyone enrolled in their course. */
+    /** Students the teacher can chat with: everyone enrolled in any of their courses. */
     public function studentsQueryFor(Teacher $teacher): Builder
     {
         return Student::query()->whereHas(
             'enrollments',
-            fn (Builder $query) => $query->where('course_id', $teacher->course_id ?? 0),
+            fn (Builder $query) => $query->whereIn('course_id', $teacher->courses()->select('courses.id')),
         );
     }
 

@@ -16,7 +16,6 @@ use App\Models\Student;
 use App\Models\Teacher;
 use App\Notifications\CertificateIssued;
 use App\Services\CertificateService;
-use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
@@ -97,6 +96,8 @@ class WatchProgressTest extends TestCase
 
     public function test_a_report_cannot_add_more_than_could_have_been_played(): void
     {
+        // Exactly 10 seconds must pass, however slow the test machine is.
+        $this->freezeTime();
         $this->startedWatching(10);
 
         // 10 seconds at up to 2x speed is 2 segments, plus a small allowance.
@@ -189,7 +190,7 @@ class WatchProgressTest extends TestCase
     {
         $teacher = Teacher::factory()->create(['course_id' => $this->course->id, 'is_active' => true]);
         $this->actingAs($teacher, 'teacher');
-        Filament::setCurrentPanel('teacher');
+        $this->useTeacherPanel();
 
         return $teacher;
     }
@@ -315,7 +316,7 @@ class WatchProgressTest extends TestCase
 
         $teacher = Teacher::factory()->create(['course_id' => $this->course->id, 'is_active' => true]);
         $this->actingAs($teacher, 'teacher');
-        Filament::setCurrentPanel('teacher');
+        $this->useTeacherPanel();
 
         Livewire::test(LectureEngagement::class)
             ->assertCanSeeTableRecords([$this->video, $this->reading])

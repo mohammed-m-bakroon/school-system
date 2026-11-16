@@ -96,7 +96,9 @@ class StudentChatController extends Controller
             'id' => $teacher->id,
             'name' => $teacher->name,
             'photo_url' => $teacher->photoUrl(),
-            'course' => $teacher->course?->title,
+            // In the list, only the courses this teacher shares with the student
+            // (teachersFor loads those); a teacher's courses are public anyway.
+            'course' => $teacher->courses->pluck('title')->join('، '),
         ];
     }
 

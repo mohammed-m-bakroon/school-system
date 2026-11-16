@@ -11,7 +11,6 @@ use App\Models\CourseMaterial;
 use App\Models\Lecture;
 use App\Models\Student;
 use App\Models\Teacher;
-use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
@@ -61,7 +60,7 @@ class CourseMaterialTest extends TestCase
     private function asTeacher(): void
     {
         $this->actingAs($this->teacher, 'teacher');
-        Filament::setCurrentPanel('teacher');
+        $this->useTeacherPanel();
     }
 
     public function test_teacher_uploads_a_lecture_file_and_students_are_told(): void

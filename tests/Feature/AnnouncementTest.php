@@ -4,15 +4,20 @@ namespace Tests\Feature;
 
 use App\Filament\Teacher\Resources\Announcements\Pages\CreateAnnouncement;
 use App\Filament\Teacher\Resources\Announcements\Pages\ListAnnouncements;
+use App\Jobs\SendAnnouncementEmails;
 use App\Models\Announcement;
 use App\Models\Course;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Notifications\NewAnnouncement;
+use App\Notifications\PaymentReviewed;
+use App\Notifications\StudentResetPassword;
+use App\Notifications\StudentVerifyEmail;
 use App\Services\AnnouncementService;
-use Filament\Facades\Filament;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -59,7 +64,7 @@ class AnnouncementTest extends TestCase
 
         $teacher = Teacher::factory()->create(['course_id' => $course->id, 'is_active' => true, 'name' => 'Nora Haddad']);
         $this->actingAs($teacher, 'teacher');
-        Filament::setCurrentPanel('teacher');
+        $this->useTeacherPanel();
 
         Livewire::test(CreateAnnouncement::class)
             ->fillForm(['title' => 'Homework', 'body' => 'Read chapter 3.', 'send_email' => true])
@@ -92,14 +97,14 @@ class AnnouncementTest extends TestCase
 
     public function test_announcement_emails_are_sent_by_a_queued_job(): void
     {
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
         Student::factory()->count(2)->create();
         $announcement = Announcement::query()->create(['title' => 'Welcome', 'body' => 'New term.']);
 
         $this->assertSame(2, app(AnnouncementService::class)->email($announcement));
 
-        \Illuminate\Support\Facades\Queue::assertPushed(
-            \App\Jobs\SendAnnouncementEmails::class,
+        Queue::assertPushed(
+            SendAnnouncementEmails::class,
             fn ($job) => $job->announcement->is($announcement),
         );
     }
@@ -107,13 +112,13 @@ class AnnouncementTest extends TestCase
     public function test_every_email_goes_through_the_queue(): void
     {
         foreach ([
-            \App\Notifications\StudentVerifyEmail::class,
-            \App\Notifications\StudentResetPassword::class,
-            \App\Notifications\PaymentReviewed::class,
+            StudentVerifyEmail::class,
+            StudentResetPassword::class,
+            PaymentReviewed::class,
             NewAnnouncement::class,
         ] as $class) {
             $this->assertTrue(
-                is_subclass_of($class, \Illuminate\Contracts\Queue\ShouldQueueAfterCommit::class),
+                is_subclass_of($class, ShouldQueueAfterCommit::class),
                 "{$class} should be queued after commit",
             );
         }
@@ -127,12 +132,16 @@ class AnnouncementTest extends TestCase
         $school = Announcement::query()->create(['title' => 'School', 'body' => 'x']);
 
         $this->actingAs(Teacher::factory()->create(['course_id' => $course->id, 'is_active' => true]), 'teacher');
-        Filament::setCurrentPanel('teacher');
+        $this->useTeacherPanel();
 
         Livewire::test(ListAnnouncements::class)
             ->assertCanSeeTableRecords([$own])
             ->assertCanNotSeeTableRecords([$other, $school]);
 
-        $this->get("/teacher/announcements/{$other->id}/edit")->assertNotFound();
+        // Another course's news, opened inside the teacher's own course or
+        // by putting the other course in the URL: neither works.
+        $this->get("/teacher/{$course->id}/announcements/{$other->id}/edit")->assertNotFound();
+        $this->get("/teacher/{$other->course_id}/announcements/{$other->id}/edit")->assertNotFound();
+        $this->get("/teacher/{$course->id}/announcements/{$own->id}/edit")->assertOk();
     }
 }

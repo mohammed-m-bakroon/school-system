@@ -11,7 +11,6 @@ use App\Models\Lecture;
 use App\Models\Student;
 use App\Models\Teacher;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
-use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
@@ -248,7 +247,7 @@ class LectureVideoTest extends TestCase
 
         $teacher = Teacher::factory()->create(['is_active' => true]);
         $this->actingAs($teacher, 'teacher');
-        Filament::setCurrentPanel('teacher');
+        $this->useTeacherPanel();
 
         Livewire::test(CreateLecture::class)
             ->fillForm(['title' => 'Wrong id', 'video_type' => 'vdocipher', 'video_id' => 'abc123'])
@@ -261,7 +260,7 @@ class LectureVideoTest extends TestCase
             ->assertHasNoFormErrors();
 
         $lecture = Lecture::query()->where('title', 'Week 1')->firstOrFail();
-        $this->assertSame($teacher->course_id, $lecture->course_id);
+        $this->assertTrue($teacher->teaches($lecture->course_id));
         $this->assertSame(self::VIDEO_ID, $lecture->video_id);
     }
 }

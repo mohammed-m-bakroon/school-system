@@ -9,7 +9,6 @@ use App\Models\Lecture;
 use App\Models\LectureProgress;
 use App\Models\Student;
 use App\Models\Teacher;
-use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -110,7 +109,7 @@ class LectureProgressTest extends TestCase
 
         $teacher = Teacher::factory()->create(['course_id' => $this->course->id, 'is_active' => true]);
         $this->actingAs($teacher, 'teacher');
-        Filament::setCurrentPanel('teacher');
+        $this->useTeacherPanel();
 
         Livewire::test(ListStudents::class)
             ->assertCanSeeTableRecords([$this->student])

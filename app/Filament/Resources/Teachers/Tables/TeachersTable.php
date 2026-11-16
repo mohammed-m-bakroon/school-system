@@ -17,7 +17,10 @@ class TeachersTable
     {
         return $table
             ->columns([
-                TextColumn::make('course.title')
+                TextColumn::make('courses.title')
+                    ->label('Courses')
+                    ->badge()
+                    ->placeholder('No course')
                     ->searchable(),
                 TextColumn::make('name')
                     ->searchable(),

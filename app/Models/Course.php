@@ -5,12 +5,17 @@ namespace App\Models;
 use App\Enums\CourseStatus;
 use App\Jobs\DeleteVdoCipherVideo;
 use App\Models\Concerns\HasPublicPhoto;
+use Filament\Models\Contracts\HasName;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Course extends Model
+/**
+ * A course is also the "tenant" of the teacher panel: a teacher picks one of
+ * their courses and every page shows that course.
+ */
+class Course extends Model implements HasName
 {
     use HasFactory, HasPublicPhoto;
 
@@ -48,9 +53,25 @@ class Course extends Model
         });
     }
 
-    public function teachers(): HasMany
+    public function teachers(): BelongsToMany
     {
-        return $this->hasMany(Teacher::class);
+        return $this->belongsToMany(Teacher::class)->withTimestamps();
+    }
+
+    public function announcements(): HasMany
+    {
+        return $this->hasMany(Announcement::class);
+    }
+
+    public function courseMaterials(): HasMany
+    {
+        return $this->hasMany(CourseMaterial::class);
+    }
+
+    /** Shown in the teacher panel's course switcher. */
+    public function getFilamentName(): string
+    {
+        return (string) $this->title;
     }
 
     public function lectures(): HasMany

@@ -12,7 +12,7 @@ class CourseCatalogService implements CourseCatalogServiceInterface
     public function courses(): Collection
     {
         return Course::query()
-            ->with(['teachers' => fn ($query) => $query->where('is_active', true)->select(['id', 'course_id', 'name', 'photo'])])
+            ->with(['teachers' => fn ($query) => $query->where('teachers.is_active', true)->select(['teachers.id', 'teachers.name', 'teachers.photo'])])
             ->withCount('lectures')
             ->orderBy('title')
             ->get();
@@ -21,7 +21,7 @@ class CourseCatalogService implements CourseCatalogServiceInterface
     public function course(Course $course): Course
     {
         return $course->load([
-            'teachers' => fn ($query) => $query->where('is_active', true)->select(['id', 'course_id', 'name', 'photo', 'bio']),
+            'teachers' => fn ($query) => $query->where('teachers.is_active', true)->select(['teachers.id', 'teachers.name', 'teachers.photo', 'teachers.bio']),
         ])->loadCount('lectures');
     }
 
@@ -29,7 +29,7 @@ class CourseCatalogService implements CourseCatalogServiceInterface
     {
         return Teacher::query()
             ->where('is_active', true)
-            ->with('course:id,title,status')
+            ->with('courses:id,title,status')
             ->orderBy('name')
             ->get();
     }
@@ -38,7 +38,7 @@ class CourseCatalogService implements CourseCatalogServiceInterface
     {
         abort_unless($teacher->is_active, 404);
 
-        return $teacher->load('course:id,title,status,summary');
+        return $teacher->load('courses:id,title,status,summary');
     }
 
     public function enrolledCourses(int $studentId): Collection
@@ -46,7 +46,7 @@ class CourseCatalogService implements CourseCatalogServiceInterface
         return Course::query()
             ->whereHas('enrollments', fn ($query) => $query->where('student_id', $studentId))
             ->with([
-                'teachers' => fn ($query) => $query->where('is_active', true)->select(['id', 'course_id', 'name', 'photo']),
+                'teachers' => fn ($query) => $query->where('teachers.is_active', true)->select(['teachers.id', 'teachers.name', 'teachers.photo']),
                 'certificates' => fn ($query) => $query->where('student_id', $studentId),
             ])
             ->withCount([

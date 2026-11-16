@@ -73,7 +73,7 @@ class Lecture extends Model
 
     public function scopeForTeacher(Builder $query, Teacher $teacher): Builder
     {
-        return $query->where('course_id', $teacher->course_id ?? 0);
+        return $query->whereIn('course_id', $teacher->courses()->select('courses.id'));
     }
 
     public function hasVideo(): bool

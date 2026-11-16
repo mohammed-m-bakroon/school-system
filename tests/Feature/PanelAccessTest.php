@@ -40,7 +40,9 @@ class PanelAccessTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->actingAs($teacher, 'teacher')->get('/teacher')->assertOk();
+        $course = $teacher->courses()->firstOrFail();
+        $this->actingAs($teacher, 'teacher')->get('/teacher')->assertRedirect("/teacher/{$course->id}");
+        $this->actingAs($teacher, 'teacher')->get("/teacher/{$course->id}")->assertOk();
         $this->actingAs($teacher, 'teacher')->get('/admin')->assertRedirect('/admin/login');
         $this->actingAs($teacher, 'admin')->get('/admin')->assertForbidden();
     }

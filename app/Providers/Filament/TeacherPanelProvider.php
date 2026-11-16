@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Teacher\Widgets\LectureEngagement;
 use App\Filament\Teacher\Widgets\TeacherOverview;
 use App\Http\Controllers\VideoUploadController;
+use App\Models\Course;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -33,6 +34,9 @@ class TeacherPanelProvider extends PanelProvider
             ->passwordReset()
             ->profile()
             ->authGuard('teacher')
+            // A teacher can teach several courses; the panel shows one at a time,
+            // chosen from the course switcher (URLs look like /teacher/{course}/...).
+            ->tenant(Course::class)
             ->authPasswordBroker('teachers')
             // Optional for teachers: they can turn it on from their profile page.
             ->multiFactorAuthentication([

@@ -8,7 +8,6 @@ use App\Models\Conversation;
 use App\Models\Course;
 use App\Models\Student;
 use App\Models\Teacher;
-use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -38,7 +37,7 @@ class ChatTest extends TestCase
     private function asTeacher(): void
     {
         $this->actingAs($this->teacher, 'teacher');
-        Filament::setCurrentPanel('teacher');
+        $this->useTeacherPanel();
     }
 
     public function test_student_lists_their_teachers_and_sends_a_message(): void

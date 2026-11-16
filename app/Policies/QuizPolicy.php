@@ -17,7 +17,7 @@ class QuizPolicy
 
     public function view(Authenticatable $user, Quiz $quiz): bool
     {
-        return $user instanceof Admin || ($this->isAssignedTeacher($user) && $quiz->course_id === $user->course_id);
+        return $user instanceof Admin || ($this->isAssignedTeacher($user) && $user->teaches($quiz->course_id));
     }
 
     public function create(Authenticatable $user): bool
@@ -42,6 +42,6 @@ class QuizPolicy
 
     private function isAssignedTeacher(Authenticatable $user): bool
     {
-        return $user instanceof Teacher && $user->is_active && $user->course_id !== null;
+        return $user instanceof Teacher && $user->is_active && $user->courses()->exists();
     }
 }

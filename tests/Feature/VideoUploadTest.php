@@ -11,7 +11,6 @@ use App\Models\Lecture;
 use App\Models\Teacher;
 use App\Models\VideoUpload;
 use App\Services\VideoUploadService;
-use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Http\UploadedFile;
@@ -76,7 +75,7 @@ class VideoUploadTest extends TestCase
 
     public function test_the_lecture_form_shows_the_upload_button(): void
     {
-        Filament::setCurrentPanel('teacher');
+        $this->useTeacherPanel();
 
         Livewire::test(CreateLecture::class)
             ->fillForm(['title' => 'Week 2', 'video_type' => 'vdocipher'])
@@ -178,7 +177,7 @@ class VideoUploadTest extends TestCase
     {
         $upload = $this->readyToSend();
         $lecture = Lecture::query()->create([
-            'course_id' => $this->teacher->course_id,
+            'course_id' => $this->teacher->courses()->value('courses.id'),
             'title' => 'Week 2',
             'video_type' => LectureVideoType::VdoCipher,
             'video_id' => 'oldvideo1',

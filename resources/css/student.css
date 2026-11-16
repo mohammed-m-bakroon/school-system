@@ -1026,3 +1026,7 @@ bdi[dir="ltr"] { unicode-bidi: isolate; }
 .material-list.is-compact { margin-top: 10px; }
 .material-list.is-compact li { padding: 6px 8px; }
 .material-list.is-compact .material-type { width: 34px; height: 34px; font-size: 10px; }
+
+/* Teacher page: one card per course they teach */
+.teaches-card + .teaches-card { margin-top: 12px; }
+.detail-side > .eyebrow { margin-bottom: 8px; }

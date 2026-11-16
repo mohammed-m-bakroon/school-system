@@ -18,7 +18,7 @@ class AnnouncementPolicy
     public function view(Authenticatable $user, Announcement $announcement): bool
     {
         return $user instanceof Admin
-            || ($this->isAssignedTeacher($user) && $announcement->course_id === $user->course_id);
+            || ($this->isAssignedTeacher($user) && $user->teaches($announcement->course_id));
     }
 
     public function create(Authenticatable $user): bool
@@ -43,6 +43,6 @@ class AnnouncementPolicy
 
     private function isAssignedTeacher(Authenticatable $user): bool
     {
-        return $user instanceof Teacher && $user->is_active && $user->course_id !== null;
+        return $user instanceof Teacher && $user->is_active && $user->courses()->exists();
     }
 }

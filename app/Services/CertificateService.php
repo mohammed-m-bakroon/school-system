@@ -31,8 +31,8 @@ class CertificateService
     /** Gives the student a certificate for the course and emails them the link. */
     public function issue(Student $student, Course $course, ?Teacher $teacher = null): Certificate
     {
-        if ($teacher && $teacher->course_id !== $course->id) {
-            throw new SchoolException('You can only give certificates for your own course.', 403);
+        if ($teacher && ! $teacher->teaches($course->id)) {
+            throw new SchoolException('You can only give certificates for your own courses.', 403);
         }
 
         if (! $student->enrollments()->where('course_id', $course->id)->exists()) {
@@ -66,8 +66,8 @@ class CertificateService
     /** Takes a certificate back. Its link stops working. */
     public function revoke(Certificate $certificate, ?Teacher $teacher = null): void
     {
-        if ($teacher && $teacher->course_id !== $certificate->course_id) {
-            throw new SchoolException('You can only give certificates for your own course.', 403);
+        if ($teacher && ! $teacher->teaches($certificate->course_id)) {
+            throw new SchoolException('You can only give certificates for your own courses.', 403);
         }
 
         $certificate->delete();

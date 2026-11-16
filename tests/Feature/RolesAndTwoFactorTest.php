@@ -161,7 +161,9 @@ class RolesAndTwoFactorTest extends TestCase
     {
         $teacher = Teacher::factory()->create(['is_active' => true]);
 
-        $this->actingAs($teacher, 'teacher')->get('/teacher')->assertOk();
+        $course = $teacher->courses()->firstOrFail();
+
+        $this->actingAs($teacher, 'teacher')->get("/teacher/{$course->id}")->assertOk();
     }
 
     public function test_two_factor_secrets_are_encrypted_and_never_serialized(): void

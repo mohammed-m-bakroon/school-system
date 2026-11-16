@@ -3,11 +3,11 @@
 namespace App\Filament\Teacher\Widgets;
 
 use App\Models\Lecture;
+use Filament\Facades\Filament;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 
 /** How far students got in each lecture of the teacher's course. */
 class LectureEngagement extends TableWidget
@@ -18,7 +18,8 @@ class LectureEngagement extends TableWidget
 
     public function table(Table $table): Table
     {
-        $courseId = Auth::guard('teacher')->user()?->course_id ?? 0;
+        // The course chosen in the panel's course switcher.
+        $courseId = (int) (Filament::getTenant()?->getKey() ?? 0);
         // Only students still enrolled count.
         $enrolled = fn (Builder $query) => $query->whereHas(
             'student.enrollments',

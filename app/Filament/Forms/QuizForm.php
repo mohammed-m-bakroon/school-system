@@ -3,8 +3,8 @@
 namespace App\Filament\Forms;
 
 use App\Models\Lecture;
-use App\Models\Teacher;
 use Closure;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -14,7 +14,6 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Facades\Auth;
 
 /**
  * Quiz form shared by the admin panel (any course) and the teacher panel
@@ -95,11 +94,12 @@ class QuizForm
         ]);
     }
 
+    /**
+     * The course chosen in the teacher panel's course switcher. Filament only
+     * lets a teacher open courses they teach (Teacher::canAccessTenant).
+     */
     public static function teacherCourseId(): int
     {
-        /** @var Teacher|null $teacher */
-        $teacher = Auth::guard('teacher')->user();
-
-        return $teacher?->course_id ?? 0;
+        return (int) (Filament::getTenant()?->getKey() ?? 0);
     }
 }

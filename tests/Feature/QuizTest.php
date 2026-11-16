@@ -2,15 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AdminRole;
 use App\Filament\Teacher\Resources\Quizzes\Pages\CreateQuiz;
-use App\Filament\Teacher\Resources\Quizzes\Pages\EditQuiz;
 use App\Filament\Teacher\Resources\Quizzes\Pages\ListQuizzes;
+use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\Student;
 use App\Models\Teacher;
-use Filament\Facades\Filament;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -189,21 +190,22 @@ class QuizTest extends TestCase
         $teacher = Teacher::factory()->create(['course_id' => $this->course->id, 'is_active' => true]);
 
         $this->actingAs($teacher, 'teacher');
-        Filament::setCurrentPanel('teacher');
+        $this->useTeacherPanel();
 
         Livewire::test(ListQuizzes::class)
             ->assertCanSeeTableRecords([$this->quiz])
             ->assertCanNotSeeTableRecords([$otherQuiz]);
 
-        $this->get("/teacher/quizzes/{$otherQuiz->id}/edit")->assertNotFound();
-        $this->get("/teacher/quizzes/{$this->quiz->id}/edit")->assertOk()->assertSee('Results');
+        $this->get("/teacher/{$this->course->id}/quizzes/{$otherQuiz->id}/edit")->assertNotFound();
+        $this->get("/teacher/{$otherQuiz->course_id}/quizzes/{$otherQuiz->id}/edit")->assertNotFound();
+        $this->get("/teacher/{$this->course->id}/quizzes/{$this->quiz->id}/edit")->assertOk()->assertSee('Results');
     }
 
     public function test_teacher_creates_a_quiz_in_their_own_course(): void
     {
         $teacher = Teacher::factory()->create(['course_id' => $this->course->id, 'is_active' => true]);
         $this->actingAs($teacher, 'teacher');
-        Filament::setCurrentPanel('teacher');
+        $this->useTeacherPanel();
 
         $page = Livewire::test(CreateQuiz::class)
             ->fillForm([
@@ -230,14 +232,14 @@ class QuizTest extends TestCase
 
     public function test_admin_can_open_the_quiz_pages(): void
     {
-        $admin = \App\Models\Admin::query()->create([
+        $admin = Admin::query()->create([
             'name' => 'Ada Admin',
             'email' => 'ada@school.test',
             'password' => 'ChangeMe!2026',
-            'role' => \App\Enums\AdminRole::SuperAdmin,
+            'role' => AdminRole::SuperAdmin,
             'is_active' => true,
         ]);
-        $admin->saveAppAuthenticationSecret(\Filament\Auth\MultiFactor\App\AppAuthentication::make()->generateSecret());
+        $admin->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());
 
         $this->actingAs($admin, 'admin')->get('/admin/quizzes')->assertOk()->assertSee('Chapter 1 check');
         $this->actingAs($admin, 'admin')->get('/admin/quizzes/create')->assertOk()->assertSee('Add question');
@@ -248,7 +250,7 @@ class QuizTest extends TestCase
     {
         $teacher = Teacher::factory()->create(['course_id' => $this->course->id, 'is_active' => true]);
         $this->actingAs($teacher, 'teacher');
-        Filament::setCurrentPanel('teacher');
+        $this->useTeacherPanel();
 
         Livewire::test(CreateQuiz::class)
             ->fillForm([

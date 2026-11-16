@@ -13,7 +13,6 @@ use App\Models\Student;
 use App\Models\Teacher;
 use App\Notifications\StudentResetPassword;
 use App\Notifications\StudentVerifyEmail as VerifyEmail;
-use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
@@ -63,7 +62,7 @@ class AuditFixesTest extends TestCase
         $teacher = Teacher::factory()->create(['course_id' => $course->id, 'is_active' => true]);
 
         $this->actingAs($teacher, 'teacher');
-        Filament::setCurrentPanel(Filament::getPanel('teacher'));
+        $this->useTeacherPanel($course);
 
         $svg = UploadedFile::fake()->createWithContent(
             'photo.svg',
