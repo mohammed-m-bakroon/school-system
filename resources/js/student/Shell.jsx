@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { lang, setLang, t } from './i18n';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ensureCsrf, errorText, http } from './api';
@@ -72,6 +72,70 @@ function VerifyEmailBanner() {
     );
 }
 
+/**
+ * The signed-in student's menu: avatar and first name, opening a list of
+ * their pages. A dot on the avatar means unread news or messages.
+ */
+function UserMenu({ student, onSignOut }) {
+    const [open, setOpen] = useState(false);
+    const ref = useRef(null);
+    const location = useLocation();
+    const unread = (student.unread_announcements ?? 0) + (student.unread_messages ?? 0);
+    const firstName = student.name?.split(' ')[0] ?? '';
+
+    useEffect(() => setOpen(false), [location.pathname]);
+
+    useEffect(() => {
+        if (!open) return undefined;
+        const close = (event) => {
+            if (event.type === 'keydown' ? event.key === 'Escape' : !ref.current?.contains(event.target)) setOpen(false);
+        };
+        document.addEventListener('mousedown', close);
+        document.addEventListener('keydown', close);
+        return () => {
+            document.removeEventListener('mousedown', close);
+            document.removeEventListener('keydown', close);
+        };
+    }, [open]);
+
+    const badge = (count) => count > 0 && (
+        <span className="nav-badge" aria-label={t("{count} unread", { count })}>{count > 9 ? '9+' : count}</span>
+    );
+
+    return (
+        <div className={`user-menu${open ? ' is-open' : ''}`} ref={ref}>
+            <button
+                type="button"
+                className="user-menu-toggle"
+                aria-haspopup="true"
+                aria-expanded={open}
+                onClick={() => setOpen((value) => !value)}
+            >
+                <span className="user-menu-avatar">
+                    <Avatar name={student.name} src={student.photo_url} size="sm" />
+                    {unread > 0 && <span className="user-menu-dot" aria-label={t("{count} unread", { count: unread })} />}
+                </span>
+                <span>{firstName}</span>
+                <Icon name="chevron" size={16} className="user-menu-chevron" />
+            </button>
+
+            <div className="user-menu-list">
+                <div className="user-menu-head">
+                    <strong>{student.name}</strong>
+                    <bdi dir="ltr">{student.email}</bdi>
+                </div>
+                <NavLink to="/my-courses"><Icon name="book" size={16} /> {t("My courses")}</NavLink>
+                <NavLink to="/announcements"><Icon name="mail" size={16} /> {t("News")} {badge(student.unread_announcements ?? 0)}</NavLink>
+                <NavLink to="/messages"><Icon name="chat" size={16} /> {t("Messages")} {badge(student.unread_messages ?? 0)}</NavLink>
+                <NavLink to="/profile"><Icon name="user" size={16} /> {t("Profile")}</NavLink>
+                <button type="button" className="user-menu-signout" onClick={onSignOut}>
+                    <Icon name="logout" size={16} /> {t("Sign out")}
+                </button>
+            </div>
+        </div>
+    );
+}
+
 const links = [
     ['/', t("Home")],
     ['/courses', t("Courses")],
@@ -110,29 +174,6 @@ export function Shell() {
         <div className="site">
             <a className="skip-link" href="#content">{t("Skip to content")}</a>
 
-            <div className="utility-bar">
-                <div className="container utility-inner">
-                    <div className="utility-contact">
-                        <span><Icon name="phone" size={14} /> <bdi dir="ltr">{SCHOOL.phone}</bdi></span>
-                        <span className="hide-sm"><Icon name="mail" size={14} /> <bdi dir="ltr">{SCHOOL.email}</bdi></span>
-                        <span className="hide-sm"><Icon name="clock" size={14} /> {SCHOOL.hours}</span>
-                    </div>
-                    <div className="utility-links">
-                        <button
-                            type="button"
-                            className="lang-switch"
-                            lang={lang === 'ar' ? 'en' : 'ar'}
-                            onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
-                        >
-                            {lang === 'ar' ? 'English' : 'العربية'}
-                        </button>
-                        <span className="hide-sm">{t("Staff:")}</span>
-                        <a href="/teacher">{t("Teacher portal")}</a>
-                        <a href="/admin">{t("Administration")}</a>
-                    </div>
-                </div>
-            </div>
-
             <header className="site-header">
                 <div className="container header-inner">
                     <Link className="brand" to="/" aria-label={t("{name} home", { name: SCHOOL.name })}>
@@ -162,35 +203,16 @@ export function Shell() {
                         </ul>
 
                         <div className="nav-actions">
+                            <button
+                                type="button"
+                                className="btn btn-ghost btn-sm lang-switch"
+                                lang={lang === 'ar' ? 'en' : 'ar'}
+                                onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+                            >
+                                <Icon name="globe" size={16} /> {lang === 'ar' ? 'English' : 'العربية'}
+                            </button>
                             {student ? (
-                                <>
-                                    <NavLink className="nav-student" to="/my-courses">
-                                        <Avatar name={student.name} src={student.photo_url} size="sm" />
-                                        <span>{t("My courses")}</span>
-                                    </NavLink>
-                                    <NavLink className="btn btn-ghost btn-sm nav-news" to="/announcements">
-                                        <Icon name="mail" size={16} /> {t("News")}
-                                        {student.unread_announcements > 0 && (
-                                            <span className="nav-badge" aria-label={t("{count} unread", { count: student.unread_announcements })}>
-                                                {student.unread_announcements > 9 ? '9+' : student.unread_announcements}
-                                            </span>
-                                        )}
-                                    </NavLink>
-                                    <NavLink className="btn btn-ghost btn-sm nav-news" to="/messages">
-                                        <Icon name="chat" size={16} /> {t("Messages")}
-                                        {student.unread_messages > 0 && (
-                                            <span className="nav-badge" aria-label={t("{count} unread", { count: student.unread_messages })}>
-                                                {student.unread_messages > 9 ? '9+' : student.unread_messages}
-                                            </span>
-                                        )}
-                                    </NavLink>
-                                    <NavLink className="btn btn-ghost btn-sm" to="/profile">
-                                        <Icon name="user" size={16} /> {t("Profile")}
-                                    </NavLink>
-                                    <button className="btn btn-ghost btn-sm" type="button" onClick={signOut}>
-                                        <Icon name="logout" size={16} /> {t("Sign out")}
-                                    </button>
-                                </>
+                                <UserMenu student={student} onSignOut={signOut} />
                             ) : (
                                 <>
                                     <NavLink className="btn btn-ghost btn-sm" to="/login">{t("Sign in")}</NavLink>
@@ -228,12 +250,20 @@ export function Shell() {
                     </div>
 
                     <div>
-                        <h4>{t("Portals")}</h4>
+                        <h4>{t("Student portal")}</h4>
                         <ul>
-                            <li><Link to={student ? '/my-courses' : '/login'}>{t("Student portal")}</Link></li>
-                            <li><a href="/teacher">{t("Teacher portal")}</a></li>
-                            <li><a href="/admin">{t("Administration")}</a></li>
-                            {!student && <li><Link to="/register">{t("Create an account")}</Link></li>}
+                            {student ? (
+                                <>
+                                    <li><Link to="/my-courses">{t("My courses")}</Link></li>
+                                    <li><Link to="/messages">{t("Messages")}</Link></li>
+                                    <li><Link to="/profile">{t("Profile")}</Link></li>
+                                </>
+                            ) : (
+                                <>
+                                    <li><Link to="/login">{t("Sign in")}</Link></li>
+                                    <li><Link to="/register">{t("Create an account")}</Link></li>
+                                </>
+                            )}
                         </ul>
                     </div>
 

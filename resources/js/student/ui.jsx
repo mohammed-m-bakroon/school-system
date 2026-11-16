@@ -61,6 +61,8 @@ const paths = {
     chart: 'M3 3v18h18M7 15l4-4 3 3 5-6',
     chat: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z',
     send: 'M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z',
+    globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20',
+    chevron: 'm6 9 6 6 6-6',
 };
 
 export function Icon({ name, size = 20, className = '' }) {

@@ -774,9 +774,9 @@
     "semantic_hash": "5961aa100459ebfeb845a4832f7a1ecf"
   },
   "resources/js/student/Shell.jsx": {
-    "mtime": 1794814726.9302752,
-    "seen": 1794814890.2525392,
-    "ast_hash": "6afcc1997d33d99e0833e88311fbf79c",
+    "mtime": 1794818560.915611,
+    "seen": 1794818622.0284057,
+    "ast_hash": "3af75559edeba3fc007b1ce4eb0f589f",
     "semantic_hash": ""
   },
   "resources/js/student/api.js": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "resources/js/student/ui.jsx": {
-    "mtime": 1794814667.685089,
-    "seen": 1794814890.2525392,
-    "ast_hash": "ce34631f7ad0a6018d54204062aed07e",
+    "mtime": 1794818577.892291,
+    "seen": 1794818622.0284057,
+    "ast_hash": "e84e6a33ee556a5d65c7fc1cfa847e31",
     "semantic_hash": ""
   },
   "resources/views/student.blade.php": {
