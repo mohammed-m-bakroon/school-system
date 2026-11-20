@@ -47,6 +47,28 @@ return [
             'report' => false,
         ],
 
+        // Local copy of the backups. Kept outside storage/app/private so a backup never contains older backups.
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/backups'),
+            'throw' => true,
+            'report' => false,
+        ],
+
+        // Off-site copy of the backups on S3-compatible storage (Backblaze B2, Cloudflare R2, AWS S3).
+        // Needs `composer require league/flysystem-aws-s3-v3 "^3.0"`, then BACKUP_DISKS=backups,backup-remote.
+        'backup-remote' => [
+            'driver' => 's3',
+            'key' => env('BACKUP_S3_KEY'),
+            'secret' => env('BACKUP_S3_SECRET'),
+            'region' => env('BACKUP_S3_REGION', 'auto'),
+            'bucket' => env('BACKUP_S3_BUCKET'),
+            'endpoint' => env('BACKUP_S3_ENDPOINT'),
+            'use_path_style_endpoint' => env('BACKUP_S3_PATH_STYLE', false),
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
