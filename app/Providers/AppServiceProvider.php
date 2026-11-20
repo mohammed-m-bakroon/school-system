@@ -79,6 +79,11 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(20)->by('student:'.($request->user('student')?->id ?? $request->ip()));
         });
 
+        RateLimiter::for('assignments', function (Request $request) {
+            // Each upload is up to 10 MB; a student retrying on a weak connection needs a few.
+            return Limit::perHour(30)->by('student:'.($request->user('student')?->id ?? $request->ip()));
+        });
+
         RateLimiter::for('payments', function (Request $request) {
             return Limit::perHour(10)->by('student:'.($request->user('student')?->id ?? $request->ip()));
         });

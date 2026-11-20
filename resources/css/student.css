@@ -758,6 +758,41 @@ textarea { min-height: 120px; resize: vertical; }
 .quiz-options.review li { padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .quiz-options.review li.is-correct { border-color: #86efac; background: var(--success-50); }
 .quiz-options.review li.is-wrong { border-color: #fca5a5; background: var(--danger-50); }
+
+/* ------------------------------------------------------------------ */
+/* Assignments                                                         */
+/* ------------------------------------------------------------------ */
+
+.assignment-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.assignment-item {
+    display: grid; gap: 10px; padding: 14px 16px;
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.assignment-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.assignment-head h3 { margin: 0 0 2px; }
+.assignment-head p { margin: 0; }
+.assignment-instructions { margin: 0; white-space: pre-line; }
+.assignment-badge {
+    flex: none; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+    border: 1px solid var(--line-strong); color: var(--muted); background: var(--surface);
+}
+.assignment-badge.is-sent { color: var(--primary); border-color: var(--primary); background: var(--primary-50); }
+.assignment-badge.is-graded { color: var(--success); border-color: #86efac; background: var(--success-50); }
+.assignment-badge.is-missing { color: var(--warning); border-color: #fde68a; background: var(--warning-50); }
+.assignment-feedback { padding: 10px 14px; border-radius: var(--radius-sm); background: var(--success-50); }
+.assignment-feedback p { margin: 4px 0 0; white-space: pre-line; }
+.assignment-form { display: grid; gap: 10px; }
+.assignment-form textarea { min-height: 64px; }
+.assignment-file {
+    position: relative; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; cursor: pointer;
+    padding: 14px 16px; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); background: var(--surface);
+}
+.assignment-file:hover { border-color: var(--primary); }
+.assignment-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.assignment-file:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-100); }
+.assignment-progress { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.assignment-progress span { display: block; height: 100%; background: var(--primary); transition: width 0.2s; }
+.assignment-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .quiz-options.review li span { font-size: 14px; font-weight: 600; margin-inline-start: 6px; }
 .quiz-result { text-align: center; padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); }
 .quiz-result strong { font-size: 44px; display: block; line-height: 1.1; }

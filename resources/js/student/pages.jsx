@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { errorText, ensureCsrf, http } from './api';
 import { useAuth } from './auth';
 import { CourseQuizzes } from './quiz';
+import { CourseAssignments } from './assignments';
 import { PaidEnrollAction } from './enroll';
 import { PhotoCropper } from './photo-crop';
 import { formatClock, playerSrc, trackPlayer } from './watch';
@@ -433,6 +434,13 @@ export function CoursePage() {
                             <article className="panel">
                                 <h2>{t("Quizzes")}</h2>
                                 <CourseQuizzes courseId={data.id} />
+                            </article>
+                        )}
+
+                        {enrolled && (
+                            <article className="panel">
+                                <h2>{t("Assignments")}</h2>
+                                <CourseAssignments courseId={data.id} />
                             </article>
                         )}
                     </div>

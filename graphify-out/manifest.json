@@ -438,9 +438,9 @@
     "semantic_hash": "552d2b64f1748c54a0632e7d0145d1d1"
   },
   "app/Models/Course.php": {
-    "mtime": 1794825245.860682,
-    "seen": 1794825766.8437016,
-    "ast_hash": "ef5149f7eeb744ce9573176955b14bd6",
+    "mtime": 1795177915.8881164,
+    "seen": 1795178444.9515786,
+    "ast_hash": "aa0a096ce7f6986c6377bcc5b435d0fa",
     "semantic_hash": ""
   },
   "app/Models/Enrollment.php": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "app/Models/Student.php": {
-    "mtime": 1794812485.53222,
-    "seen": 1794813011.937656,
-    "ast_hash": "8455204394695ef263a4a7fc3bd5b0f5",
+    "mtime": 1795177916.2780385,
+    "seen": 1795178444.9515786,
+    "ast_hash": "d8d5a39509ed100114c05d8151cf4f53",
     "semantic_hash": ""
   },
   "app/Models/Teacher.php": {
@@ -516,9 +516,9 @@
     "semantic_hash": "1479ce947085a8c6bd2dd26db1fea29b"
   },
   "app/Providers/AppServiceProvider.php": {
-    "mtime": 1794823411.714509,
-    "seen": 1794823595.7377717,
-    "ast_hash": "43decb005cc949f668935d5f9dc8fd2d",
+    "mtime": 1795178004.1262636,
+    "seen": 1795178444.9515786,
+    "ast_hash": "c1a1496270ea73ae1e26de29a7ac8769",
     "semantic_hash": ""
   },
   "app/Providers/Filament/AdminPanelProvider.php": {
@@ -798,9 +798,9 @@
     "semantic_hash": "6fc0120b590a50df8380d89750bb1ba2"
   },
   "resources/js/student/pages.jsx": {
-    "mtime": 1794825669.8741646,
-    "seen": 1794825766.8447008,
-    "ast_hash": "7f3e574c51a43d77c80f7ba9049e1cd0",
+    "mtime": 1795178250.821538,
+    "seen": 1795178444.9525764,
+    "ast_hash": "a94530d09865c4fa53db2b701b21f418",
     "semantic_hash": ""
   },
   "resources/js/student/ui.jsx": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1794823426.4012735,
-    "seen": 1794823595.7387717,
-    "ast_hash": "204ba308082f3bd5b5248ec5cc26d6d2",
+    "mtime": 1795177998.752155,
+    "seen": 1795178444.9525764,
+    "ast_hash": "2f83a50b8cc1c36425c8e8698d6c0702",
     "semantic_hash": ""
   },
   "routes/console.php": {
@@ -1320,9 +1320,9 @@
     "semantic_hash": ""
   },
   "lang/ar.json": {
-    "mtime": 1794814651.1051252,
-    "seen": 1794814890.2515402,
-    "ast_hash": "a979a73c238194f55e5547848de60be9",
+    "mtime": 1795178290.9638753,
+    "seen": 1795178444.9525764,
+    "ast_hash": "1da4de2f59d48380eb862b8e713df6f0",
     "semantic_hash": ""
   },
   "lang/ar/validation.php": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "resources/js/student/lang/ar.js": {
-    "mtime": 1794823473.6254017,
-    "seen": 1794823595.7377717,
-    "ast_hash": "c09656f2d9c3b7380f42dbcac13843df",
+    "mtime": 1795178281.521664,
+    "seen": 1795178444.9525764,
+    "ast_hash": "7ae21bbc357e194472ad7a9ad5b556e1",
     "semantic_hash": ""
   },
   "tests/Feature/ArabicApiTest.php": {
@@ -1743,6 +1743,96 @@
     "mtime": 1795177617.5395615,
     "seen": 1795177757.078267,
     "ast_hash": "5897eb8b483d38908d6cff30b53304ab",
+    "semantic_hash": ""
+  },
+  "app/Filament/Teacher/Resources/Assignments/AssignmentResource.php": {
+    "mtime": 1795178072.7441692,
+    "seen": 1795178444.9515786,
+    "ast_hash": "acf49296f4716e48aab4dd25447bf436",
+    "semantic_hash": ""
+  },
+  "app/Filament/Teacher/Resources/Assignments/Pages/CreateAssignment.php": {
+    "mtime": 1795178073.6102357,
+    "seen": 1795178444.9515786,
+    "ast_hash": "2dd34835c0a809c2c51b3372d1dcf224",
+    "semantic_hash": ""
+  },
+  "app/Filament/Teacher/Resources/Assignments/Pages/EditAssignment.php": {
+    "mtime": 1795178073.9192567,
+    "seen": 1795178444.9515786,
+    "ast_hash": "7dc15a5ed310b24ecbcbdf16c178239a",
+    "semantic_hash": ""
+  },
+  "app/Filament/Teacher/Resources/Assignments/Pages/ListAssignments.php": {
+    "mtime": 1795178073.0781977,
+    "seen": 1795178444.9515786,
+    "ast_hash": "cc05274867fdf102ca3de374da7c262d",
+    "semantic_hash": ""
+  },
+  "app/Filament/Teacher/Resources/Assignments/RelationManagers/SubmissionsRelationManager.php": {
+    "mtime": 1795178107.304775,
+    "seen": 1795178444.9515786,
+    "ast_hash": "2d6579d1d3a2647d16668de8a48c8ad2",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/StudentAssignmentController.php": {
+    "mtime": 1795177981.4094088,
+    "seen": 1795178444.9515786,
+    "ast_hash": "7f8636846d0f1eeb3677d6602f30489d",
+    "semantic_hash": ""
+  },
+  "app/Models/Assignment.php": {
+    "mtime": 1795177907.2676947,
+    "seen": 1795178444.9515786,
+    "ast_hash": "a39439f369ac5b6b5f1eb9665e95d849",
+    "semantic_hash": ""
+  },
+  "app/Models/AssignmentSubmission.php": {
+    "mtime": 1795177907.926479,
+    "seen": 1795178444.9515786,
+    "ast_hash": "201d4a3ee558e9e5322f9302e4f04763",
+    "semantic_hash": ""
+  },
+  "app/Notifications/AssignmentGraded.php": {
+    "mtime": 1795177959.8539946,
+    "seen": 1795178444.9515786,
+    "ast_hash": "e8ae31efa8ba867290ea7410ade46f3d",
+    "semantic_hash": ""
+  },
+  "app/Policies/AssignmentPolicy.php": {
+    "mtime": 1795177960.0709927,
+    "seen": 1795178444.9515786,
+    "ast_hash": "2cd8a53ddfb692e9b87db862865c7fb1",
+    "semantic_hash": ""
+  },
+  "app/Policies/AssignmentSubmissionPolicy.php": {
+    "mtime": 1795177960.2860098,
+    "seen": 1795178444.9515786,
+    "ast_hash": "5f1c6caf229063efbe377cd8f0b958e5",
+    "semantic_hash": ""
+  },
+  "app/Services/AssignmentService.php": {
+    "mtime": 1795177959.6154099,
+    "seen": 1795178444.9515786,
+    "ast_hash": "268c70ede20ea2bb51a52d5b46c722df",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_11_20_100000_create_assignments_tables.php": {
+    "mtime": 1795177907.0111394,
+    "seen": 1795178444.9525764,
+    "ast_hash": "5644803cdfaff71d32f62d2bb1cd4cd9",
+    "semantic_hash": ""
+  },
+  "resources/js/student/assignments.jsx": {
+    "mtime": 1795178241.3339958,
+    "seen": 1795178444.9525764,
+    "ast_hash": "9acc7fb94c7bc2216a1d4b865e5e1f02",
+    "semantic_hash": ""
+  },
+  "tests/Feature/AssignmentTest.php": {
+    "mtime": 1795178328.61309,
+    "seen": 1795178444.9525764,
+    "ast_hash": "976c5ba45ee0f297571027579e87df81",
     "semantic_hash": ""
   },
   "package-lock.json": {

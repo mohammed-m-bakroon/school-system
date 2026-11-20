@@ -42,5 +42,9 @@
     "Too Many Attempts.": "محاولات كثيرة جداً. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.",
     "Unauthenticated.": "يرجى تسجيل الدخول أولاً.",
     ":message (and :count more error)": ":message (وخطأ آخر)",
-    ":message (and :count more errors)": ":message (و:count أخطاء أخرى)"
+    ":message (and :count more errors)": ":message (و:count أخطاء أخرى)",
+    "Your work was sent to your teacher.": "تم إرسال عملك إلى معلمك.",
+    "The due date has passed. This assignment no longer accepts work.": "انتهى موعد التسليم. لم يعد هذا الواجب يستقبل الأعمال.",
+    "Your work has already been graded and can no longer be changed.": "تم تصحيح عملك ولم يعد بالإمكان تغييره.",
+    "Your work was already received. Refresh the page to see it.": "تم استلام عملك بالفعل. حدّث الصفحة لتراه."
 }

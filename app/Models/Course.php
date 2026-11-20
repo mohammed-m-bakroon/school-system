@@ -94,6 +94,11 @@ class Course extends Model implements HasName
         return $this->hasMany(Quiz::class);
     }
 
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class);
+    }
+
     public function certificates(): HasMany
     {
         return $this->hasMany(Certificate::class);

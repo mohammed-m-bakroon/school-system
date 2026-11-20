@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\LearningProgressController;
 use App\Http\Controllers\Api\LecturePlaybackController;
 use App\Http\Controllers\Api\StudentAnnouncementController;
+use App\Http\Controllers\Api\StudentAssignmentController;
 use App\Http\Controllers\Api\StudentAuthController;
 use App\Http\Controllers\Api\StudentChatController;
 use App\Http\Controllers\Api\StudentMaterialController;
@@ -53,6 +54,11 @@ Route::prefix('student')->group(function () {
         Route::get('/chats/unread', [StudentChatController::class, 'unread']);
         Route::get('/chats/{teacher}', [StudentChatController::class, 'show'])->middleware('throttle:chat-read');
         Route::post('/chats/{teacher}', [StudentChatController::class, 'store'])->middleware('throttle:chat-send');
+        // Homework: the student sends a photo or PDF of their work; the teacher grades it.
+        Route::get('/courses/{course}/assignments', [StudentAssignmentController::class, 'index']);
+        Route::post('/assignments/{assignment}/submission', [StudentAssignmentController::class, 'submit'])->middleware('throttle:assignments');
+        Route::get('/assignments/{assignment}/attachment', [StudentAssignmentController::class, 'attachment'])->middleware('throttle:60,1');
+        Route::get('/assignments/{assignment}/submission/file', [StudentAssignmentController::class, 'file'])->middleware('throttle:60,1');
         Route::get('/courses/{course}/quizzes', [StudentQuizController::class, 'index']);
         Route::post('/quizzes/{quiz}/attempts', [StudentQuizController::class, 'start'])->middleware('throttle:quiz');
         Route::get('/quiz-attempts/{attempt}', [StudentQuizController::class, 'show']);

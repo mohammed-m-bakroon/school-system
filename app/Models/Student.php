@@ -62,6 +62,11 @@ class Student extends Authenticatable implements CanResetPasswordContract, MustV
         return $this->belongsToMany(Course::class, 'enrollments')->withTimestamps();
     }
 
+    public function assignmentSubmissions(): HasMany
+    {
+        return $this->hasMany(AssignmentSubmission::class);
+    }
+
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);
