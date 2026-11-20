@@ -125,6 +125,7 @@ function UserMenu({ student, onSignOut }) {
                     <bdi dir="ltr">{student.email}</bdi>
                 </div>
                 <NavLink to="/my-courses"><Icon name="book" size={16} /> {t("My courses")}</NavLink>
+                <NavLink to="/grades"><Icon name="chart" size={16} /> {t("My grades")}</NavLink>
                 <NavLink to="/announcements"><Icon name="mail" size={16} /> {t("News")} {badge(student.unread_announcements ?? 0)}</NavLink>
                 <NavLink to="/messages"><Icon name="chat" size={16} /> {t("Messages")} {badge(student.unread_messages ?? 0)}</NavLink>
                 <NavLink to="/profile"><Icon name="user" size={16} /> {t("Profile")}</NavLink>
@@ -255,6 +256,7 @@ export function Shell() {
                             {student ? (
                                 <>
                                     <li><Link to="/my-courses">{t("My courses")}</Link></li>
+                                    <li><Link to="/grades">{t("My grades")}</Link></li>
                                     <li><Link to="/messages">{t("Messages")}</Link></li>
                                     <li><Link to="/profile">{t("Profile")}</Link></li>
                                 </>

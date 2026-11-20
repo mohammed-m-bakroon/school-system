@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\StudentAnnouncementController;
 use App\Http\Controllers\Api\StudentAssignmentController;
 use App\Http\Controllers\Api\StudentAuthController;
 use App\Http\Controllers\Api\StudentChatController;
+use App\Http\Controllers\Api\StudentGradesController;
 use App\Http\Controllers\Api\StudentMaterialController;
 use App\Http\Controllers\Api\StudentPasswordController;
 use App\Http\Controllers\Api\StudentPaymentController;
@@ -73,5 +74,7 @@ Route::prefix('student')->group(function () {
             ->middleware('throttle:lecture-watch');
         Route::get('/continue-watching', [LearningProgressController::class, 'continueWatching']);
         Route::get('/courses/{course}/certificate', [LearningProgressController::class, 'certificate']);
+        // Lectures, quiz and assignment results in every enrolled course.
+        Route::get('/grades', StudentGradesController::class);
     });
 });

@@ -762,9 +762,9 @@
     "semantic_hash": "d8eda274115af5fd2aaa8230af329ef7"
   },
   "resources/js/student/App.jsx": {
-    "mtime": 1794814712.196761,
-    "seen": 1794814890.2525392,
-    "ast_hash": "e780c720258f5caa73f76071efc70d56",
+    "mtime": 1795178649.2872987,
+    "seen": 1795178860.7266717,
+    "ast_hash": "9854e87834cf712b6e7c5b4a0944fc13",
     "semantic_hash": ""
   },
   "resources/js/student/RequireAuth.jsx": {
@@ -774,9 +774,9 @@
     "semantic_hash": "5961aa100459ebfeb845a4832f7a1ecf"
   },
   "resources/js/student/Shell.jsx": {
-    "mtime": 1794818560.915611,
-    "seen": 1794818622.0284057,
-    "ast_hash": "3af75559edeba3fc007b1ce4eb0f589f",
+    "mtime": 1795178604.9310207,
+    "seen": 1795178860.7266717,
+    "ast_hash": "f88a97fc46fa27978392ed3c9758946c",
     "semantic_hash": ""
   },
   "resources/js/student/api.js": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1795177998.752155,
-    "seen": 1795178444.9525764,
-    "ast_hash": "2f83a50b8cc1c36425c8e8698d6c0702",
+    "mtime": 1795178595.2143116,
+    "seen": 1795178860.7266717,
+    "ast_hash": "c0308de2fe12b70da186f8e640d2969c",
     "semantic_hash": ""
   },
   "routes/console.php": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "resources/js/student/lang/ar.js": {
-    "mtime": 1795178281.521664,
-    "seen": 1795178444.9525764,
-    "ast_hash": "7ae21bbc357e194472ad7a9ad5b556e1",
+    "mtime": 1795178657.7405357,
+    "seen": 1795178860.7266717,
+    "ast_hash": "f250144bb71b9ce5232bfe6b13f26ec3",
     "semantic_hash": ""
   },
   "tests/Feature/ArabicApiTest.php": {
@@ -1833,6 +1833,42 @@
     "mtime": 1795178328.61309,
     "seen": 1795178444.9525764,
     "ast_hash": "976c5ba45ee0f297571027579e87df81",
+    "semantic_hash": ""
+  },
+  "app/Filament/Teacher/Pages/Gradebook.php": {
+    "mtime": 1795178577.53905,
+    "seen": 1795178860.7256665,
+    "ast_hash": "7b94d767e8d0292a128e5a4a2c8f172b",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/StudentGradesController.php": {
+    "mtime": 1795178594.3630464,
+    "seen": 1795178860.7256665,
+    "ast_hash": "bd407870f3cbd7605a4a00a90c87b37a",
+    "semantic_hash": ""
+  },
+  "app/Services/GradebookService.php": {
+    "mtime": 1795178745.3422577,
+    "seen": 1795178860.7256665,
+    "ast_hash": "6cd0d12ba9732555fb39e1f8ffd109e3",
+    "semantic_hash": ""
+  },
+  "resources/js/student/grades.jsx": {
+    "mtime": 1795178635.0991883,
+    "seen": 1795178860.7266717,
+    "ast_hash": "8603f7660a028871d93e0d84d4cfd3d7",
+    "semantic_hash": ""
+  },
+  "resources/views/filament/teacher/pages/gradebook.blade.php": {
+    "mtime": 1795178582.381997,
+    "seen": 1795178860.7266717,
+    "ast_hash": "a00399bd3306a5f41c31252c0662a36b",
+    "semantic_hash": ""
+  },
+  "tests/Feature/GradebookTest.php": {
+    "mtime": 1795178704.958323,
+    "seen": 1795178860.7266717,
+    "ast_hash": "331fab00b529b1cabe65db0653422810",
     "semantic_hash": ""
   },
   "package-lock.json": {

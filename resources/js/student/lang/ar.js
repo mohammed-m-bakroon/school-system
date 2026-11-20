@@ -363,6 +363,19 @@ export const AR = {
     'Note for your teacher (optional)': 'ملاحظة لمعلمك (اختياري)',
     'Sending… {percent}%': 'جارٍ الإرسال… {percent}%',
 
+    // ---- Grades ----
+    'My grades': 'علاماتي',
+    'Loading your grades…': 'جارٍ تحميل علاماتك…',
+    'Certificate received': 'تم الحصول على الشهادة',
+    'Quiz average': 'معدل الاختبارات',
+    'Assignment average': 'معدل الواجبات',
+    '{taken} of {total} taken': '{taken} من {total} مُنجزة',
+    '{graded} of {total} graded': '{graded} من {total} مُصحَّحة',
+    'Not taken': 'لم يُنجز',
+    'Graded': 'مُصحَّح',
+    'Sent, waiting for a grade': 'أُرسل، بانتظار التصحيح',
+    'No quizzes or assignments in this course yet.': 'لا توجد اختبارات أو واجبات في هذه الدورة بعد.',
+
     // ---- Quizzes ----
     'Loading quizzes…': 'جارٍ تحميل الاختبارات…',
     'No quizzes yet': 'لا توجد اختبارات بعد',
