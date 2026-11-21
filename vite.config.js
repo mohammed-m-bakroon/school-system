@@ -10,6 +10,21 @@ export default defineConfig({
         }),
         react(),
     ],
+    build: {
+        rollupOptions: {
+            output: {
+                // Libraries change far less often than our own code, so phones
+                // keep these files across our updates instead of downloading
+                // them again.
+                manualChunks(id) {
+                    if (!id.includes('node_modules')) return undefined;
+                    if (/node_modules[\\/](gsap|lenis)[\\/]/.test(id)) return 'motion';
+                    if (/node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler|axios)[\\/]/.test(id)) return 'vendor';
+                    return undefined;
+                },
+            },
+        },
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

@@ -1,28 +1,42 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth';
 import { RequireAuth } from './RequireAuth';
 import { Shell } from './Shell';
+import { Loader } from './ui';
 import {
     AboutPage,
     ContactPage,
-    CoursePage,
     CoursesPage,
     ForgotPasswordPage,
     HomePage,
     LoginPage,
     MyCoursesPage,
     NotFoundPage,
-    ProfilePage,
     RegisterPage,
     ResetPasswordPage,
     TeacherPage,
     TeachersPage,
 } from './pages';
-import { QuizPage } from './quiz';
-import { EnrollPage } from './enroll';
-import { AnnouncementsPage } from './announcements';
-import { MessagesPage } from './chat';
-import { GradesPage } from './grades';
+
+/*
+ * The light pages above come with the first download. The heavier ones
+ * below (video player, quiz, chat, payments, photo cropper) are fetched
+ * only when a student opens them, so the site shows faster on a slow
+ * connection.
+ */
+const named = (load, name) => lazy(() => load().then((module) => ({ default: module[name] })));
+
+const CoursePage = named(() => import('./course-page'), 'CoursePage');
+const ProfilePage = named(() => import('./profile-page'), 'ProfilePage');
+const QuizPage = named(() => import('./quiz'), 'QuizPage');
+const EnrollPage = named(() => import('./enroll'), 'EnrollPage');
+const AnnouncementsPage = named(() => import('./announcements'), 'AnnouncementsPage');
+const MessagesPage = named(() => import('./chat'), 'MessagesPage');
+const GradesPage = named(() => import('./grades'), 'GradesPage');
+
+const page = (element) => <Suspense fallback={<Loader />}>{element}</Suspense>;
+const privatePage = (element) => page(<RequireAuth>{element}</RequireAuth>);
 
 export default function App() {
     return (
@@ -33,9 +47,9 @@ export default function App() {
                         <Route index element={<HomePage />} />
                         <Route path="about" element={<AboutPage />} />
                         <Route path="courses" element={<CoursesPage />} />
-                        <Route path="courses/:id" element={<CoursePage />} />
-                        <Route path="courses/:id/enroll" element={<RequireAuth><EnrollPage /></RequireAuth>} />
-                        <Route path="courses/:id/quizzes/:quizId" element={<RequireAuth><QuizPage /></RequireAuth>} />
+                        <Route path="courses/:id" element={page(<CoursePage />)} />
+                        <Route path="courses/:id/enroll" element={privatePage(<EnrollPage />)} />
+                        <Route path="courses/:id/quizzes/:quizId" element={privatePage(<QuizPage />)} />
                         <Route path="teachers" element={<TeachersPage />} />
                         <Route path="teachers/:id" element={<TeacherPage />} />
                         <Route path="contact" element={<ContactPage />} />
@@ -44,11 +58,11 @@ export default function App() {
                         <Route path="forgot-password" element={<ForgotPasswordPage />} />
                         <Route path="reset-password" element={<ResetPasswordPage />} />
                         <Route path="my-courses" element={<RequireAuth><MyCoursesPage /></RequireAuth>} />
-                        <Route path="grades" element={<RequireAuth><GradesPage /></RequireAuth>} />
-                        <Route path="announcements" element={<RequireAuth><AnnouncementsPage /></RequireAuth>} />
-                        <Route path="messages" element={<RequireAuth><MessagesPage /></RequireAuth>} />
-                        <Route path="messages/:teacherId" element={<RequireAuth><MessagesPage /></RequireAuth>} />
-                        <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
+                        <Route path="grades" element={privatePage(<GradesPage />)} />
+                        <Route path="announcements" element={privatePage(<AnnouncementsPage />)} />
+                        <Route path="messages" element={privatePage(<MessagesPage />)} />
+                        <Route path="messages/:teacherId" element={privatePage(<MessagesPage />)} />
+                        <Route path="profile" element={privatePage(<ProfilePage />)} />
                         <Route path="*" element={<NotFoundPage />} />
                     </Route>
                 </Routes>

@@ -4,6 +4,7 @@ import { ensureCsrf, errorText, http } from './api';
 import { useAuth } from './auth';
 import { locale, t } from './i18n';
 import { Alert, Avatar, EmptyState, Icon, Loader, PageHeader } from './ui';
+import { useVisiblePolling } from './offline';
 
 /**
  * Private chat with the student's teachers.
@@ -14,44 +15,6 @@ import { Alert, Avatar, EmptyState, Icon, Loader, PageHeader } from './ui';
  */
 const POLL_MS = 3000;
 const LIST_POLL_MS = 15000;
-
-/** Runs callback every `ms` while the tab is visible, and once when it becomes visible again. */
-function useVisiblePolling(callback, ms, enabled = true) {
-    const saved = useRef(callback);
-    saved.current = callback;
-
-    useEffect(() => {
-        if (!enabled) return undefined;
-        const tick = () => {
-            if (document.visibilityState === 'visible') saved.current();
-        };
-        const timer = setInterval(tick, ms);
-        document.addEventListener('visibilitychange', tick);
-        window.addEventListener('online', tick);
-        return () => {
-            clearInterval(timer);
-            document.removeEventListener('visibilitychange', tick);
-            window.removeEventListener('online', tick);
-        };
-    }, [ms, enabled]);
-}
-
-/** Unread chat messages, for the badge in the header. */
-export function useUnreadMessages() {
-    const { student, setStudent } = useAuth();
-    const studentId = student?.id;
-
-    const refresh = useCallback(() => {
-        http.get('/api/student/chats/unread')
-            .then((response) => {
-                const unread = response.data.data.unread;
-                setStudent((current) => (current && current.unread_messages !== unread ? { ...current, unread_messages: unread } : current));
-            })
-            .catch(() => {});
-    }, [setStudent]);
-
-    useVisiblePolling(refresh, 30000, Boolean(studentId));
-}
 
 function formatTime(iso) {
     const date = new Date(iso);

@@ -5,7 +5,7 @@ import { ensureCsrf, errorText, http } from './api';
 import { useAuth } from './auth';
 import { Alert, Avatar, Crest, Icon, SCHOOL } from './ui';
 import { scrollToTop, useSectionReveal, useSmoothScroll } from './motion';
-import { useUnreadMessages } from './chat';
+import { useUnreadMessages } from './unread';
 
 export { Status } from './ui';
 
