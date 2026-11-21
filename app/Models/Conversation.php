@@ -45,15 +45,4 @@ class Conversation extends Model
     {
         return $this->hasOne(ChatMessage::class)->latestOfMany();
     }
-
-    /** Messages from the other side that $reader has not seen yet. */
-    public function unreadFor(string $reader): int
-    {
-        $lastRead = $reader === ChatMessage::STUDENT ? $this->student_last_read_id : $this->teacher_last_read_id;
-
-        return $this->messages()
-            ->where('sender', '!=', $reader)
-            ->where('id', '>', $lastRead)
-            ->count();
-    }
 }

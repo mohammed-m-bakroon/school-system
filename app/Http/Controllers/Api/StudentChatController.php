@@ -26,6 +26,10 @@ class StudentChatController extends Controller
             ->where('student_id', $student->id)
             ->whereIn('teacher_id', $teachers->pluck('id'))
             ->with('latestMessage')
+            // Unread counts for every conversation in the same query.
+            ->withCount(['messages as unread_for_student' => fn ($query) => $query
+                ->where('sender', '!=', ChatMessage::STUDENT)
+                ->whereColumn('chat_messages.id', '>', 'conversations.student_last_read_id')])
             ->get()
             ->keyBy('teacher_id');
 
@@ -40,7 +44,7 @@ class StudentChatController extends Controller
                     'mine' => $last->sender === ChatMessage::STUDENT,
                     'created_at' => $last->created_at->toIso8601String(),
                 ] : null,
-                'unread' => $conversation?->unreadFor(ChatMessage::STUDENT) ?? 0,
+                'unread' => (int) ($conversation?->unread_for_student ?? 0),
                 'last_message_at' => $conversation?->last_message_at?->toIso8601String(),
             ];
         })->sortByDesc(fn (array $row) => $row['last_message_at'] ?? '')->values();
