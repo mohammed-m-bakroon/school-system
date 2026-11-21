@@ -123,7 +123,7 @@ export function Avatar({ name = '', src, size = 'md' }) {
         .join('');
 
     return src && !failed
-        ? <img className={`avatar avatar-${size}`} src={src} alt="" onError={() => setFailed(true)} />
+        ? <img className={`avatar avatar-${size}`} src={src} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
         : <span className={`avatar avatar-${size}`} aria-hidden="true">{initials || '?'}</span>;
 }
 
@@ -180,7 +180,7 @@ const coverTones = ['tone-navy', 'tone-teal', 'tone-plum', 'tone-amber'];
 
 export function CourseCover({ course, className = '' }) {
     if (course.photo_url) {
-        return <img className={`cover ${className}`} src={course.photo_url} alt="" />;
+        return <img className={`cover ${className}`} src={course.photo_url} alt="" loading="lazy" decoding="async" />;
     }
 
     return (

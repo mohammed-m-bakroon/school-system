@@ -22,6 +22,12 @@ class PhotoUpload
             ->acceptedFileTypes(self::MIME_TYPES)
             ->disk('public')
             ->directory($directory)
-            ->maxSize(2048);
+            ->maxSize(2048)
+            // Shrunk in the browser before upload: students download these
+            // photos on every course list, often on a weak connection.
+            ->automaticallyResizeImagesMode('contain')
+            ->automaticallyResizeImagesToWidth('1200')
+            ->automaticallyResizeImagesToHeight('1200')
+            ->imageResizeUpscale(false);
     }
 }
