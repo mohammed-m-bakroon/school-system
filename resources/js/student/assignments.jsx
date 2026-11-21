@@ -1,10 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from './i18n';
-import { errorText, ensureCsrf, http } from './api';
+import { errorText, ensureCsrf, http, isNetworkError } from './api';
+import { isOffline } from './offline';
 import { Alert, EmptyState, Icon, Loader, formatDateTime } from './ui';
 
 const ACCEPT = '.jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,image/*,application/pdf';
 const MAX_BYTES = 10 * 1024 * 1024;
+const UPLOAD_ATTEMPTS = 3;
+const RETRY_WAIT_MS = 3000;
+
+/** Waits `ms`, or longer if offline: until the connection is back. */
+function waitForConnection(ms) {
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            if (navigator.onLine) return resolve();
+            window.addEventListener('online', () => resolve(), { once: true });
+        }, ms);
+    });
+}
 
 /**
  * Photos from a phone camera are often 4–8 MB. On a weak connection that
@@ -153,7 +166,14 @@ function SubmitForm({ item, onCancel, onSent }) {
     const [note, setNote] = useState(item.submission?.note ?? '');
     const [progress, setProgress] = useState(null);
     const [error, setError] = useState('');
+    const [retrying, setRetrying] = useState(null);
     const input = useRef(null);
+    // Stops the automatic retries if the student leaves the page meanwhile.
+    const open = useRef(true);
+    useEffect(() => {
+        open.current = true;
+        return () => { open.current = false; };
+    }, []);
 
     async function choose(event) {
         setError('');
@@ -174,23 +194,43 @@ function SubmitForm({ item, onCancel, onSent }) {
             setError(t("Choose a photo or file of your work first."));
             return;
         }
+        if (isOffline()) {
+            setError(t("You are offline. Your file is still chosen: press Send when the connection is back."));
+            return;
+        }
         setError('');
         setProgress(0);
-        try {
-            await ensureCsrf();
-            const form = new FormData();
-            form.append('file', file);
-            if (note.trim()) form.append('note', note.trim());
-            const response = await http.post(`/api/student/assignments/${item.id}/submission`, form, {
-                onUploadProgress: (event) => event.total && setProgress(Math.round((event.loaded / event.total) * 100)),
-            });
-            onSent(response.data.data);
-        } catch (requestError) {
-            setError(requestError.response
-                ? errorText(requestError)
-                : t("The upload did not finish. Check your connection and press Send again."));
-        } finally {
-            setProgress(null);
+        const form = new FormData();
+        form.append('file', file);
+        if (note.trim()) form.append('note', note.trim());
+
+        // A dropped connection is retried by itself. Safe: sending again
+        // replaces the earlier upload (AssignmentService::submit).
+        for (let attempt = 1; ; attempt++) {
+            try {
+                await ensureCsrf();
+                const response = await http.post(`/api/student/assignments/${item.id}/submission`, form, {
+                    onUploadProgress: (event) => event.total && setProgress(Math.round((event.loaded / event.total) * 100)),
+                });
+                setRetrying(null);
+                setProgress(null);
+                onSent(response.data.data);
+                return;
+            } catch (requestError) {
+                if (isNetworkError(requestError) && attempt < UPLOAD_ATTEMPTS) {
+                    setRetrying(attempt + 1);
+                    setProgress(0);
+                    await waitForConnection(RETRY_WAIT_MS * attempt);
+                    if (!open.current) return;
+                    continue;
+                }
+                setRetrying(null);
+                setProgress(null);
+                setError(requestError.response
+                    ? errorText(requestError)
+                    : t("The upload did not finish. Check your connection and press Send again."));
+                return;
+            }
         }
     }
 
@@ -216,6 +256,11 @@ function SubmitForm({ item, onCancel, onSent }) {
                 <div className="assignment-progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
                     <span style={{ width: `${progress}%` }} />
                 </div>
+            )}
+            {retrying && (
+                <p className="muted small" role="status">
+                    {t("The connection dropped. Trying again… ({attempt}/{total})", { attempt: retrying, total: UPLOAD_ATTEMPTS })}
+                </p>
             )}
             <Alert type="error">{error}</Alert>
             <div className="assignment-actions">

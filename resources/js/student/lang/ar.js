@@ -453,4 +453,6 @@ export const AR = {
     'No internet connection. Showing what was saved on {day} {month} at {time}.': 'لا يوجد اتصال بالإنترنت. نعرض آخر نسخة محفوظة بتاريخ {day} {month} الساعة {time}.',
     'No internet connection. Showing the last saved copy where there is one.': 'لا يوجد اتصال بالإنترنت. نعرض آخر نسخة محفوظة إن وُجدت.',
     'Could not sign out. Please try again.': 'تعذّر تسجيل الخروج. حاول مرة أخرى.',
+    'You are offline. Your file is still chosen: press Send when the connection is back.': 'لا يوجد اتصال بالإنترنت. ملفك ما زال مختارًا: اضغط «إرسال» عند عودة الاتصال.',
+    'The connection dropped. Trying again… ({attempt}/{total})': 'انقطع الاتصال، نعيد المحاولة… ({attempt}/{total})',
 };

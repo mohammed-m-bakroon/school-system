@@ -13,7 +13,7 @@ export function AuthProvider({ children }) {
     const [ready, setReady] = useState(false);
 
     useEffect(() => {
-        http.get('/api/student/me', { timeout: ME_TIMEOUT_MS })
+        http.get('/api/student/me', { timeout: ME_TIMEOUT_MS, retry: false })
             .then((response) => setStudent(response.data.data))
             .catch((error) => {
                 if (isNetworkError(error)) {
