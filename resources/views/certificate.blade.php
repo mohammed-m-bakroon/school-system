@@ -14,9 +14,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>شهادة إتمام · {{ $certificate->student_name }} · {{ $certificate->course_title }}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    @vite('resources/css/certificate.css')
     <style>
         :root { --ink: #111827; --muted: #4b5563; --primary: #1f4e79; --gold: #a87a3d; --paper: #fffdf8; --page: #eef1f5; }
         * { box-sizing: border-box; }

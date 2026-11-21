@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/student.css', 'resources/js/student/main.jsx'],
+            input: ['resources/css/student.css', 'resources/js/student/main.jsx', 'resources/css/certificate.css'],
             refresh: true,
         }),
         react(),
