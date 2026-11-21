@@ -448,4 +448,9 @@ export const AR = {
     'Page not found': 'الصفحة غير موجودة',
     'The page you are looking for does not exist or has moved.': 'الصفحة التي تبحث عنها غير موجودة أو تم نقلها.',
     'Go to home page': 'الذهاب إلى الرئيسية',
+    // ---- Weak or no connection ----
+    'No internet connection. Check your connection and try again.': 'لا يوجد اتصال بالإنترنت. تحقّق من الاتصال وحاول مرة أخرى.',
+    'No internet connection. Showing what was saved on {day} {month} at {time}.': 'لا يوجد اتصال بالإنترنت. نعرض آخر نسخة محفوظة بتاريخ {day} {month} الساعة {time}.',
+    'No internet connection. Showing the last saved copy where there is one.': 'لا يوجد اتصال بالإنترنت. نعرض آخر نسخة محفوظة إن وُجدت.',
+    'Could not sign out. Please try again.': 'تعذّر تسجيل الخروج. حاول مرة أخرى.',
 };

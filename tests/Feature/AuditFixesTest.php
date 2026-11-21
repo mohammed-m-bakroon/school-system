@@ -287,7 +287,7 @@ class AuditFixesTest extends TestCase
         $this->assertStringNotContainsString('unsafe-inline', $policy);
     }
 
-    public function test_the_student_site_serves_its_own_fonts(): void
+    public function test_the_student_site_serves_its_own_fonts_and_allows_the_offline_worker(): void
     {
         $this->withoutVite();
 
@@ -296,6 +296,7 @@ class AuditFixesTest extends TestCase
 
         $this->assertStringNotContainsString('fonts.googleapis.com', $policy);
         $this->assertStringNotContainsString('fonts.gstatic.com', $policy);
+        $this->assertStringContainsString("worker-src 'self'", $policy);
         $response->assertDontSee('fonts.googleapis.com');
     }
 

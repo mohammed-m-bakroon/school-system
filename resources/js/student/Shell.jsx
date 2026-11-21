@@ -3,11 +3,30 @@ import { lang, setLang, t } from './i18n';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ensureCsrf, errorText, http } from './api';
 import { useAuth } from './auth';
-import { Alert, Avatar, Crest, Icon, SCHOOL } from './ui';
+import { Alert, Avatar, Crest, Icon, SCHOOL, formatDateTime } from './ui';
 import { scrollToTop, useSectionReveal, useSmoothScroll } from './motion';
 import { useUnreadMessages } from './unread';
+import { useConnection } from './offline';
 
 export { Status } from './ui';
+
+/** Shown while there is no connection, or the page shows an older saved copy. */
+function OfflineBanner() {
+    const { offline, savedAt } = useConnection();
+    if (!offline) return null;
+
+    const saved = formatDateTime(savedAt);
+    return (
+        <div className="container verify-banner">
+            <p className="alert alert-offline" role="status">
+                <Icon name="wifi-off" size={16} />
+                {saved
+                    ? t("No internet connection. Showing what was saved on {day} {month} at {time}.", saved)
+                    : t("No internet connection. Showing the last saved copy where there is one.")}
+            </p>
+        </div>
+    );
+}
 
 /**
  * Asks signed-in students with an unverified email to verify it (needed to
@@ -166,9 +185,16 @@ export function Shell() {
         setMenuOpen(false);
     }, [location.pathname]);
 
+    const [signOutError, setSignOutError] = useState('');
+
     async function signOut() {
-        await logout();
-        navigate('/');
+        setSignOutError('');
+        try {
+            await logout();
+            navigate('/');
+        } catch (error) {
+            setSignOutError(errorText(error, t("Could not sign out. Please try again.")));
+        }
     }
 
     return (
@@ -226,6 +252,8 @@ export function Shell() {
             </header>
 
             <main id="content" className="site-main">
+                <OfflineBanner />
+                {signOutError && <div className="container verify-banner"><Alert type="error">{signOutError}</Alert></div>}
                 <VerifyEmailBanner />
                 <Outlet />
             </main>

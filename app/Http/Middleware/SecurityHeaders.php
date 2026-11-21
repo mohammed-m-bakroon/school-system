@@ -55,6 +55,8 @@ class SecurityHeaders
             "script-src {$self} https://player.vdocipher.com https://www.youtube.com https://player.vimeo.com",
             "style-src {$self}",
             "font-src {$self}",
+            // The offline service worker (public/sw.js).
+            "worker-src 'self'",
             "img-src {$self} data: blob:",
             "connect-src {$self}",
             // Lecture players: VdoCipher (protected) and YouTube / Vimeo links.
