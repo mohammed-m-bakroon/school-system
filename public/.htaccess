@@ -1,3 +1,21 @@
+# Let phones keep the site's files instead of downloading them again on
+# every visit (important on slow or cut-off connections).
+<IfModule mod_headers.c>
+    # Vite gives these files a new name on every build, so they never change
+    # under the same name and can be kept for a year.
+    <If "%{REQUEST_URI} =~ m#/build/assets/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    # Filament's panel files keep their names between updates: one week.
+    <If "%{REQUEST_URI} =~ m#/(js|css|fonts)/filament/#">
+        Header set Cache-Control "public, max-age=604800"
+    </If>
+    # The service worker must always be checked for a new version.
+    <If "%{REQUEST_URI} =~ m#/sw.js$#">
+        Header set Cache-Control "no-cache"
+    </If>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
