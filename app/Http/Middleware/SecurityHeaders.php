@@ -40,7 +40,8 @@ class SecurityHeaders
 
     /**
      * Strict policy for the React student site: only this origin's built
-     * scripts may run, and the only third parties allowed are Google Fonts.
+     * scripts may run. Fonts are served from this origin too, so the only
+     * third parties are the lecture video players.
      */
     public static function studentSitePolicy(): string
     {
@@ -52,8 +53,8 @@ class SecurityHeaders
             // Player APIs, loaded only when a lecture video opens, so watch
             // progress can be read from the player.
             "script-src {$self} https://player.vdocipher.com https://www.youtube.com https://player.vimeo.com",
-            "style-src {$self} https://fonts.googleapis.com",
-            "font-src {$self} https://fonts.gstatic.com",
+            "style-src {$self}",
+            "font-src {$self}",
             "img-src {$self} data: blob:",
             "connect-src {$self}",
             // Lecture players: VdoCipher (protected) and YouTube / Vimeo links.

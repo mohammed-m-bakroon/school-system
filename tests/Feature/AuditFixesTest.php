@@ -287,6 +287,18 @@ class AuditFixesTest extends TestCase
         $this->assertStringNotContainsString('unsafe-inline', $policy);
     }
 
+    public function test_the_student_site_serves_its_own_fonts(): void
+    {
+        $this->withoutVite();
+
+        $response = $this->get('/courses')->assertOk();
+        $policy = $response->headers->get('Content-Security-Policy');
+
+        $this->assertStringNotContainsString('fonts.googleapis.com', $policy);
+        $this->assertStringNotContainsString('fonts.gstatic.com', $policy);
+        $response->assertDontSee('fonts.googleapis.com');
+    }
+
     public function test_other_responses_get_the_baseline_policy(): void
     {
         $this->getJson('/api/courses')
