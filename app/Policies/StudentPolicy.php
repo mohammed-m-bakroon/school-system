@@ -15,7 +15,7 @@ class StudentPolicy
             return true;
         }
 
-        return $user instanceof Teacher && $user->courses()->exists();
+        return $user instanceof Teacher && $user->hasCourses();
     }
 
     public function view(Authenticatable $user, Student $student): bool

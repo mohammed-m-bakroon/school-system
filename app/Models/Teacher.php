@@ -69,7 +69,7 @@ class Teacher extends Authenticatable implements CanResetPasswordContract, Filam
     /** Active teachers with at least one course; the panel always works inside a course. */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $panel->getId() === 'teacher' && $this->is_active && $this->courses()->exists();
+        return $panel->getId() === 'teacher' && $this->is_active && $this->hasCourses();
     }
 
     public function courses(): BelongsToMany
@@ -77,9 +77,41 @@ class Teacher extends Authenticatable implements CanResetPasswordContract, Filam
         return $this->belongsToMany(Course::class)->withTimestamps();
     }
 
+    /**
+     * The ids of the courses this teacher teaches, read once per request.
+     * The panel checks this for every table row and button (policies), so
+     * asking the database each time made pages slower the more rows they had.
+     *
+     * @return list<int>
+     */
+    public function courseIds(): array
+    {
+        $read = fn (): array => $this->courses()->pluck('courses.id')->map(fn ($id) => (int) $id)->all();
+
+        // Kept on the current web request, so the next request reads it fresh.
+        // Commands and queue workers have no real request: always read.
+        if (app()->runningInConsole() && ! app()->runningUnitTests()) {
+            return $read();
+        }
+
+        $attributes = request()->attributes;
+        $key = 'teacher-course-ids.'.$this->getKey();
+
+        if (! $attributes->has($key)) {
+            $attributes->set($key, $read());
+        }
+
+        return $attributes->get($key);
+    }
+
+    public function hasCourses(): bool
+    {
+        return $this->courseIds() !== [];
+    }
+
     public function teaches(?int $courseId): bool
     {
-        return $courseId !== null && $this->courses()->whereKey($courseId)->exists();
+        return $courseId !== null && in_array($courseId, $this->courseIds(), true);
     }
 
     /** The courses in the teacher panel's course switcher. */

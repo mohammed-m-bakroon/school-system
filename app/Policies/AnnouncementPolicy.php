@@ -43,6 +43,6 @@ class AnnouncementPolicy
 
     private function isAssignedTeacher(Authenticatable $user): bool
     {
-        return $user instanceof Teacher && $user->is_active && $user->courses()->exists();
+        return $user instanceof Teacher && $user->is_active && $user->hasCourses();
     }
 }

@@ -15,7 +15,7 @@ class LecturePolicy
             return true;
         }
 
-        return $user instanceof Teacher && $user->is_active && $user->courses()->exists();
+        return $user instanceof Teacher && $user->is_active && $user->hasCourses();
     }
 
     public function view(Authenticatable $user, Lecture $lecture): bool
@@ -33,7 +33,7 @@ class LecturePolicy
             return true;
         }
 
-        return $user instanceof Teacher && $user->is_active && $user->courses()->exists();
+        return $user instanceof Teacher && $user->is_active && $user->hasCourses();
     }
 
     public function update(Authenticatable $user, Lecture $lecture): bool

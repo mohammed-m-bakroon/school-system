@@ -15,7 +15,7 @@ class QuizAttemptPolicy
 {
     public function viewAny(Authenticatable $user): bool
     {
-        return $user instanceof Admin || ($user instanceof Teacher && $user->is_active && $user->courses()->exists());
+        return $user instanceof Admin || ($user instanceof Teacher && $user->is_active && $user->hasCourses());
     }
 
     public function view(Authenticatable $user, QuizAttempt $attempt): bool

@@ -111,7 +111,7 @@ class Messages extends Page
         }
 
         return [
-            'hasCourse' => $teacher->courses()->exists(),
+            'hasCourse' => $teacher->hasCourses(),
             'students' => $this->studentList($teacher),
             'student' => $student,
             'messages' => $conversation ? $chat->messages($conversation) : collect(),
