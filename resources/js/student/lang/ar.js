@@ -455,4 +455,7 @@ export const AR = {
     'Could not sign out. Please try again.': 'تعذّر تسجيل الخروج. حاول مرة أخرى.',
     'You are offline. Your file is still chosen: press Send when the connection is back.': 'لا يوجد اتصال بالإنترنت. ملفك ما زال مختارًا: اضغط «إرسال» عند عودة الاتصال.',
     'The connection dropped. Trying again… ({attempt}/{total})': 'انقطع الاتصال، نعيد المحاولة… ({attempt}/{total})',
+    'The connection is slow. Showing what was saved on {day} {month} at {time}; this page updates by itself when the newer information arrives.': 'الاتصال بطيء. نعرض ما حُفظ بتاريخ {day} {month} الساعة {time}، وستتحدّث الصفحة تلقائيًا عند وصول المعلومات الأحدث.',
+    'Newer information has arrived.': 'وصلت معلومات أحدث.',
+    'Show it': 'اعرضها',
 };

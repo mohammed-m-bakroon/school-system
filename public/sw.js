@@ -10,7 +10,7 @@
  * so the next person on a shared phone does not see it.
  */
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const ASSETS = `assets-${VERSION}`; // built JS/CSS/fonts: names change on every build
 const SHELL = `shell-${VERSION}`; // the one HTML page the React app starts from
 const DATA = 'student-data'; // API answers, deleted on sign-out
@@ -19,6 +19,10 @@ const KEEP = [ASSETS, SHELL, DATA, IMAGES];
 
 const SHELL_KEY = '/__student-shell';
 const NETWORK_WAIT_MS = 6000; // after this, a slow answer loses to the saved copy
+const JUST_SAVED_MS = 30000; // how long a late answer waits for the page to ask again
+
+// Late answers the page has been told about: path -> when it arrived.
+const lateAnswers = new Map();
 const MAX_ASSETS = 80;
 const MAX_IMAGES = 120;
 
@@ -120,6 +124,19 @@ async function savedFirst(request, cacheName, limit) {
  */
 async function apiAnswer(event) {
     const { request } = event;
+    const path = pathOf(request);
+    const saved = await caches.match(request, { cacheName: DATA });
+
+    // The page was shown an older copy, the real answer came in late, and
+    // the page is now asking again to show it: hand over that answer at once
+    // instead of waiting on the slow server again. Used once only.
+    const lateAt = lateAnswers.get(path);
+    lateAnswers.delete(path);
+    if (saved && lateAt && Date.now() - lateAt < JUST_SAVED_MS) {
+        return withoutSavedMark(saved);
+    }
+
+    let servedOldCopy = false;
     const { answer, first } = fetchWithin(request, NETWORK_WAIT_MS);
     const save = answer.then(async (response) => {
         if (response.ok) {
@@ -129,6 +146,11 @@ async function apiAnswer(event) {
             headers.set('X-Saved-At', new Date().toISOString());
             const cache = await caches.open(DATA);
             await cache.put(request, new Response(body, { status: 200, headers }));
+            // The page is showing an older copy: tell it the real answer is here.
+            if (servedOldCopy) {
+                lateAnswers.set(path, Date.now());
+                await tellPages({ type: 'updated', url: path }, event.clientId);
+            }
         }
         return response;
     }).catch(() => null);
@@ -137,12 +159,32 @@ async function apiAnswer(event) {
     const response = await first;
     if (response) return response;
 
-    const saved = await caches.match(request, { cacheName: DATA });
-    if (saved) return saved;
+    if (saved) {
+        servedOldCopy = true;
+        return saved;
+    }
 
     // Nothing saved yet: wait for the server after all, or fail like a normal
     // network error so the page shows its usual message.
     return (await save) || Response.error();
+}
+
+function pathOf(request) {
+    const url = new URL(request.url);
+    return url.pathname + url.search;
+}
+
+/** The same answer without X-Saved-At, so the site treats it as current. */
+async function withoutSavedMark(response) {
+    const headers = new Headers(response.headers);
+    headers.delete('X-Saved-At');
+    return new Response(await response.blob(), { status: response.status, headers });
+}
+
+async function tellPages(message, clientId) {
+    const client = clientId && (await self.clients.get(clientId));
+    const targets = client ? [client] : await self.clients.matchAll({ type: 'window' });
+    targets.forEach((target) => target.postMessage(message));
 }
 
 async function trim(cache, limit) {

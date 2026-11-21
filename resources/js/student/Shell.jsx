@@ -6,23 +6,46 @@ import { useAuth } from './auth';
 import { Alert, Avatar, Crest, Icon, SCHOOL, formatDateTime } from './ui';
 import { scrollToTop, useSectionReveal, useSmoothScroll } from './motion';
 import { useUnreadMessages } from './unread';
-import { useConnection } from './offline';
+import { showNewerData, startNewPage, useConnection } from './offline';
 
 export { Status } from './ui';
 
-/** Shown while there is no connection, or the page shows an older saved copy. */
+/**
+ * Shown while there is no connection, while the page shows an older saved
+ * copy because the server was too slow, or when newer data has arrived
+ * while the student was typing.
+ */
 function OfflineBanner() {
-    const { offline, savedAt } = useConnection();
-    if (!offline) return null;
+    const { offline, savedAt, updateReady } = useConnection();
+
+    if (updateReady) {
+        return (
+            <div className="container verify-banner">
+                <p className="alert alert-info verify-banner-row" role="status">
+                    <span>{t("Newer information has arrived.")}</span>
+                    <button className="btn btn-ghost-dark btn-sm" type="button" onClick={showNewerData}>{t("Show it")}</button>
+                </p>
+            </div>
+        );
+    }
+
+    if (!offline && !savedAt) return null;
 
     const saved = formatDateTime(savedAt);
+    let text;
+    if (offline) {
+        text = saved
+            ? t("No internet connection. Showing what was saved on {day} {month} at {time}.", saved)
+            : t("No internet connection. Showing the last saved copy where there is one.");
+    } else {
+        text = t("The connection is slow. Showing what was saved on {day} {month} at {time}; this page updates by itself when the newer information arrives.", saved);
+    }
+
     return (
         <div className="container verify-banner">
             <p className="alert alert-offline" role="status">
                 <Icon name="wifi-off" size={16} />
-                {saved
-                    ? t("No internet connection. Showing what was saved on {day} {month} at {time}.", saved)
-                    : t("No internet connection. Showing the last saved copy where there is one.")}
+                {text}
             </p>
         </div>
     );
@@ -166,6 +189,7 @@ const links = [
 
 export function Shell() {
     const { student, logout } = useAuth();
+    const { refreshKey } = useConnection();
     const location = useLocation();
     const navigate = useNavigate();
     const [menuOpen, setMenuOpen] = useState(false);
@@ -177,6 +201,7 @@ export function Shell() {
     // scroll animations measure where they start.
     useLayoutEffect(() => {
         scrollToTop();
+        startNewPage();
     }, [location.pathname]);
     useSectionReveal(location.pathname);
 
@@ -255,7 +280,8 @@ export function Shell() {
                 <OfflineBanner />
                 {signOutError && <div className="container verify-banner"><Alert type="error">{signOutError}</Alert></div>}
                 <VerifyEmailBanner />
-                <Outlet />
+                {/* A new key reloads the page's data when newer data arrived late. */}
+                <Outlet key={refreshKey} />
             </main>
 
             <footer className="site-footer">

@@ -69,39 +69,93 @@ function forgetProfile() {
 
 /*
  * `navigator.onLine` alone is not enough: a phone can be on Wi-Fi with no
- * internet behind it. So api.js also reports what actually happened to
- * each request: a network failure, or an older saved copy from the
- * service worker (marked with X-Saved-At).
+ * internet behind it, or the server can be very slow. So api.js also
+ * reports what actually happened to each request: a network failure, or
+ * an older saved copy from the service worker (marked with X-Saved-At).
+ *
+ * When the server was too slow and the page got an older copy, the
+ * service worker sends an "updated" message once the real answer is in.
+ * The page then reloads its data by itself, unless the student has
+ * started typing in a form; then the banner offers a button instead, so
+ * nothing they typed is lost.
  */
-let state = { offline: typeof navigator !== 'undefined' && !navigator.onLine, savedAt: null };
+const oldCopies = new Map(); // request path -> when that copy was saved
+
+let state = {
+    offline: typeof navigator !== 'undefined' && !navigator.onLine, // no answer at all
+    savedAt: null, // the oldest saved copy on screen, or null
+    updateReady: false, // newer data arrived but the student is typing
+    refreshKey: 0, // bumped to make the current page load its data again
+};
 const listeners = new Set();
 
-function setState(next) {
-    if (next.offline === state.offline && next.savedAt === state.savedAt) return;
+function setState(changes) {
+    const next = { ...state, ...changes };
+    if (Object.keys(next).every((key) => next[key] === state[key])) return;
     state = next;
     listeners.forEach((listener) => listener());
 }
 
+function oldestCopy() {
+    let oldest = null;
+    oldCopies.forEach((savedAt) => { if (!oldest || savedAt < oldest) oldest = savedAt; });
+    return oldest;
+}
+
 /** Called by api.js after every request. */
 export function reportResponse(response) {
+    const path = response?.config?.url;
     const savedAt = response?.headers?.['x-saved-at'] ?? null;
-    if (savedAt) {
-        // An older saved copy: keep the earliest time, it is the oldest data on screen.
-        setState({ offline: true, savedAt: state.savedAt && state.savedAt < savedAt ? state.savedAt : savedAt });
-    } else {
-        setState({ offline: false, savedAt: null });
+    if (path) {
+        if (savedAt) oldCopies.set(path, savedAt);
+        else oldCopies.delete(path);
     }
+    // A current answer proves the connection works.
+    setState(savedAt ? { savedAt: oldestCopy() } : { offline: false, savedAt: oldestCopy() });
 }
 
 /** Called by api.js when a request got no answer at all. */
 export function reportNetworkError() {
-    setState({ offline: true, savedAt: state.savedAt });
+    setState({ offline: true });
+}
+
+/** Shows the newer data now (the banner's button). */
+export function showNewerData() {
+    typing = false;
+    setState({ updateReady: false, refreshKey: state.refreshKey + 1 });
+}
+
+/** Called when the student opens another page: its old copies no longer matter. */
+export function startNewPage() {
+    oldCopies.clear();
+    typing = false;
+    setState({ savedAt: null, updateReady: false });
+}
+
+let typing = false;
+let refreshTimer = 0;
+
+function newerDataArrived(path) {
+    // Only for data the current page is showing an old copy of.
+    if (!oldCopies.has(path)) return;
+    oldCopies.delete(path);
+    setState({ savedAt: oldestCopy() });
+    // Several answers often arrive together: reload the page once.
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => {
+        if (typing) setState({ updateReady: true });
+        else showNewerData();
+    }, 400);
 }
 
 if (typeof window !== 'undefined') {
-    window.addEventListener('offline', () => setState({ offline: true, savedAt: state.savedAt }));
+    window.addEventListener('offline', () => setState({ offline: true }));
     // Back online: the next request confirms it; until then trust the browser.
-    window.addEventListener('online', () => setState({ offline: false, savedAt: state.savedAt }));
+    window.addEventListener('online', () => setState({ offline: false }));
+    document.addEventListener('input', () => { typing = true; }, true);
+    navigator.serviceWorker?.addEventListener('message', (event) => {
+        if (event.data?.type === 'updated' && typeof event.data.url === 'string') newerDataArrived(event.data.url);
+    });
 }
 
 function subscribe(listener) {
@@ -109,7 +163,7 @@ function subscribe(listener) {
     return () => listeners.delete(listener);
 }
 
-/** { offline, savedAt }: savedAt is set when the page shows an older saved copy. */
+/** { offline, savedAt, updateReady, refreshKey } (see `state` above). */
 export function useConnection() {
     return useSyncExternalStore(subscribe, () => state);
 }
