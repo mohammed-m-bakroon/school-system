@@ -50,9 +50,13 @@ class GradebookService
      */
     public function forStudent(Student $student): array
     {
-        return $student->courses()->orderBy('courses.title')->get()
-            ->map(function (Course $course) use ($student): array {
-                $row = $this->build($course, collect([$student]))->first();
+        $courses = $student->courses()->orderBy('courses.title')->get();
+        // All courses in one go: the same few queries however many courses.
+        $rows = $this->buildMany($courses, collect([$student]));
+
+        return $courses
+            ->map(function (Course $course) use ($student, $rows): array {
+                $row = $rows[$course->id][$student->id];
 
                 return [
                     'course' => ['id' => $course->id, 'title' => $course->title],
@@ -71,26 +75,44 @@ class GradebookService
      */
     private function build(Course $course, Collection $students): Collection
     {
+        return $this->buildMany(collect([$course]), $students)[$course->id];
+    }
+
+    /**
+     * The rows for several courses at once, with a fixed number of queries.
+     *
+     * @param  Collection<int, Course>  $courses
+     * @param  Collection<int, Student>  $students
+     * @return array<int, Collection<int, array<string, mixed>>> keyed by course id, then student id
+     */
+    private function buildMany(Collection $courses, Collection $students): array
+    {
+        $courseIds = $courses->pluck('id')->all();
         $studentIds = $students->pluck('id')->all();
 
-        $lectureIds = Lecture::query()->where('course_id', $course->id)->pluck('id');
+        $lectureCounts = Lecture::query()->whereIn('course_id', $courseIds)
+            ->groupBy('course_id')->selectRaw('course_id, count(*) as total')
+            ->pluck('total', 'course_id');
 
+        // Completed lectures and last activity, per course and student.
         $progress = LectureProgress::query()
-            ->whereIn('lecture_id', $lectureIds)
-            ->whereIn('student_id', $studentIds)
-            ->groupBy('student_id')
-            ->select('student_id')
-            ->selectRaw('sum(case when completed_at is not null then 1 else 0 end) as completed')
-            ->selectRaw('max(updated_at) as last_at')
+            ->join('lectures', 'lectures.id', '=', 'lecture_progress.lecture_id')
+            ->whereIn('lectures.course_id', $courseIds)
+            ->whereIn('lecture_progress.student_id', $studentIds)
+            ->groupBy('lectures.course_id', 'lecture_progress.student_id')
+            ->select('lectures.course_id', 'lecture_progress.student_id')
+            ->selectRaw('sum(case when lecture_progress.completed_at is not null then 1 else 0 end) as completed')
+            ->selectRaw('max(lecture_progress.updated_at) as last_at')
             ->get()
-            ->keyBy('student_id');
+            ->keyBy(fn ($row) => $row->course_id.'-'.$row->student_id);
 
-        $quizzes = Quiz::query()->where('course_id', $course->id)->where('is_published', true)
-            ->orderBy('created_at')->get(['id', 'title', 'pass_mark']);
+        $quizzes = Quiz::query()->whereIn('course_id', $courseIds)->where('is_published', true)
+            ->orderBy('created_at')->get(['id', 'course_id', 'title', 'pass_mark'])
+            ->groupBy('course_id');
 
         // Best submitted result per student and quiz.
         $best = QuizAttempt::query()
-            ->whereIn('quiz_id', $quizzes->pluck('id'))
+            ->whereIn('quiz_id', $quizzes->flatten()->pluck('id'))
             ->whereIn('student_id', $studentIds)
             ->whereNotNull('submitted_at')
             ->groupBy('student_id', 'quiz_id')
@@ -102,29 +124,58 @@ class GradebookService
             ->get()
             ->groupBy('student_id');
 
-        $assignments = Assignment::query()->where('course_id', $course->id)->published()
+        $assignments = Assignment::query()->whereIn('course_id', $courseIds)->published()
             ->orderByRaw('due_at is null')->orderBy('due_at')->orderBy('created_at')
-            ->get(['id', 'title', 'max_score', 'due_at', 'allow_late']);
+            ->get(['id', 'course_id', 'title', 'max_score', 'due_at', 'allow_late'])
+            ->groupBy('course_id');
 
         $submissions = AssignmentSubmission::query()
-            ->whereIn('assignment_id', $assignments->pluck('id'))
+            ->whereIn('assignment_id', $assignments->flatten()->pluck('id'))
             ->whereIn('student_id', $studentIds)
             ->get(['student_id', 'assignment_id', 'score', 'graded_at', 'submitted_at', 'is_late', 'feedback'])
             ->groupBy('student_id');
 
         $certificates = Certificate::query()
-            ->where('course_id', $course->id)
+            ->whereIn('course_id', $courseIds)
             ->whereIn('student_id', $studentIds)
-            ->pluck('issued_at', 'student_id');
+            ->get(['course_id', 'student_id', 'issued_at'])
+            ->mapWithKeys(fn (Certificate $certificate) => [$certificate->course_id.'-'.$certificate->student_id => $certificate->issued_at]);
 
-        $lectureCount = $lectureIds->count();
+        $result = [];
+        foreach ($courses as $course) {
+            $result[$course->id] = $this->rowsFor(
+                $course->id,
+                $students,
+                (int) ($lectureCounts[$course->id] ?? 0),
+                $progress,
+                $quizzes[$course->id] ?? collect(),
+                $best,
+                $assignments[$course->id] ?? collect(),
+                $submissions,
+                $certificates,
+            );
+        }
 
+        return $result;
+    }
+
+    /**
+     * @param  Collection<int, Student>  $students
+     * @return Collection<int, array<string, mixed>> keyed by student id
+     */
+    private function rowsFor(
+        int $courseId, Collection $students, int $lectureCount, Collection $progress, Collection $quizzes,
+        Collection $best, Collection $assignments, Collection $submissions, Collection $certificates,
+    ): Collection {
         return $students->mapWithKeys(function (Student $student) use (
-            $lectureCount, $progress, $quizzes, $best, $assignments, $submissions, $certificates
+            $courseId, $lectureCount, $progress, $quizzes, $best, $assignments, $submissions, $certificates
         ): array {
-            $completed = (int) ($progress[$student->id]->completed ?? 0);
-            $studentBest = ($best[$student->id] ?? collect())->keyBy('quiz_id');
-            $studentWork = ($submissions[$student->id] ?? collect())->keyBy('assignment_id');
+            $key = $courseId.'-'.$student->id;
+            $completed = (int) ($progress[$key]->completed ?? 0);
+            // Only this course's quizzes and assignments (the loaded results cover every course).
+            // (toBase: an Eloquent collection's only() would filter by model id instead.)
+            $studentBest = ($best[$student->id] ?? collect())->toBase()->keyBy('quiz_id')->only($quizzes->pluck('id')->all());
+            $studentWork = ($submissions[$student->id] ?? collect())->toBase()->keyBy('assignment_id')->only($assignments->pluck('id')->all());
 
             $quizRows = $quizzes->map(fn (Quiz $quiz): array => [
                 'id' => $quiz->id,
@@ -162,7 +213,7 @@ class GradebookService
             $graded = $assignmentRows->whereNotNull('percent');
 
             $lastActive = collect([
-                $progress[$student->id]->last_at ?? null,
+                $progress[$key]->last_at ?? null,
                 $studentBest->max('last_at'),
                 $studentWork->max('submitted_at'),
             ])->filter()->map(fn ($value) => CarbonImmutable::parse($value))->max();
@@ -184,7 +235,7 @@ class GradebookService
                     'assignments_graded' => $graded->count(),
                     'assignment_average' => $graded->isNotEmpty() ? (int) round($graded->avg('percent')) : null,
                     'last_active_at' => $lastActive?->toIso8601String(),
-                    'certificate_at' => isset($certificates[$student->id]) ? CarbonImmutable::parse($certificates[$student->id])->toIso8601String() : null,
+                    'certificate_at' => isset($certificates[$key]) ? CarbonImmutable::parse($certificates[$key])->toIso8601String() : null,
                 ],
                 'quizzes' => $quizRows->all(),
                 'assignments' => $assignmentRows->all(),

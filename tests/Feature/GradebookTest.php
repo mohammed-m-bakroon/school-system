@@ -238,6 +238,42 @@ class GradebookTest extends TestCase
             ->assertJsonPath('data.0.assignments.1.status', 'to_do');
     }
 
+    public function test_each_course_keeps_its_own_results_and_the_query_count_stays_fixed(): void
+    {
+        $chemistry = Course::factory()->create(['title' => 'Chemistry']);
+        $this->huda->courses()->attach($chemistry->id);
+        $lab = Lecture::query()->create(['course_id' => $chemistry->id, 'title' => 'Lab 1']);
+        Lecture::query()->create(['course_id' => $chemistry->id, 'title' => 'Lab 2']);
+        LectureProgress::query()->create(['student_id' => $this->huda->id, 'lecture_id' => $lab->id, 'completed_at' => now()]);
+        $this->attempt($this->huda, Quiz::query()->create(['course_id' => $chemistry->id, 'title' => 'Acids', 'pass_mark' => 60, 'is_published' => true]), 50, false);
+
+        $grades = app(GradebookService::class)->forStudent($this->huda);
+
+        $this->assertSame(['Chemistry', 'Physics'], array_column(array_column($grades, 'course'), 'title'));
+        $this->assertSame(50, $grades[0]['summary']['progress_percent']);
+        $this->assertSame(50, $grades[0]['summary']['quiz_average']);
+        $this->assertSame(0, $grades[0]['summary']['assignments_total']);
+        $this->assertNull($grades[0]['summary']['certificate_at']);
+        $this->assertSame(75, $grades[1]['summary']['progress_percent']);
+        $this->assertSame(80, $grades[1]['summary']['quiz_average']);
+        $this->assertNotNull($grades[1]['summary']['certificate_at']);
+
+        $count = function (): int {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            app(GradebookService::class)->forStudent($this->huda->fresh());
+            $queries = count(DB::getQueryLog());
+            DB::disableQueryLog();
+
+            return $queries;
+        };
+        $before = $count();
+        foreach (Course::factory()->count(3)->create() as $course) {
+            $this->huda->courses()->attach($course->id);
+        }
+        $this->assertSame($before, $count());
+    }
+
     public function test_guests_cannot_see_grades(): void
     {
         $this->getJson('/api/student/grades')->assertUnauthorized();
