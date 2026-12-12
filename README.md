@@ -1,59 +1,108 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# School System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**One platform for a whole school, built Arabic-first.** Admins run the school, teachers run their courses, and
+students watch lectures, take quizzes, hand in assignments and pay. All of it runs as three apps on one Laravel
+codebase.
 
-## About Laravel
+Laravel 12 · Filament 4 · React 19 · Sanctum · MySQL · VdoCipher · PHPUnit
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+![Student site home page, in Arabic](docs/screenshots/school-1.jpg)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Three apps, one codebase
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| App | For | Built with | What it does |
+|---|---|---|---|
+| **Admin panel** (`/admin`) | School staff | Filament 4 | Students, teachers, admins, courses, lectures, quizzes, course files, announcements, messages, payment methods and payment review |
+| **Teacher panel** (`/teacher`) | Teachers | Filament 4 | Their own courses only: lectures, quizzes, assignments, materials, announcements, a gradebook, lecture engagement and chat with students |
+| **Student site** (`/`) | Students | React 19 on a Sanctum API | Course catalog, enrolment and payment, protected video lectures, quizzes, assignments, grades, certificates, announcements and chat, in Arabic or English, with offline support |
 
-## Learning Laravel
+## Screenshots
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+| | |
+|---|---|
+| ![Admin dashboard](docs/screenshots/school-2.jpg) | ![Quizzes with results and averages](docs/screenshots/school-3.jpg) |
+| Admin dashboard: people, unread messages, payments to review, revenue | Quizzes with results and averages |
+| ![Teacher page on the student site, Arabic, offline banner](docs/screenshots/school-4.jpg) | ![Student site home page](docs/screenshots/school-1.jpg) |
+| Teacher page on the student site, right to left, shown from the offline copy | Student site home page |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Features
 
-## Laravel Sponsors
+**Learning**
+- Courses with lectures, course files and announcements; a course is shown as coming soon, open or expired.
+- Protected video through **VdoCipher**: playback credentials are requested each time the student presses play, so
+  access ends as soon as the enrolment does. Large uploads go to VdoCipher from a dedicated, long-running queue.
+- Watch progress per lecture, with a limit on how much one watch report can add.
+- Quizzes **graded on the server**: correct answers never reach the browser while a quiz is open, with a short grace
+  period after the deadline for slow connections.
+- Assignments with submissions and grading, plus email notifications when work is graded.
+- Certificates issued by the teacher, each with a short code that cannot be misread (`K7QM-4XPA-9RTD`) and a public
+  verification page. A revoked certificate's link stops working.
+- One-to-one chat between a student and the teachers of their courses; it ends when the enrolment ends.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+**Running the school**
+- Manual payments: the student pays by bank transfer, e-wallet or cash and uploads proof; an admin approves or
+  rejects it. Approval is the only way into a paid course, apart from an admin enrolling the student directly.
+- Teacher gradebook: lectures completed, best quiz scores, assignment grades and certificate per student, with
+  "behind" and "inactive" flags.
+- Admin roles (super admin, staff) and two-factor sign-in for the panels.
+- Nightly encrypted backups of the database and private files, with cleanup and an email if a backup is missing
+  ([`docs/backups.md`](docs/backups.md)).
 
-### Premium Partners
+## Decisions worth knowing
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+- **Rules live in the database.** "One enrolment per student per course" is a unique index, not only a PHP check.
+  The database decides, so a double click or two requests at the same moment cannot create a duplicate.
+  ([`EnrollmentService`](app/Services/EnrollmentService.php))
+- **No N+1 queries, and a test proves it.** `QueryCountTest` seeds 2 and then 6 of everything and fails if any
+  student API endpoint or panel page runs more queries with more data. The gradebook loads one grouped query per kind
+  of work for the whole course, never one per student.
+- **Thin controllers, logic in services.** Each area has a service (`PaymentService`, `QuizService`,
+  `CertificateService`, ...) and access is checked by a policy per model, so the API and both panels share the same
+  rules.
+- **Concurrency handled where money and grades change.** Payment approval and quiz submission lock the row first,
+  so two clicks or two admins cannot apply the same change twice.
+- **Strict security headers.** The React site runs under a Content Security Policy that only allows its own built
+  scripts and the video players; HSTS is sent over HTTPS only.
+- **Arabic first.** The panels and the student site are bilingual, right to left included, and the API answers in
+  the language the app asks for.
+- **Works on a weak connection.** A service worker keeps the student site and the student's last-seen data on the
+  phone, so pages still open offline.
 
-## Contributing
+## Run it locally
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Requires PHP 8.2+, Composer, Node.js and MySQL.
 
-## Code of Conduct
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan storage:link
+npm install
+php artisan school:create-admin   # creates the first super admin; the password is asked at a hidden prompt
+composer run dev                  # web server, both queues, logs and Vite together
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| URL | Serves |
+|---|---|
+| http://127.0.0.1:8000 | Student site |
+| http://127.0.0.1:8000/admin | Admin panel |
+| http://127.0.0.1:8000/teacher | Teacher panel |
 
-## Security Vulnerabilities
+Video playback and uploads need a VdoCipher key (`VDOCIPHER_API_SECRET` in `.env`). Emails need the `MAIL_*`
+settings; locally any SMTP catcher works.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Tests
 
-## License
+```bash
+composer test
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+200+ feature tests cover enrolment, payments, quizzes, assignments, the gradebook, chat, video upload and playback,
+watch progress, roles and two-factor sign-in, panel access, the Arabic API, backups, security fixes and query counts.
+
+## Deployment
+
+[`docs/deployment.md`](docs/deployment.md) lists the commands to run on every update, why OPcache must be on
+(about 1.2 s per request without it, about 0.25 s with it and the cache commands), and how the offline service
+worker is versioned.
