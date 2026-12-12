@@ -85,9 +85,9 @@ composer run dev                  # web server, both queues, logs and Vite toget
 
 | URL | Serves |
 |---|---|
-| http://127.0.0.1:8000 | Student site |
-| http://127.0.0.1:8000/admin | Admin panel |
-| http://127.0.0.1:8000/teacher | Teacher panel |
+| `http://127.0.0.1:8000` | Student site |
+| `http://127.0.0.1:8000/admin` | Admin panel |
+| `http://127.0.0.1:8000/teacher` | Teacher panel |
 
 Video playback and uploads need a VdoCipher key (`VDOCIPHER_API_SECRET` in `.env`). Emails need the `MAIL_*`
 settings; locally any SMTP catcher works.
